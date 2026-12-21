@@ -29,6 +29,31 @@ test('demo search agrees with the API for full fields and cross-field strings',a
   await expect(page.getByText('釉面为什么有裂纹？')).toHaveCount(0)
 })
 
+test('demo keeps full-only favorites and offers reset only for filtered results',async({page})=>{
+  const favorites=page.getByRole('button',{name:'我的收藏'})
+  const reset=page.getByRole('button',{name:'清除筛选'})
+  await favorites.click()
+  await expect(page.getByText(/暂无收藏/)).toBeVisible()
+
+  // Simulate returning from the full catalog with only the Jiahu flute saved.
+  await page.evaluate(()=>localStorage.setItem('hn-collection',JSON.stringify(['jiahu-flute'])))
+  await page.reload()
+  await favorites.click()
+  const unavailable=page.getByText(/收藏记录已保留/)
+  await expect(unavailable).toBeVisible()
+  await expect(reset).toHaveCount(0)
+
+  await page.getByRole('button',{name:'探索馆藏'}).click()
+  await page.getByRole('button',{name:'收藏莲鹤方壶',exact:true}).click()
+  await favorites.click()
+  await page.getByRole('searchbox').fill('鸮尊')
+  await reset.click()
+  await expect(page.locator('article h3')).toHaveText(['莲鹤方壶'])
+  await page.getByRole('button',{name:'取消收藏莲鹤方壶'}).click()
+  await expect(unavailable).toBeVisible()
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('hn-collection')!))).toEqual(['jiahu-flute'])
+})
+
 test('the National Museum ding can be rejected before selecting the Henan Museum artifact', async({page,request})=>{
   const card=await (await request.get('/api/artifacts/du-ding')).json()
   let confirm=0
