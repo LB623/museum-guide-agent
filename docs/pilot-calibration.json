@@ -1,0 +1,183 @@
+{
+  "summary": {
+    "records": 10,
+    "split": "calibration",
+    "total": 7,
+    "in_gallery": 4,
+    "outside": 3,
+    "top1": 3,
+    "in_candidates": 2,
+    "wrong_direct": 0,
+    "false_accept": 0,
+    "outside_suggested": 1,
+    "confirm": 4,
+    "mean_seconds": 0.764
+  },
+  "cases": [
+    {
+      "file": "henan-pot-2009.jpg",
+      "expected": "莲鹤方壶",
+      "risk": false,
+      "top3": [
+        [
+          "莲鹤方壶",
+          0.9153
+        ],
+        [
+          "妇好鸮尊",
+          0.7578
+        ],
+        [
+          "杜岭方鼎",
+          0.6441
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "莲鹤方壶"
+      ],
+      "seconds": 1.676
+    },
+    {
+      "file": "henan-owl-2008.jpg",
+      "expected": "妇好鸮尊",
+      "risk": false,
+      "top3": [
+        [
+          "妇好鸮尊",
+          0.8589
+        ],
+        [
+          "莲鹤方壶",
+          0.673
+        ],
+        [
+          "杜岭方鼎",
+          0.6485
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "妇好鸮尊"
+      ],
+      "seconds": 0.356
+    },
+    {
+      "file": "henan-flute-2025.jpg",
+      "expected": "贾湖骨笛",
+      "risk": false,
+      "top3": [
+        [
+          "贾湖骨笛",
+          0.485
+        ],
+        [
+          "玉柄铁剑",
+          0.3752
+        ],
+        [
+          "武则天金简",
+          0.3562
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.651
+    },
+    {
+      "file": "cam-bell.jpg",
+      "expected": "",
+      "risk": false,
+      "top3": [
+        [
+          "杜岭方鼎",
+          0.7093
+        ],
+        [
+          "妇好鸮尊",
+          0.6473
+        ],
+        [
+          "莲鹤方壶",
+          0.568
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "杜岭方鼎",
+        "妇好鸮尊"
+      ],
+      "seconds": 0.662
+    },
+    {
+      "file": "henan-jin-todd.jpg",
+      "expected": "云纹铜禁",
+      "risk": false,
+      "top3": [
+        [
+          "莲鹤方壶",
+          0.5987
+        ],
+        [
+          "妇好鸮尊",
+          0.5809
+        ],
+        [
+          "杜岭方鼎",
+          0.5661
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "莲鹤方壶",
+        "妇好鸮尊",
+        "杜岭方鼎"
+      ],
+      "seconds": 0.647
+    },
+    {
+      "file": "white-cup.jpg",
+      "expected": "",
+      "risk": false,
+      "top3": [
+        [
+          "汝窑天蓝釉刻花鹅颈瓶",
+          0.0911
+        ],
+        [
+          "妇好鸮尊",
+          0.0289
+        ],
+        [
+          "武则天金简",
+          0.0203
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.732
+    },
+    {
+      "file": "met-cup.jpg",
+      "expected": "",
+      "risk": false,
+      "top3": [
+        [
+          "妇好鸮尊",
+          0.3788
+        ],
+        [
+          "莲鹤方壶",
+          0.3529
+        ],
+        [
+          "彩绘勾首马",
+          0.2909
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.623
+    }
+  ]
+}

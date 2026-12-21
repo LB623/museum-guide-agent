@@ -1,0 +1,184 @@
+[
+  {
+    "file": "henan-pot-2009.jpg",
+    "expected": "莲鹤方壶",
+    "description": "Greg kf，2009，河南博物院所藏莲鹤方壶。",
+    "url": "https://commons.wikimedia.org/wiki/File:%E6%B2%B3%E5%8D%97%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F%E8%8E%B2%E9%B9%A4%E6%96%B9%E5%A3%B6.jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+    "file": "henan-owl-2008.jpg",
+    "expected": "妇好鸮尊",
+    "description": "Greg kf，2008，标明河南博物院的妇好鸮尊。",
+    "url": "https://commons.wikimedia.org/wiki/File:Fuhao_Owl-shaped_bronze_Zun.jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "file": "henan-flute-2025.jpg",
+    "expected": "贾湖骨笛",
+    "uncertain": true,
+    "description": "Yumeto，2025，河南博物院展柜骨笛，展柜反光。第七孔旁可见小孔，同墓器号待核，不计入命中率。",
+    "url": "https://commons.wikimedia.org/wiki/File:20250527_Bone_flute_in_the_Henan_Museum.jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "cam-bell.jpg",
+    "expected": "",
+    "description": "Furius，2024，中国考古博物馆目录下的东周铜钟，洛阳王城遗址出土。",
+    "url": "https://commons.wikimedia.org/wiki/File:Bronze_bell,_Eastern_Zhou,_Wangcheng_site,_Luoyang,_Henan.jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "pot-01.jpg",
+    "expected": "莲鹤方壶",
+    "description": "Windmemories，2026 年 4 月，河南博物院所藏莲鹤方壶，斜侧拍摄。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260408_Rectangular_Pot_with_Lotus_Petal_Cover_and_Crane_Decoration_01.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-owl-2021.jpg",
+    "expected": "妇好鸮尊",
+    "description": "Windmemories，2021，题注及拍摄地点指向河南博物院的妇好鸮尊。",
+    "url": "https://commons.wikimedia.org/wiki/File:20210220_Bronze_owl-shaped_Zun_with_inscriptions_of_Fu_Hao,_Henan_Museum.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-flute-2026.jpg",
+    "expected": "贾湖骨笛",
+    "uncertain": true,
+    "description": "Windmemories，2026 年 5 月，题注标明河南博物院所藏贾湖骨笛。第七孔旁可见小孔，同墓器号待核，不计入命中率。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Bone_flute_from_Jiahu.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "nmc-owl.jpg",
+    "expected": "",
+    "description": "Windmemories，2026 年 4 月，“吉金铸史”特展的中国国家博物馆藏妇好鸮尊，河南博物院藏品的成对器。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260408_Bronze_Owl-Shaped_Zun_with_Inscriptions_of_Fu_Hao,_National_Museum_of_China.jpg",
+    "split": "test",
+    "risk": true,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "cam-owl.jpg",
+    "expected": "",
+    "description": "Furius，2024，中国考古博物馆目录下的商代鸮形铜卣，安阳大司空遗址出土。",
+    "url": "https://commons.wikimedia.org/wiki/File:Owl-shaped_bronze_you_(wine_vessel),_Shang_dynasty,_Dasikong_site,_Anyang,_Henan.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "henan-jin-todd.jpg",
+    "expected": "云纹铜禁",
+    "description": "Gary Todd，2007，河南博物院云纹铜禁，展柜侧面有反光。",
+    "url": "https://commons.wikimedia.org/wiki/File:Spring_&_Autumn_Bronze_Jin.jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "white-cup.jpg",
+    "expected": "",
+    "description": "Saif Selim，2017，山景前的白瓷杯，日用品。",
+    "url": "https://commons.wikimedia.org/wiki/File:White_Ceramic_Cup_(28217866307).jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "met-cup.jpg",
+    "expected": "",
+    "description": "大都会艺术博物馆，馆号 39.18.3，中国瓷咖啡杯。",
+    "url": "https://commons.wikimedia.org/wiki/File:Coffee_Cup_-_MET_39.18.3.jpg",
+    "split": "calibration",
+    "risk": false,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "henan-jin-2026.jpg",
+    "expected": "云纹铜禁",
+    "description": "Windmemories，2026 年 5 月，淅川下寺楚国墓地 M2 出土，河南博物院藏。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260515_Bronze_Jin_with_Cloud_Design.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-sword.jpg",
+    "expected": "玉柄铁剑",
+    "description": "Windmemories，2026 年 5 月，三门峡虢国墓地 M2001 出土，河南博物院藏。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Iron_Sword_with_Jade_Handle.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-vase.jpg",
+    "expected": "汝窑天蓝釉刻花鹅颈瓶",
+    "description": "Windmemories，2021，题注及拍摄地点指向河南博物院的汝窑天蓝釉刻花鹅颈瓷瓶。",
+    "url": "https://commons.wikimedia.org/wiki/File:20210220_Sky_blue_glazed_porcelain_vase,_Ru_Kiln,_Henan_Museum.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-gold.jpg",
+    "expected": "武则天金简",
+    "description": "Windmemories，2026 年 5 月，登封峻极峰北侧发现，河南博物院藏。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Wu_Zetian_Gold_Strip.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-ding.jpg",
+    "expected": "杜岭方鼎",
+    "description": "Windmemories，2026 年 5 月，标注为河南博物院藏杜岭二号方鼎。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Nipple-Nailed_Square_Ding_with_Beast_Face_Patterns_01.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "henan-mural.jpg",
+    "expected": "四神云气图壁画",
+    "description": "Gary Todd，2007，河南博物院汉代展厅，四神云气图展陈画面。",
+    "url": "https://commons.wikimedia.org/wiki/File:Four_Deities_in_Clouds,_Western_Han_Tomb_Mural_Painting.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "nmc-ding.jpg",
+    "expected": "",
+    "description": "Gary Todd，2011，中国国家博物馆展厅，题注为郑州 1974 年出土，归在杜岭一号方鼎类别。",
+    "url": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Ding_(9830203045).jpg",
+    "split": "test",
+    "risk": true,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+    "file": "ningxia-horse.jpg",
+    "expected": "",
+    "description": "Windmemories，2026 年 5 月，宁夏博物馆藏西夏陵小石马，在河南博物院临时展出。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Small_Stone_Horse.jpg",
+    "split": "test",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+]
