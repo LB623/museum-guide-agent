@@ -1,4 +1,5 @@
 """Check the delivered gallery offline without ever opening the live Qdrant files."""
+import json
 import os
 import socket
 
@@ -32,9 +33,14 @@ async def test_offline_delivery(monkeypatch, tmp_path):
         assert state["configured"] == {"embedding": False, "chat": False}
         assert not state["images"] and not state["passages"]
         cards = (await client.get("/api/artifacts")).json()
-        assert len(cards) >= 30 and len(cards) == state["count"]
-        assert (await client.get("/api/artifacts", params={"dynasty":"唐","category":"陶器","q":"马"})).json()
-        assert len((await client.get("/api/artifacts", params={"q":"吸杯"})).json()) == 1
+        manifest = json.loads((DATA / "catalog.json").read_bytes())
+        assert len(cards) == len(manifest) == state["count"] > 8
+        assert state["museum"] == "中国国家博物馆"
+        assert all(c["museum"] == state["museum"] and c["id"].startswith("nmc-") for c in cards)
+        for alias, key in [("四羊方尊","nmc-siyang"), ("司母戊鼎","nmc-houmuwu"), ("大盂鼎","nmc-dayu")]:
+            found = (await client.get("/api/artifacts", params={"q":alias})).json()
+            assert [c["id"] for c in found] == [key]
+        assert not (await client.get("/api/artifacts", params={"q":"贾湖骨笛"})).json()
         sources, photos = set(), set()
         for card in cards:
             doc = (await client.get("/api/artifacts/" + card["id"])).json()
@@ -45,10 +51,12 @@ async def test_offline_delivery(monkeypatch, tmp_path):
                 assert image_response.headers["content-type"].startswith("image/")
                 photos.add(image["url"])
             sources.update(p["url"] for p in doc["passages"])
-        assert len(photos) >= 79 and len(sources) >= 42
+        assert photos == {"/" + i["file"] for a in manifest for i in a["images"]}
+        assert sources == {p["url"] for a in manifest for p in a["passages"]}
+        assert all("chnmuseum.cn/" in src for src in sources)
         if (ROOT / "frontend/dist/index.html").exists():
             page = await client.get("/")
-            assert page.status_code == 200 and "河南博物院" in page.text
+            assert page.status_code == 200 and "中国国家博物馆" in page.text
         examples = (await client.get("/api/examples")).json()
         assert len(examples) == 4
         photo = (await client.get(examples[0]["path"])).content
@@ -75,5 +83,5 @@ def test_candidate_boundary(monkeypatch):
     assert decide([("a", .73)]) == ("unmatched", [])
     assert decide([("a", .94), ("b", .93)]) == ("confirm", ["a", "b"])
     assert decide([("a", .94), ("b", .72)]) == ("matched", ["a"])
-    for key in ["owl-zun", "lotus-hu", "jiahu-flute", "du-ding", "lotus-cup"]:
+    for key in ["nmc-owl", "nmc-basin", "nmc-dragon"]:
         assert decide([(key, .999)]) == ("confirm", [key])

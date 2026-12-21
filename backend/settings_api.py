@@ -78,7 +78,7 @@ async def test_connection(service: str, request: Request):
     key = await submitted_key(request, optional=True)
     try:
         if service == "embedding":
-            result = await cloud.embed(text="河南博物院", api_key=key)
+            result = await cloud.embed(text="中国国家博物馆", api_key=key)
             return {"message": f"连接成功，已收到 {len(result)} 维向量。"}
         messages = [{"role": "user", "content": "请只回复一个字：好"}]
         async for _ in cloud.stream_chat(messages, api_key=key):

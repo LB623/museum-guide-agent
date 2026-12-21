@@ -1,0 +1,253 @@
+{
+  "summary": {
+    "records": 12,
+    "split": "calibration",
+    "total": 8,
+    "success": 8,
+    "errors": 0,
+    "in_gallery": 4,
+    "outside": 4,
+    "uncertain": 0,
+    "top1": 4,
+    "auto_correct": 2,
+    "in_candidates": 4,
+    "wrong_direct": 0,
+    "false_accept": 0,
+    "outside_suggested": 2,
+    "confirm": 4,
+    "unmatched": 2,
+    "mean_seconds": 0.518,
+    "denominators": {
+      "success": 8,
+      "errors": 8,
+      "top1": 4,
+      "auto_correct": 4,
+      "in_candidates": 4,
+      "wrong_direct": 8,
+      "false_accept": 4,
+      "outside_suggested": 4,
+      "confirm": 8,
+      "unmatched": 8,
+      "mean_seconds": 8
+    },
+    "groups": {
+      "multiple_references": {
+        "n": 4,
+        "unique_artifacts": 4,
+        "top1": 4,
+        "auto_correct": 2,
+        "confirm": 2,
+        "unmatched": 0
+      },
+      "single_reference": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      }
+    },
+    "planned": 8
+  },
+  "cases": [
+    {
+      "file": "siyang-example.jpg",
+      "expected": "四羊青铜方尊",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "四羊青铜方尊",
+          0.9764
+        ],
+        [
+          "“妇好”青铜鸮尊",
+          0.7993
+        ],
+        [
+          "“盂”青铜鼎",
+          0.7213
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "四羊青铜方尊"
+      ],
+      "seconds": 0.377
+    },
+    {
+      "file": "nmc-owl.jpg",
+      "expected": "“妇好”青铜鸮尊",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "“妇好”青铜鸮尊",
+          0.9631
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.8529
+        ],
+        [
+          "“盂”青铜鼎",
+          0.825
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“妇好”青铜鸮尊",
+        "“后母戊”青铜方鼎"
+      ],
+      "seconds": 0.385
+    },
+    {
+      "file": "henan-owl-2021.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "“妇好”青铜鸮尊",
+          0.9286
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.7704
+        ],
+        [
+          "四羊青铜方尊",
+          0.7689
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“妇好”青铜鸮尊"
+      ],
+      "seconds": 0.637
+    },
+    {
+      "file": "white-cup.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "鹰形陶鼎",
+          0.1091
+        ],
+        [
+          "“妇好”青铜三联甗",
+          0.0777
+        ],
+        [
+          "“栾书”青铜缶",
+          0.0684
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 1.067
+    },
+    {
+      "file": "basin-2025.jpg",
+      "expected": "人面鱼纹彩陶盆",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "人面鱼纹彩陶盆",
+          0.9445
+        ],
+        [
+          "鹳鱼石斧图彩绘陶缸",
+          0.6565
+        ],
+        [
+          "鹰形陶鼎",
+          0.4813
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "人面鱼纹彩陶盆"
+      ],
+      "seconds": 0.467
+    },
+    {
+      "file": "drum-2016.jpg",
+      "expected": "击鼓说唱俑",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "击鼓说唱俑",
+          0.9767
+        ],
+        [
+          "三彩釉陶载乐骆驼",
+          0.4558
+        ],
+        [
+          "鹳鱼石斧图彩绘陶缸",
+          0.4533
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "击鼓说唱俑"
+      ],
+      "seconds": 0.427
+    },
+    {
+      "file": "cam-bell.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "“后母戊”青铜方鼎",
+          0.6742
+        ],
+        [
+          "“盂”青铜鼎",
+          0.6555
+        ],
+        [
+          "“妇好”青铜鸮尊",
+          0.6458
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.412
+    },
+    {
+      "file": "henan-ding.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "“后母戊”青铜方鼎",
+          0.8653
+        ],
+        [
+          "“盂”青铜鼎",
+          0.8618
+        ],
+        [
+          "“妇好”青铜三联甗",
+          0.75
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“后母戊”青铜方鼎",
+        "“盂”青铜鼎"
+      ],
+      "seconds": 0.369
+    }
+  ]
+}

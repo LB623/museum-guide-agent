@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 from starlette.datastructures import State
 
-from backend import DATA, catalog, cloud, index, main
+from backend import CATALOG_VERSION, MUSEUM, catalog, cloud, index, main
 
 
 pytestmark = pytest.mark.anyio
@@ -57,11 +57,12 @@ class StubModels:
 def models(tmp_path, monkeypatch):
     data, runtime = tmp_path / "data", tmp_path / "runtime"
     (data / "images").mkdir(parents=True)
+    monkeypatch.delenv("NMC_DEMO", raising=False)
     rows = []
     for key, name, dynasty, colors in [
         ("a", "甲器", "宋", ["red", "#ff0010"]),
         ("b", "乙器", "唐", ["lime"]),
-        ("owl-zun", "鸮尊", "商", ["blue"]),
+        ("nmc-owl", "鸮尊", "商", ["blue"]),
     ]:
         images = []
         url = f"https://example.org/{key}"
@@ -71,13 +72,16 @@ def models(tmp_path, monkeypatch):
             images.append({"file": file, "caption": f"角度{i}", "source": url})
         rows.append({
             "id": key, "name": name, "period": dynasty + "代", "dynasty": dynasty,
-            "category": "青铜器" if key == "owl-zun" else "陶器",
-            "dimensions": "高 5 厘米", "origin": "测试", "warning": "", "summary": name + "概览",
+            "category": "青铜器" if key == "nmc-owl" else "陶器",
+            "museum": "中国国家博物馆", "aliases": ["妇好鸮尊"] if key == "nmc-owl" else [],
+            "dimensions": "口径 7 厘米" if key == "b" else "高 5 厘米", "origin": "测试",
+            "warning": "请核对同墓成对器" if key == "nmc-owl" else "", "summary": name + "概览",
             "images": images,
             "passages": [{"title": name + "来源", "text": name + "资料", "url": url}],
         })
     (data / "catalog.json").write_text(json.dumps(rows), encoding="utf-8")
     monkeypatch.setattr(main.app, "state", State())
+    monkeypatch.setattr(main, "DATA", data)
     monkeypatch.setattr(main, "read_catalog", partial(catalog.read_catalog, data, runtime))
     monkeypatch.setattr(main, "Index", partial(index.Index, path=runtime / "qdrant"))
     monkeypatch.setattr(index, "DATA", data)
@@ -116,8 +120,8 @@ def recognize(client, color):
     return client.post("/api/recognitions", files={"file": ("upload.png", photo(color), "image/png")})
 
 
-def ask(client, token, key, question="它有多高？"):
-    return client.post("/api/chat", json={"id": token, "artifact_id": key, "question": question})
+def ask(client, token, key, question="它有多高？", **options):
+    return client.post("/api/chat", json={"id": token, "artifact_id": key, "question": question, **options})
 
 
 def events(response):
@@ -135,6 +139,7 @@ async def test_catalog_works_without_keys_or_vectors(models, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY")
     async with local_app() as client:
         status = (await client.get("/api/status")).json()
+        assert status["museum"] == MUSEUM and status["version"] == CATALOG_VERSION
         assert status["count"] == 3 and not status["images"] and not status["passages"]
         assert status["configured"] == {"embedding": False, "chat": False}
         result = await client.get("/api/artifacts", params={"q": "器", "dynasty": "宋", "category": "陶器"})
@@ -195,7 +200,7 @@ async def test_confirm_only_offered_candidates_once(client, models):
     assert sorted(row["id"] for row in case["candidates"]) == ["a", "b"]
     url = f"/api/recognitions/{token}/confirm"
     assert (await ask(client, token, "a")).status_code == 409
-    assert (await client.post(url, json={"artifact_id": "owl-zun"})).status_code == 409
+    assert (await client.post(url, json={"artifact_id": "nmc-owl"})).status_code == 409
     assert (await client.post(url, json={"artifact_id": "b"})).status_code == 200
     assert (await client.post(url, json={"artifact_id": "a"})).status_code == 409
     assert (await ask(client, token, "a")).status_code == 409
@@ -232,39 +237,27 @@ async def test_followup_photo_sources_and_visit_isolation(client, models):
     assert (await ask(client, token, "a")).status_code == 410
 
 
-def museum_artifact(key):
-    data = json.loads((DATA / "catalog.json").read_bytes())
-    row = next(item for item in data if item["id"] == key)
-    row.pop("images")
-    parts = [catalog.Passage(id=f"{key}/p/{i}", artifact_id=key, position=i, **part)
-             for i, part in enumerate(row.pop("passages"))]
-    return catalog.Artifact(**row, passages=parts, images=[catalog.Photo(file="cover.jpg")])
-
-
-async def test_preview_of_du_ding_before_confirm_and_reject(client, monkeypatch, models):
-    saved = json.loads((DATA.parent / "docs/full-test.json").read_bytes())
-    example = next(row for row in saved["cases"] if row["file"] == "nmc-ding.jpg")
-    mapping = {a["name"]: a["id"] for a in json.loads((DATA / "catalog.json").read_bytes())}
-    state = main.app.state
-    state.records["du-ding"] = museum_artifact("du-ding")
-    monkeypatch.setattr(state.index, "rank", lambda _: [(mapping[n], s) for n, s in example["top3"]])
-    response = (await recognize(client, "red")).json()
+async def test_preview_of_paired_owl_before_confirm_and_reject(client, models):
+    response = (await recognize(client, "blue")).json()
     assert response["status"] == "confirm"
     candidate, = response["candidates"]
-    assert candidate["museum"] == "河南博物院"
-    assert "二号" in candidate["warning"] and "一号" in candidate["warning"]
+    assert candidate["museum"] == "中国国家博物馆"
+    assert "成对" in candidate["warning"]
     token = response["id"]
-    assert (await ask(client, token, "du-ding")).status_code == 409
+    assert (await ask(client, token, "nmc-owl")).status_code == 409
     await client.delete("/api/visits/" + token)
-    assert (await ask(client, token, "du-ding")).status_code == 410
+    assert (await ask(client, token, "nmc-owl")).status_code == 410
     assert not models.messages
 
 
 @pytest.mark.parametrize("mode", ["absent", "unready", "timeout", "broken_index", "top3"])
 async def test_evidence_is_local_complete_and_scoped(client, models, mode, monkeypatch):
     state = main.app.state
-    a = museum_artifact("lotus-hu")
-    state.records[a.id] = a
+    a = state.records["a"]
+    a.dimensions = "通高101.9厘米"
+    a.passages = [catalog.Passage(id=f"a/p/{i}", artifact_id="a", position=i,
+                                  title=f"摘录{i}", text=text, url=f"https://example.org/a/{i // 3}")
+                  for i, text in enumerate(("通高101.9厘米", "第一段", "第二段", "高102厘米"))]
     if mode == "absent":
         state.index = None
         monkeypatch.delenv("DASHSCOPE_API_KEY")
@@ -283,24 +276,23 @@ async def test_evidence_is_local_complete_and_scoped(client, models, mode, monke
         monkeypatch.setattr(state.index, "passages", lambda key, vector: a.passages[:3])
 
     token = (await client.post("/api/visits", json={"artifact_id": a.id})).json()["id"]
-    done = events(await ask(client, token, a.id, "它有多重？"))[-1]
+    done = events(await ask(client, token, a.id, "它有多高？"))[-1]
     assert done[0] == "done"
     assert bool(models.inputs) == (mode in ("timeout", "broken_index", "top3"))
     assert {s["url"] for s in done[1]["sources"]} == {a.passages[0].url, a.passages[-1].url}
     evidence = [p["text"] for p in done[1]["passages"]]
     assert len(evidence) == len(a.passages)
     assert all(p in models.messages[-1][0]["content"] for p in evidence)
-    assert "64.28" in "".join(evidence) and "64.25" in "".join(evidence)
+    assert "101.9" in "".join(evidence) and "102" in "".join(evidence)
     assert "乙器" not in models.messages[-1][0]["content"]
 
 
-@pytest.mark.parametrize("q", ["青铜器商", "商代晚期", " 商 ", "鸮", "尊商", "瓷器", ""])
+@pytest.mark.parametrize("q", ["青铜器商", "商代", " 商 ", "鸮", "妇好鸮尊", "尊商", "瓷器", ""])
 async def test_search_within_fields_only(client, q):
-    records = {k: museum_artifact(k) for k in ("owl-zun", "du-ding", "ru-vase")}
-    main.app.state.records = records
+    records = main.app.state.records
     response = await client.get("/api/artifacts", params={"q": q})
     assert [row["id"] for row in response.json()] == [
-        a.id for a in records.values() if any(q.strip() in x for x in (a.name,a.period,a.category,a.dynasty))
+        a.id for a in records.values() if any(q.strip() in x for x in (a.name,a.period,a.category,a.dynasty,*a.aliases))
     ]
 
 
@@ -348,3 +340,238 @@ async def test_concurrent_questions_expiry_and_invalid_uploads(client, models, m
     assert events(await task)[-1][0] == "done"
     main.app.state.visits.items[token].touched -= 1900
     assert (await ask(client, token, "a")).status_code == 410
+
+
+def images_sent(messages):
+    return [Image.open(BytesIO(base64.b64decode(part["image_url"]["url"].split(",")[1])))
+            for part in messages[-1]["content"] if part["type"] == "image_url"]
+
+
+async def test_visitors_region_is_oriented_and_rewrites_use_the_original_snapshot(client, models):
+    # 顺时针旋转后，原图左红右绿应为上红下绿。
+    raw = Image.new("RGB", (100, 90), "red")
+    raw.paste((0, 255, 0), (50, 0, 100, 90))
+    exif = Image.Exif()
+    exif[274] = 6
+    data = BytesIO()
+    raw.save(data, "JPEG", exif=exif)
+    hit = (await client.post("/api/recognitions", files={"file": ("rotated.jpg", data.getvalue())})).json()
+    assert hit["status"] == "matched" and hit["candidates"][0]["id"] == "a"
+    token = hit["id"]
+    region = {"image_id": "visitor", "x": 0, "y": .5, "w": 1, "h": .5}
+    first = events(await ask(client, token, "a", "这是什么？", style="儿童", region=region))[-1]
+    assert first[0] == "done"
+    original = models.messages[-1]
+    assert "儿童" in original[0]["content"] and "访客照片" in original[0]["content"]
+    full, detail = images_sent(original)
+    assert full.size == (90, 100) and detail.size == (90, 50) and not full.getexif()
+    assert full.getpixel((30, 20))[0] > 230 and detail.getpixel((30, 20))[1] > 230
+    assert events(await ask(client, token, "a", "后来呢？"))[-1][0] == "done"
+    assert len(images_sent(models.messages[-1])) == 1
+    turn_id = first[1]["turn_id"]
+    rewrite = events(await ask(client, token, "a", "这是什么？", style="专业", rewrite_of=turn_id))[-1]
+    assert rewrite == first
+    revised = models.messages[-1]
+    assert len(revised) == 2 and "专业" in revised[0]["content"]
+    assert "测试回答" in revised[-1]["content"][-1]["text"]
+    assert revised[-1]["content"][:2] == original[-1]["content"][:2]
+    visit = main.app.state.visits.items[token]
+    assert len(visit.history) == 4 and len(visit.turns) == 2
+    assert (await ask(client, token, "a", "新问题", rewrite_of=turn_id)).status_code == 409
+    assert (await ask(client, token, "a", "这是什么？", rewrite_of=turn_id,
+                      region={**region, "y": 0})).status_code == 409
+    other = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    assert (await ask(client, other, "a", "这是什么？", rewrite_of=turn_id)).status_code == 409
+    visit.touched -= 1900
+    assert (await ask(client, token, "a", "这是什么？", region=region)).status_code == 410
+    assert len(models.messages) == 3
+
+
+@pytest.mark.parametrize("x,side,opposite", [(.62, "右", "左"), (.04, "左", "右")])
+async def test_selected_side_uses_the_center_of_the_oriented_photo(client, models, monkeypatch, x, side, opposite):
+    token = (await recognize(client, "red")).json()["id"]
+    region = {"image_id": "visitor", "x": x, "y": .44, "w": .34, "h": .18}
+    result = events(await ask(client, token, "a", "为什么？", region=region))
+    assert result[-1][0] == "done"
+    assert f"选框中心位于画面{side}侧，纵向居中" in models.messages[-1][0]["content"]
+    first = result[-1][1]["turn_id"]
+
+    async def mistaken_rewrite(messages):
+        assert f"画面{side}侧" in messages[0]["content"]
+        yield "您圈出的选区位于"
+        yield f"画面{opposite}侧。"
+
+    monkeypatch.setattr(cloud, "stream_chat", mistaken_rewrite)
+    retry = events(await ask(client, token, "a", "为什么？", style="专业", rewrite_of=first))
+    assert [event for event, _ in retry] == ["error"]
+    assert retry[0][1]["code"] == "chat_region"
+    assert main.app.state.visits.items[token].turns[first].answer == "测试回答"
+
+
+async def test_only_current_references_inside_picture_are_accepted(client, models):
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    item = (await client.get("/api/artifacts/a")).json()
+    region = {"image_id": item["images"][1]["id"], "x": .2, "y": .1, "w": .4, "h": .5}
+    for invalid in ({"image_id": "b/i/0"}, {"h": 0}, {"w": .00001}, {"x": -.1}, {"x": .8}, {"y": "0.2"}):
+        assert (await ask(client, token, "a", region={**region, **invalid})).status_code == 422
+    assert (await ask(client, token, "a", region={**region, "image_id": "visitor"})).status_code == 409
+    assert (await ask(client, token, "a", style="未知模式")).status_code == 422
+    assert not models.messages
+    assert events(await ask(client, token, "a", region=region))[-1][0] == "done"
+    assert "馆藏参考图" in models.messages[-1][0]["content"]
+    full, detail = images_sent(models.messages[-1])
+    assert full.size == (100, 90) and detail.size == (40, 45)
+    assert events(await ask(client, token, "a"))[-1][0] == "done"
+    assert isinstance(models.messages[-1][-1]["content"], str)
+
+
+async def test_two_image_fallback_never_replays_a_partial_answer(client, models, monkeypatch):
+    token = (await recognize(client, "red")).json()["id"]
+    region = {"image_id": "visitor", "x": 0, "y": 0, "w": .5, "h": .5}
+    interrupted = False
+
+    async def provider(messages):
+        models.messages.append(messages)
+        if len(images_sent(messages)) == 2:
+            if interrupted:
+                yield "半句话"
+            raise cloud.CloudError("chat_input", "只支持一张图")
+        yield "左边是全图"
+
+    monkeypatch.setattr(cloud, "stream_chat", provider)
+    assert events(await ask(client, token, "a", region=region))[-1][0] == "done"
+    assert len(models.messages) == 2 and "合并图" in models.messages[1][0]["content"]
+    panel, = images_sent(models.messages[1])
+    assert panel.size == (1608, 800)
+    interrupted = True
+    assert events(await ask(client, token, "a", region=region))[-1][0] == "error"
+    assert len(models.messages) == 3 and len(main.app.state.visits.items[token].turns) == 1
+
+
+async def test_short_english_and_failed_rewrite_preserve_original(client, models, monkeypatch):
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    first = events(await ask(client, token, "a"))[-1][1]
+    visit = main.app.state.visits.items[token]
+    turn_id = first["turn_id"]
+    snapshot = visit.turns[turn_id]
+    response = "高约 5 厘米。" + "示例细节" * 25
+
+    async def provider(messages):
+        yield response
+
+    monkeypatch.setattr(cloud, "stream_chat", provider)
+    short = events(await ask(client, token, "a", style="快速浏览", rewrite_of=turn_id))
+    assert short[0][1]["text"] == "高约 5 厘米。" and short[-1][1] == first
+    response = "The height is 5 cm."
+    english = events(await ask(client, token, "a", style="英文", rewrite_of=turn_id))
+    assert "甲器" in english[0][1]["text"] and response in english[0][1]["text"]
+    response = "中文"
+    failed = events(await ask(client, token, "a", style="英文", rewrite_of=turn_id))
+    assert [event for event, _ in failed] == ["error"]
+    assert visit.turns == {turn_id: snapshot} and len(visit.history) == 2
+
+
+async def test_comparison_is_ordered_scoped_and_independent(client, models):
+    async def compare(*ids):
+        return await client.post("/api/comparisons", json={"artifact_ids": ids})
+
+    for invalid in (("a",), ("b", "b"), ("a", "b", "nmc-owl", "a")):
+        assert (await compare(*invalid)).status_code == 422
+    assert (await compare("a", "unknown")).status_code == 404
+    token = (await compare("a", "b")).json()["id"]
+    assert (await ask(client, token, "b")).status_code == 409
+    region = {"image_id": "a/i/0", "x": 0, "y": 0, "w": .5, "h": .5}
+    assert (await ask(client, token, "a", region=region)).status_code == 422
+    done = events(await ask(client, token, "a", "哪件更高？", style="历史爱好者"))[-1]
+    assert done[0] == "done"
+    assert [s["artifact_id"] for s in done[1]["sources"]] == ["a", "b"]
+    assert [s["artifact_name"] for s in done[1]["passages"]] == ["甲器", "乙器"]
+    text = models.messages[-1][0]["content"]
+    assert all(v in text for v in ("历史爱好者", "口径 7 厘米", "高 5 厘米", "不可混比"))
+    assert "鸮尊" not in text
+    assert events(await ask(client, token, "a", "它们的年代呢？"))[-1][0] == "done"
+    assert models.messages[-1][1]["content"] == "哪件更高？"
+    new = (await compare("b", "nmc-owl")).json()["id"]
+    assert events(await ask(client, new, "b"))[-1][0] == "done"
+    assert len(models.messages[-1]) == 2 and "甲器" not in models.messages[-1][0]["content"]
+
+
+async def test_souvenir_accepts_only_an_observation_with_scoped_labels(client, models, monkeypatch):
+    payload = {"artifact_ids": ["a", "a", "b"]}
+    response = "【1】与【2】的轮廓令人难忘。"
+
+    async def provider(messages):
+        models.messages.append(messages)
+        yield response
+
+    monkeypatch.setattr(cloud, "stream_chat", provider)
+    assert (await client.post("/api/souvenir", json=payload)).json() == {"text": "甲器与乙器的轮廓令人难忘。"}
+    assert models.messages[-1][-1]["content"] == "【1】 甲器概览\n【2】 乙器概览"
+    for response in ("【1】和【3】", "【1】共计 4 次", "【1】与妇好鸮尊", "两件藏品"):
+        assert (await client.post("/api/souvenir", json=payload)).status_code == 502
+    assert (await client.post("/api/souvenir", json={"artifact_ids": ["missing"]})).status_code == 404
+    monkeypatch.delenv("DEEPSEEK_API_KEY")
+    assert (await client.post("/api/souvenir", json=payload)).status_code == 503
+
+
+async def test_only_manifest_examples_and_selected_catalog_images_are_served(client):
+    data = main.DATA
+    (data / "images/hidden.png").write_bytes(photo("white"))
+    assert (await client.get("/images/hidden.png")).status_code == 404
+    samples = data / "eval"
+    samples.mkdir()
+    historical = data.parent / "eval"
+    historical.mkdir()
+    (historical / "older.png").write_bytes(photo("red"))
+    (samples / "new.png").write_bytes(photo("blue"))
+    (samples / "private.png").write_bytes(photo("yellow"))
+    rows = [{"file": file, "url": "https://example.org", "credit": "test", "license": "CC0",
+             "description": file, "example": show}
+            for file, show in [("older.png", True), ("new.png", True), ("private.png", False), ("../x.jpg", True)]]
+    (samples / "cases.json").write_text(json.dumps(rows))
+    examples = (await client.get("/api/examples")).json()
+    assert [item["description"] for item in examples] == ["older.png", "new.png"]
+    assert (await client.get(examples[0]["path"])).content == photo("red")
+    assert (await client.get(examples[1]["path"])).content == photo("blue")
+    assert (await client.get("/api/examples/private.png")).status_code == 404
+
+
+async def test_tour_intent_accepts_only_known_themes_and_stops(client, monkeypatch):
+    question = {"request": "六分钟，先看鸮尊，想看青铜器"}
+    result = {"theme": "青铜器", "first": "nmc-owl", "minutes": 6}
+
+    async def provider(messages):
+        assert "nmc-owl" in messages[0]["content"] and messages[1]["content"] == question["request"]
+        yield json.dumps(result)
+
+    monkeypatch.setattr(cloud, "stream_chat", provider)
+    assert (await client.post("/api/tour-intent", json=question)).json() == result
+    result["first"] = "unknown"
+    assert (await client.post("/api/tour-intent", json=question)).json() == {}
+    monkeypatch.delenv("DEEPSEEK_API_KEY")
+    assert (await client.post("/api/tour-intent", json=question)).status_code == 503
+
+
+async def test_measurement_disagreements_survive_comparison_and_short_rewrite(client, models, monkeypatch):
+    records = main.app.state.records
+    for key, name, values in (("a", "四羊青铜方尊", ["高58.6厘米", "器身高58.3厘米"]),
+                              ("b", "大盂鼎", ["通高101.9厘米", "高102厘米"])):
+        item = records[key]
+        item.name = name
+        item.passages = [catalog.Passage(id=f"{key}/p/{i}", artifact_id=key, position=i, title=f"{name}资料{i}",
+                                          text=value, url=f"https://example.org/{key}/{i}")
+                         for i, value in enumerate(values)]
+        item.dimensions = "、".join(values)
+    token = (await client.post("/api/comparisons", json={"artifact_ids": ["a", "b"]})).json()["id"]
+    answer = events(await ask(client, token, "a", "谁更高？"))[-1][1]
+    assert len(answer["sources"]) == 4
+    assert [p["text"] for p in answer["passages"]] == ["高58.6厘米", "器身高58.3厘米", "通高101.9厘米", "高102厘米"]
+    prompt = models.messages[-1][0]["content"]
+    assert "不算精确差值" in prompt and all(p["text"] in prompt for p in answer["passages"])
+
+    async def verbose(messages):
+        yield "国博专题记大盂鼎通高101.9厘米。" + "另外" * 52 + "导览记高102厘米。"
+
+    monkeypatch.setattr(cloud, "stream_chat", verbose)
+    failed = events(await ask(client, token, "a", "谁更高？", style="快速浏览", rewrite_of=answer["turn_id"]))
+    assert failed[0][0] == "error" and failed[0][1]["code"] == "chat_length"

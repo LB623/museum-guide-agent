@@ -4,13 +4,16 @@ import asyncio
 from hashlib import sha256
 import json
 from time import perf_counter
+from pathlib import Path
 
-from . import DATA, RUNTIME, cloud, is_demo
+from . import DATA, RUNTIME as ROOT_RUNTIME, CATALOG_VERSION, cloud, is_demo
+
 from .catalog import read_catalog
 from .index import Index, decide, IMAGES
 from .photos import normalize
 
 EVAL = DATA / "eval"
+RUNTIME = ROOT_RUNTIME / CATALOG_VERSION
 
 
 def positive_metrics(rows):
@@ -29,12 +32,9 @@ def summarize(results, records, split):
     verified = [r for r in ok if not r.get("uncertain")]
     pos = [r for r in verified if r["expected"]]
     neg = [r for r in verified if not r["expected"]]
-    supplemented = {a.name for a in records.values()
-                    if any(i.file.startswith("eval/supplement/") for i in a.images)}
     single = {a.name for a in records.values() if len(a.images) == 1}
     groups = {
-        "supplemented": positive_metrics([r for r in pos if r["expected"] in supplemented]),
-        "museum_only": positive_metrics([r for r in pos if r["expected"] not in supplemented]),
+        "multiple_references": positive_metrics([r for r in pos if r["expected"] not in single]),
         "single_reference": positive_metrics([r for r in pos if r["expected"] in single]),
     }
     metrics = positive_metrics(pos)
@@ -62,8 +62,8 @@ def summarize(results, records, split):
 
 
 async def evaluate(split, pilot):
-    if is_demo() or (pilot and split == "blind"):
-        raise SystemExit("评测需要馆方参考图，盲测请使用完整库。")
+    if (is_demo() or pilot) and split == "blind":
+        raise SystemExit("盲测请使用完整库。")
     records = read_catalog()
     if pilot:
         records = dict(list(records.items())[:10])
@@ -72,18 +72,30 @@ async def evaluate(split, pilot):
         if not idx.ready(IMAGES):
             raise SystemExit("请先完成对应规模的建库，且不要同时启动网页服务。")
         folder = EVAL / "blind" if split == "blind" else EVAL
+        if not (folder / "cases.json").is_file():
+            raise SystemExit("没有该分组的国博独立评测清单。")
         cases = [c for c in json.loads((folder / "cases.json").read_bytes()) if c["split"] == split]
+        names = {a.name for a in records.values()}
+        if is_demo() or pilot:
+            cases = [c for c in cases if not c["expected"] or c["expected"] in names]
+        if any(c["expected"] and c["expected"] not in names for c in cases):
+            raise ValueError("评测标签与当前馆藏不符")
         if not cases:
             raise SystemExit("没有该分组的评测照片。")
         cache = RUNTIME / "eval"
         cache.mkdir(parents=True, exist_ok=True)
-        path = RUNTIME / f"{'pilot' if pilot else 'full'}-{split}.json"
+        path = RUNTIME / f"{'pilot' if pilot else 'demo' if is_demo() else 'full'}-{split}.json"
         reference = {sha256((DATA / i.file).read_bytes()).hexdigest()
                      for a in records.values() for i in a.images}
         results = []
         for case in cases:
             file = case["file"]
-            raw = (folder / file).read_bytes()
+            if not file or Path(file).name != file:
+                raise ValueError("无效的评测文件名")
+            photo = folder / file
+            if split != "blind" and not photo.is_file():
+                photo = DATA.parent / "eval" / file
+            raw = photo.read_bytes()
             if sha256(raw).hexdigest() in reference:
                 raise ValueError(f"重复图片 {file}")
             key = sha256(f"v1:{cloud.EMBED_MODEL}:{cloud.DIMENSION}".encode() + raw).hexdigest()
@@ -123,6 +135,10 @@ async def evaluate(split, pilot):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("split", choices=["calibration", "test", "blind"])
+    parser.add_argument("--demo", action="store_true")
     parser.add_argument("--pilot", action="store_true")
     options = parser.parse_args()
+    if options.demo:
+        import os
+        os.environ["NMC_DEMO"] = "1"
     asyncio.run(evaluate(options.split, options.pilot))

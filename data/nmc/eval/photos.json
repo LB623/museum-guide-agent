@@ -1,0 +1,102 @@
+[
+  {
+    "file": "siyang-example.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Late_Shang_Bronze_Zun.jpg",
+    "credit": "Gary Todd · CC0 1.0",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Late_Shang_Bronze_Zun.jpg/1280px-Late_Shang_Bronze_Zun.jpg",
+    "artifact_id": "nmc-siyang",
+    "description": "四羊方尊正面，近侧两只羊头清晰可辨。拍于国博，专供演示。",
+    "example": true
+  },
+  {
+    "file": "siyang-2008.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Square_zun_with_four_sheep_01.jpg",
+    "credit": "Smartneddy · CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Square_zun_with_four_sheep_01.jpg",
+    "artifact_id": "nmc-siyang",
+    "description": "四羊方尊转角视角。摄影者注明为国博藏品，摄于北京中国科技馆的展览。"
+  },
+  {
+    "file": "dayu-2011.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Western_Zhou_bronze_ding.jpg",
+    "credit": "Gary Todd · CC0 1.0",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Western_Zhou_bronze_ding.jpg/1280px-Western_Zhou_bronze_ding.jpg",
+    "artifact_id": "nmc-dayu",
+    "description": "大盂鼎正面及展柜，近侧两足分开。"
+  },
+  {
+    "file": "houmuwu-2025.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:20251026_Hou_Mu_Wu_Ding_02.jpg",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/20251026_Hou_Mu_Wu_Ding_02.jpg/960px-20251026_Hou_Mu_Wu_Ding_02.jpg",
+    "artifact_id": "nmc-houmuwu",
+    "description": "后母戊方鼎，近侧窄面和一只立耳清晰可见。"
+  },
+  {
+    "file": "basin-2025.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:20251026_Painted_Pottery_Basin_with_Human_Face_and_Fish_Design.jpg",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/20251026_Painted_Pottery_Basin_with_Human_Face_and_Fish_Design.jpg/1280px-20251026_Painted_Pottery_Basin_with_Human_Face_and_Fish_Design.jpg",
+    "artifact_id": "nmc-basin",
+    "description": "人面鱼纹彩陶盆斜俯视，可见盆内成对鱼纹。"
+  },
+  {
+    "file": "dragon-2016.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Jade_Dragon_from_Hongshan_Culture.jpg",
+    "credit": "Shujianyang · CC0 1.0",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Jade_Dragon_from_Hongshan_Culture.jpg/1280px-Jade_Dragon_from_Hongshan_Culture.jpg",
+    "artifact_id": "nmc-dragon",
+    "description": "红山文化玉龙及下方展签。"
+  },
+  {
+    "file": "drum-2016.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Ceramic_figure_of_a_story-teller.jpg",
+    "credit": "Shujianyang · CC0 1.0",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Ceramic_figure_of_a_story-teller.jpg/1280px-Ceramic_figure_of_a_story-teller.jpg",
+    "artifact_id": "nmc-drum",
+    "description": "击鼓说唱俑正面，手臂、鼓和翘起的脚清晰可见。"
+  },
+  {
+    "file": "camel-2011.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Polychrome_glazed_tomb_figurine_of_a_troupe_of_musicians_on_a_camel,_NMC.jpg",
+    "credit": "Siyuwj · CC BY-SA 4.0",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Polychrome_glazed_tomb_figurine_of_a_troupe_of_musicians_on_a_camel%2C_NMC.jpg/1280px-Polychrome_glazed_tomb_figurine_of_a_troupe_of_musicians_on_a_camel%2C_NMC.jpg",
+    "artifact_id": "nmc-camel",
+    "description": "三彩釉陶载乐骆驼另一侧，驼首朝左。"
+  },
+  {
+    "file": "yan-2011.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Triple_Yan.jpg",
+    "credit": "Gary Todd · CC0 1.0",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Shang_Bronze_Triple_Yan.jpg/1280px-Shang_Bronze_Triple_Yan.jpg",
+    "artifact_id": "nmc-yan",
+    "description": "妇好三联甗，三只甑的耳均朝向镜头一侧。"
+  },
+  {
+    "file": "eagle-front.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:-5000_-3000_Eagle-shaped_Pottery_Ding_National_Museum_of_China_anagoria.jpg",
+    "credit": "Anagoria · CC BY 3.0",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/-5000_-3000_Eagle-shaped_Pottery_Ding_National_Museum_of_China_anagoria.jpg/1280px--5000_-3000_Eagle-shaped_Pottery_Ding_National_Museum_of_China_anagoria.jpg",
+    "artifact_id": "nmc-eagle",
+    "description": "鹰形陶鼎正面近照，突出的双眼和喙。"
+  },
+  {
+    "file": "stork-2012.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%BD%A9%E7%BB%98%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E9%99%B6%E7%BC%B8.JPG",
+    "credit": "Acstar · CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/%E5%BD%A9%E7%BB%98%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E9%99%B6%E7%BC%B8.JPG/1280px-%E5%BD%A9%E7%BB%98%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E9%99%B6%E7%BC%B8.JPG",
+    "artifact_id": "nmc-stork",
+    "description": "鹳鱼石斧图彩绘陶缸，较近距离的缸身正面。"
+  }
+]

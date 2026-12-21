@@ -1,0 +1,579 @@
+{
+  "环境": {
+    "Chrome": "159.0.8154.108",
+    "viewport": "1440 × 960",
+    "commit": "2f758a1 + 工作区变更",
+    "SHA256": {
+      "index-DkvrV_j7.js": "a8dcac54965d19b666208896dfc385e019057ddc4ba603e58f8633744dd58422",
+      "index-lUyDl-cg.css": "a0838eefdb16ed2ff5dbcf40d3a3b210fc2a7c1c733682190d9edf4402f1b39f"
+    }
+  },
+  "说明": "正式页面和本机档案只读。识图、会话与问答成功、过期、中断由浏览器替身返回。记录中仅含模拟问题和脱敏后的字段。box 为相对坐标 x、y、宽、高。oldAnswer 为引用的原问题在本用例中的请求序号。differentSession 表示与上一条提问分属不同的模拟会话。",
+  "通过数量": 16,
+  "用例": {
+    "A1": {
+      "finalCount": 1,
+      "preserved": {
+        "original": true,
+        "oldThumbnail": true,
+        "currentSelection": true
+      },
+      "chat": [
+        {
+          "action": 1,
+          "question": "讲讲这里",
+          "style": "普通游客",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "result": "模拟成功"
+        },
+        {
+          "action": 2,
+          "question": "讲讲这里",
+          "style": "儿童",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "oldAnswer": 1,
+          "differentSession": false,
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 3,
+          "question": "讲讲这里",
+          "style": "儿童",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "differentSession": true,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "A2": {
+      "finalCount": 1,
+      "preserved": {
+        "original": true,
+        "oldThumbnail": true,
+        "currentSelection": true
+      },
+      "chat": [
+        {
+          "action": 1,
+          "question": "讲讲这里",
+          "style": "普通游客",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "result": "模拟成功"
+        },
+        {
+          "action": 2,
+          "question": "讲讲这里",
+          "style": "专业",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "oldAnswer": 1,
+          "differentSession": false,
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 3,
+          "question": "讲讲这里",
+          "style": "专业",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "differentSession": true,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "A3": {
+      "finalCount": 2,
+      "oldRepliesKept": 2,
+      "chat": [
+        {
+          "action": 1,
+          "question": "讲讲这里",
+          "style": "普通游客",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "result": "模拟成功"
+        },
+        {
+          "action": 2,
+          "question": "讲讲这里",
+          "style": "普通游客",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.39,
+            0.435,
+            0.145,
+            0.13
+          ],
+          "differentSession": false,
+          "result": "模拟成功"
+        },
+        {
+          "action": 3,
+          "question": "讲讲这里",
+          "style": "专业",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "oldAnswer": 1,
+          "differentSession": false,
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 4,
+          "question": "讲讲这里",
+          "style": "专业",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.55,
+            0.43,
+            0.28,
+            0.17
+          ],
+          "differentSession": true,
+          "result": "模拟成功"
+        },
+        {
+          "action": 5,
+          "question": "讲讲这里",
+          "style": "儿童",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.39,
+            0.435,
+            0.145,
+            0.13
+          ],
+          "differentSession": false,
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 6,
+          "question": "讲讲这里",
+          "style": "儿童",
+          "image": "nmc-siyang/i/0",
+          "box": [
+            0.39,
+            0.435,
+            0.145,
+            0.13
+          ],
+          "differentSession": true,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "B1": {
+      "finalCount": 1,
+      "newSelectionRequired": true,
+      "recognitions": 2,
+      "chat": [
+        {
+          "action": 1,
+          "question": "讲讲这里",
+          "style": "普通游客",
+          "image": "visitor",
+          "box": [
+            0.64,
+            0.45,
+            0.3,
+            0.17
+          ],
+          "result": "模拟成功"
+        },
+        {
+          "action": 2,
+          "question": "讲讲这里",
+          "style": "儿童",
+          "image": "visitor",
+          "box": [
+            0.64,
+            0.45,
+            0.3,
+            0.17
+          ],
+          "oldAnswer": 1,
+          "differentSession": false,
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 3,
+          "question": "讲讲这里",
+          "style": "儿童",
+          "image": "visitor",
+          "box": [
+            0.13,
+            0.45,
+            0.22,
+            0.14
+          ],
+          "differentSession": true,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "B2": {
+      "finalCount": 1,
+      "countAfterExpiry": 0,
+      "recognitions": 2,
+      "chat": [
+        {
+          "action": 1,
+          "question": "这只羊头的局部有什么？",
+          "style": "普通游客",
+          "image": "visitor",
+          "box": [
+            0.64,
+            0.45,
+            0.3,
+            0.17
+          ],
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 2,
+          "question": "这只羊头的局部有什么？",
+          "style": "普通游客",
+          "image": "visitor",
+          "box": [
+            0.14,
+            0.45,
+            0.28,
+            0.17
+          ],
+          "differentSession": true,
+          "result": "模拟成功"
+        },
+        {
+          "action": 3,
+          "question": "这只羊头的局部有什么？",
+          "style": "专业",
+          "image": "visitor",
+          "box": [
+            0.14,
+            0.45,
+            0.28,
+            0.17
+          ],
+          "oldAnswer": 2,
+          "differentSession": false,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "B3": {
+      "finalCount": 1,
+      "changedItem": "大盂鼎",
+      "oldDraftSeen": false,
+      "recognitions": 2,
+      "chat": [
+        {
+          "action": 1,
+          "question": "这只羊的角往哪边卷？",
+          "style": "普通游客",
+          "image": "visitor",
+          "box": [
+            0.64,
+            0.45,
+            0.3,
+            0.17
+          ],
+          "result": "模拟 HTTP 410"
+        },
+        {
+          "action": 2,
+          "question": "鼎的足是什么形状？",
+          "style": "普通游客",
+          "differentSession": true,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "C1": {
+      "finalCount": 2,
+      "counts": [
+        0,
+        1,
+        2
+      ],
+      "inputKept": true,
+      "chat": [
+        {
+          "action": 1,
+          "question": "甲：羊角是什么形状？",
+          "style": "普通游客",
+          "result": "模拟连接中断"
+        },
+        {
+          "action": 2,
+          "question": "甲：羊角是什么形状？",
+          "style": "普通游客",
+          "differentSession": false,
+          "result": "模拟成功"
+        },
+        {
+          "action": 3,
+          "question": "乙：有几条龙？",
+          "style": "普通游客",
+          "differentSession": false,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "C2": {
+      "finalCount": 0,
+      "counts": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        0
+      ],
+      "chat": [
+        {
+          "action": 1,
+          "question": "方尊的造型是什么？",
+          "style": "普通游客",
+          "result": "模拟成功"
+        },
+        {
+          "action": 2,
+          "question": "方尊的造型是什么？",
+          "style": "儿童",
+          "oldAnswer": 1,
+          "differentSession": false,
+          "result": "模拟成功"
+        },
+        {
+          "action": 3,
+          "question": "总结异同",
+          "style": "儿童",
+          "differentSession": true,
+          "result": "模拟成功"
+        },
+        {
+          "action": 4,
+          "question": "对比两件文物的用途",
+          "style": "儿童",
+          "differentSession": false,
+          "result": "模拟成功"
+        }
+      ]
+    },
+    "D1": {
+      "preview": {
+        "title": "排除青铜器　还剩 10 分钟",
+        "minutes": [
+          3,
+          3,
+          4
+        ],
+        "items": [
+          "人面鱼纹彩陶盆",
+          "玉龙",
+          "击鼓说唱俑"
+        ]
+      },
+      "request": "10分钟，不想看青铜器"
+    },
+    "D2": {
+      "我有一小时，想看青铜器": {
+        "title": "青铜器　还剩 60 分钟",
+        "minutes": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "items": [
+          "四羊方尊",
+          "大盂鼎",
+          "后母戊鼎",
+          "妇好鸮尊",
+          "“妇好”青铜三联甗",
+          "“栾书”青铜缶"
+        ]
+      },
+      "1小时30分钟看陶器": {
+        "title": "陶器　还剩 90 分钟",
+        "minutes": [
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "items": [
+          "人面鱼纹彩陶盆",
+          "击鼓说唱俑",
+          "三彩釉陶载乐骆驼",
+          "鹰形陶鼎",
+          "鹳鱼石斧图彩绘陶缸"
+        ]
+      }
+    },
+    "D3": {
+      "5分钟看汉代": {
+        "title": "汉代　还剩 5 分钟",
+        "minutes": [
+          5
+        ],
+        "items": [
+          "击鼓说唱俑"
+        ]
+      }
+    },
+    "D4": {
+      "十分钟还是10分钟": {
+        "title": "全部馆藏　还剩 10 分钟",
+        "minutes": [
+          3,
+          3,
+          4
+        ],
+        "items": [
+          "四羊方尊",
+          "大盂鼎",
+          "后母戊鼎"
+        ]
+      },
+      "5分还是20分": "时间条件冲突，请只保留一个时长（5分钟、20分钟）。 清除条件",
+      "themeConflict": "这些条件无法同时满足（青铜器、陶器），请修改主题或放宽筛选。 清除条件",
+      "keptOriginal": true
+    },
+    "D5": {
+      "0 分钟，想看青铜器": "请输入大于 0 的整数分钟。 清除条件",
+      "corrected": {
+        "title": "青铜器　还剩 5 分钟",
+        "minutes": [
+          2,
+          3
+        ],
+        "items": [
+          "四羊方尊",
+          "大盂鼎"
+        ]
+      }
+    },
+    "E1": {
+      "kept": {
+        "title": "青铜器　还剩 3 分钟",
+        "minutes": [
+          3
+        ],
+        "items": [
+          "大盂鼎"
+        ]
+      },
+      "footprints": [
+        "四羊方尊",
+        "大盂鼎"
+      ],
+      "completed": []
+    },
+    "E2": {
+      "initial": [
+        "四羊方尊",
+        "大盂鼎",
+        "后母戊鼎"
+      ],
+      "replacement": [
+        "妇好鸮尊",
+        "大盂鼎",
+        "后母戊鼎"
+      ],
+      "reselected": {
+        "title": "青铜器　还剩 3 分钟",
+        "minutes": [
+          3
+        ],
+        "items": [
+          "四羊方尊"
+        ]
+      }
+    },
+    "E3": {
+      "adjusted": {
+        "title": "青铜器　还剩 5 分钟",
+        "minutes": [
+          2,
+          3
+        ],
+        "items": [
+          "后母戊鼎",
+          "妇好鸮尊"
+        ]
+      },
+      "restored": [
+        "妇好鸮尊",
+        "后母戊鼎"
+      ],
+      "replanned": {
+        "title": "青铜器　还剩 20 分钟",
+        "minutes": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "items": [
+          "妇好鸮尊",
+          "后母戊鼎",
+          "“妇好”青铜三联甗",
+          "“栾书”青铜缶"
+        ]
+      },
+      "skipped": [
+        "大盂鼎"
+      ],
+      "done": [
+        "四羊方尊"
+      ]
+    }
+  }
+}
