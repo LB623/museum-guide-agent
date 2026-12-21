@@ -52,8 +52,7 @@ class Turn:
 
 @dataclass
 class Visit:
-    choices: list[str]
-    selected: str | None
+    selected: str
     photo: bytes | None
     parts: dict[str, str | None] = field(default_factory=dict)
     comparison: tuple[str, ...] = ()
@@ -82,7 +81,7 @@ class Visits:
             if not item.busy and monotonic() - item.touched > 1800:
                 del self.items[token]
 
-    def add(self, choices, selected=None, photo=None, parts=None, *, comparison=()):
+    def add(self, selected, photo=None, parts=None, *, comparison=()):
         self.expire()
         if len(self.items) >= 48:
             oldest = min((k for k, v in self.items.items() if not v.busy),
@@ -91,7 +90,7 @@ class Visits:
                 raise HTTPException(429, "当前导览繁忙，请稍后再试。")
             del self.items[oldest]
         token = secrets.token_urlsafe(24)
-        self.items[token] = Visit(choices, selected, photo, parts or {}, tuple(comparison))
+        self.items[token] = Visit(selected, photo, parts or {}, tuple(comparison))
         return token
 
     def get(self, token):

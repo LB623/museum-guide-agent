@@ -84,6 +84,7 @@ def status():
             "museum": MUSEUM, "version": CATALOG_VERSION, "local": True,
             "semantic": bool(idx and idx.ready(IMAGES) and cloud.configured()["embedding"]),
             "image_model": cloud.EMBED_MODEL, "image_dimension": cloud.DIMENSION,
+            "vision_model": cloud.VISION_MODEL,
             "photo_count": len(app.state.gallery),
             "part_count": sum(len(a.parts) for a in app.state.records.values()),
             "count": len(app.state.records), "configured": cloud.configured(),
@@ -170,7 +171,7 @@ def check_part(key, part_id):
 async def start(selection: Selection):
     key = record(selection.artifact_id).id
     check_part(key, selection.part_id)
-    return {"id": app.state.visits.add([key], key, parts={key: selection.part_id})}
+    return {"id": app.state.visits.add(key, parts={key: selection.part_id})}
 
 
 class Comparison(BaseModel):
@@ -182,7 +183,7 @@ async def compare(selection: Comparison):
     keys = [record(key).id for key in selection.artifact_ids]
     if len(set(keys)) != len(keys):
         raise HTTPException(422, "请选择两到三件不同的文物。")
-    return {"id": app.state.visits.add([], keys[0], comparison=keys)}
+    return {"id": app.state.visits.add(keys[0], comparison=keys)}
 
 
 class Souvenir(BaseModel):
@@ -207,6 +208,26 @@ async def forget(token: str):
     return {"ok": True}
 
 
+def _comparison_images(keys, parts):
+    """Only load gallery references chosen by retrieval, never paths from a request or the model."""
+    def load(ref):
+        path = DATA / ref.file
+        if path.resolve().parent != (DATA / "nmc").resolve():
+            raise ValueError("参考图不在当前图库内")
+        return normalize(path.read_bytes(), reference=True)
+
+    references = []
+    for key in keys:
+        item = record(key)
+        part = item.part(parts.get(key))
+        metadata = {"名称": item.name, "年代": item.period, "材质": item.material, "器型": item.form,
+                    "纹饰": item.decoration, "辨别提示": item.warning}
+        if part:
+            metadata.update({"局部": part.name, "特征": part.tags})
+        references.append((metadata, load(item.images[0]), load(part) if part else None))
+    return references
+
+
 @app.post("/api/recognitions")
 async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
     content = await file.read(MAX_FILE + 1)
@@ -218,7 +239,8 @@ async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
         raise HTTPException(422, str(error)) from None
     idx = app.state.index
     engine, notice = "local", None
-    if allow_cloud and idx and idx.ready(IMAGES) and cloud.configured()["embedding"]:
+    can_compare = allow_cloud and cloud.configured()["embedding"]
+    if can_compare and idx and idx.ready(IMAGES):
         try:
             ranks, parts = idx.rank_images(await cloud.embed(image=photo))
             status, keys = decide(ranks)
@@ -237,25 +259,36 @@ async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
         if check == "matched" and objects == [keys[0]]:
             parts[keys[0]] = detail.get(keys[0])
     selected = keys[0] if status == "matched" else None
-    token = app.state.visits.add(keys, selected, photo, parts) if keys else None
-    candidates = []
-    for key in keys:
-        item = record(key)
-        part = item.part(parts.get(key))
-        candidates.append({**item.card(), "dimensions": item.dimensions, "origin": item.origin,
-                           "part": part.detail() if part else None, "warning": item.warning})
-    return {"status": status, "id": token, "candidates": candidates, "engine": engine, "notice": notice}
-
-
-@app.post("/api/recognitions/{token}/confirm")
-async def confirm(token: str, selection: Selection):
-    visit = app.state.visits.get(token)
-    if visit.selected or selection.artifact_id not in visit.choices:
-        raise HTTPException(409, "只能确认本次识别返回的候选，请重新上传照片。")
-    if selection.part_id is not None and selection.part_id != visit.parts.get(selection.artifact_id):
-        raise HTTPException(409, "此部位不是本次识别的候选。")
-    visit.selected = selection.artifact_id
-    return {"id": token, "artifact_id": visit.selected, "part_id": visit.parts.get(visit.selected)}
+    adjudicated = False
+    if status == "confirm":
+        if can_compare:
+            try:
+                refs = await asyncio.to_thread(_comparison_images, keys, parts)
+                adjudicated = True
+                number, use_detail = await cloud.choose_artifact(photo, refs)
+                if number:
+                    selected = keys[number - 1]
+                    if not use_detail:
+                        parts[selected] = None
+                    notice = "Qwen 已比对实物照片和馆藏参考图。"
+                else:
+                    notice = "比对后仍无法确定是哪件文物，请补拍器形、纹饰或展签。"
+            except cloud.CloudError as exc:
+                notice = exc.message + " 暂时无法确定文物，请重试或补拍。"
+            except (OSError, ValueError):
+                notice = "参考图不可用，请检查本机图库后重试。"
+        else:
+            notice = "本机无法唯一匹配，请补拍更清晰的全貌或特征细节。"
+    if not selected:
+        return {"status": "unmatched", "id": None, "candidates": [], "engine": engine,
+                "adjudicated": adjudicated, "notice": notice}
+    item = record(selected)
+    part = item.part(parts.get(selected))
+    token = app.state.visits.add(selected, photo, {selected: part.id if part else None})
+    candidate = {**item.card(), "dimensions": item.dimensions, "origin": item.origin,
+                 "part": part.detail() if part else None, "warning": item.warning}
+    return {"status": "matched", "id": token, "candidates": [candidate], "engine": engine,
+            "adjudicated": adjudicated, "notice": notice}
 
 
 def _views(visit, artifact, region):
@@ -286,7 +319,7 @@ def _views(visit, artifact, region):
 async def chat(body: Question):
     item = app.state.visits.get(body.id)
     if not item.selected or item.selected != body.artifact_id or item.busy:
-        raise HTTPException(409, "请先确认当前藏品并等待上一轮讲解结束。")
+        raise HTTPException(409, "请打开已识别的藏品并等待上一轮讲解结束。")
     records = [record(key) for key in (item.comparison or (item.selected,))]
     original = item.original(body)
     if "part_id" in body.model_fields_set:

@@ -5,6 +5,7 @@ import type {Card,Detail} from '../src/store'
 import {count,full,ids} from './catalog'
 
 const photo=(url:string)=>resolve('../data',url.slice(1))
+const recognize=(page:Page)=>page.getByRole('button',{name:'开始识别',exact:true}).click()
 
 test.beforeEach(async({page})=>{
   await page.goto('/')
@@ -97,7 +98,7 @@ test('offline whole photo recognition and subsequent part-specific chat',async({
     submitted=route.request().postDataBuffer()?.toString('latin1')||''
     return route.continue()
   })
-  await page.getByText('开始识别').click()
+  await recognize(page)
   await expect(page.locator('.facts h2')).toHaveText(item.name)
   expect(submitted).toContain('name="allow_cloud"\r\n\r\nfalse')
   await expect(page.locator('.facts .engine')).toContainText('本机识图')
@@ -161,15 +162,16 @@ test('settings builds only Qwen image vectors, resumes after failure and identif
   await page.getByRole('button',{name:'返回馆藏'}).click()
   await openUpload(page)
   await expect(page.locator('#photo-use')).toContainText('发送至百炼 Qwen')
+  await expect(page.locator('#photo-use')).toContainText('Qwen3-VL-Plus')
   await page.getByLabel('选择图录样例 1').click()
   await expect(page.locator('#photo-use')).toContainText('可能产生费用')
   await page.route('**/api/recognitions',route=>{
     expect(route.request().postDataBuffer()?.toString('latin1')).toContain('name="allow_cloud"\r\n\r\ntrue')
     return route.fulfill({json:{
-      status:'matched',id:'qwen-visit',engine:'qwen',notice:null,candidates:[card]
+      status:'matched',id:'qwen-visit',engine:'qwen',adjudicated:false,notice:null,candidates:[card]
     }})
   })
-  await page.getByText('开始识别').click()
+  await recognize(page)
   await expect(page.locator('.facts .engine')).toHaveText('百炼 Qwen 识图')
 })
 
@@ -179,7 +181,7 @@ test('mobile: real part upload, provenance, local follow-up and returning to who
   const part=item.parts[0]
   await openUpload(page)
   await page.locator('input[type=file]').setInputFiles(photo(part.image.url))
-  await page.getByText('开始识别').click()
+  await recognize(page)
   await expect(page.locator('.part-detail h2')).toHaveText(part.name)
   await expect(page.locator('.viewer img')).toHaveAttribute('src',part.image.url)
   await expect(page.locator('.part-detail .external')).toHaveAttribute('href',part.url)
@@ -205,31 +207,78 @@ test('mobile: real part upload, provenance, local follow-up and returning to who
   expect(await page.locator('.reading').evaluate(r=>r.scrollWidth-r.clientWidth)).toBe(0)
 })
 
-test('a suggested part can be rejected without binding the visit',async({page,request})=>{
-  const card=await detail(request)
-  let confirm=0
-  await page.route('**/api/recognitions/*/confirm',route=>{confirm++;return route.abort()})
-  await page.route('**/api/recognitions',route=>route.fulfill({json:{
-    status:'confirm',id:'pending',engine:'local',notice:'百炼暂时不可用。',candidates:[{...card,part:card.parts[0]}]
+for(const matched of [true,false]){
+  test(matched?'Qwen resolves a local match directly to the right detail without a vector index':
+    'an inconclusive Qwen decision requests another photo without recording a visit',async({page,request})=>{
+    const card=await detail(request,6),part=card.parts[0]
+    const state=await (await request.get('/api/status')).json()
+    await page.route('**/api/status',route=>route.fulfill({json:{
+      ...state,images:false,configured:{embedding:true,chat:false}
+    }}))
+    let confirm=0
+    await page.route('**/api/recognitions/*/confirm',route=>{confirm++;return route.abort()})
+    const notice=matched?'已核对图录中的部位。':'照片中的细节不足，请补拍相邻纹饰。'
+    await page.route('**/api/recognitions',route=>{
+      expect(route.request().postDataBuffer()?.toString('latin1')).toContain('name="allow_cloud"\r\n\r\ntrue')
+      return route.fulfill({json:{
+        status:matched?'matched':'unmatched',id:matched?'auto-detail':null,
+        engine:'local',adjudicated:true,notice,candidates:matched?[{...card,part}]:[]
+      }})
+    })
+    await openUpload(page)
+    await expect(page.locator('#photo-use')).toContainText('先在本机检索')
+    await expect(page.locator('#photo-use')).toContainText('Qwen3-VL-Plus')
+    await expect(page.locator('#photo-use')).toContainText('可能产生费用')
+    await page.locator('input[type=file]').setInputFiles(photo(part.image.url))
+    await recognize(page)
+    await expect(page.locator('.engine')).toContainText('Qwen3-VL-Plus 比对')
+    await expect(page.getByText(notice,{exact:true})).toBeVisible()
+    await expect(page.locator('.candidate,.confirm-head,.reject')).toHaveCount(0)
+    await expect(page.getByRole('button',{name:/确认文物|都不是|无法判断/})).toHaveCount(0)
+    if(matched){
+      await expect(page.locator('.part-detail h2')).toHaveText(part.name)
+      await expect(page.locator('.viewer img')).toHaveAttribute('src',part.image.url)
+      await expect(page.locator('.facts > h2')).toHaveText(card.name)
+      await expect(page.locator('.facts dl')).toContainText(card.museum)
+      await expect(page.locator('.facts dl')).toContainText(card.dimensions)
+      await expect(page.getByLabel('向讲解员提问')).toBeVisible()
+    }else{
+      await expect(page.locator('.no-match')).toContainText('请补拍')
+      await expect(page.getByText('换张照片')).toBeVisible()
+      await expect(page.locator('.conversation,.reader')).toHaveCount(0)
+    }
+    expect(confirm).toBe(0)
+    await page.getByRole('button',{name:'关闭',exact:true}).click()
+    await page.locator('nav button').filter({hasText:'本次参观'}).click()
+    await expect(page.locator('.ledger b').first()).toHaveText(matched?'1':'0')
+  })
+}
+
+test('a newly configured cloud model cannot receive a photo before its disclosure appears',async({page,request})=>{
+  let enabled=false,uploads=0
+  const state=await (await request.get('/api/status')).json()
+  await page.route('**/api/status',route=>route.fulfill({json:{
+    ...state,images:false,configured:{embedding:enabled,chat:false}
   }}))
+  await page.route('**/api/recognitions',route=>{
+    uploads++
+    return route.fulfill({json:{
+      status:'unmatched',id:null,engine:'local',adjudicated:false,notice:'百炼暂时不可用。',candidates:[]
+    }})
+  })
+  const refreshed=page.waitForResponse(r=>r.url().endsWith('/api/status'))
   await openUpload(page)
-  await page.locator('input[type=file]').setInputFiles(photo(card.cover))
-  await page.getByText('开始识别').click()
-  const candidate=page.locator('.candidate')
-  await expect(page.locator('.engine')).toContainText('百炼暂时不可用')
-  await expect(candidate).toContainText(card.museum)
-  await expect(candidate).toContainText(card.name)
-  await expect(candidate).toContainText(card.dimensions)
-  await expect(candidate).toContainText(card.parts[0].name)
-  const removed=page.waitForRequest(req=>req.method()==='DELETE'&&req.url().endsWith('/api/visits/pending'))
-  await page.getByText('都不是 / 无法判断').click()
-  await removed
-  await expect(page.locator('.drop')).toBeVisible()
-  await expect(page.locator('.conversation')).toHaveCount(0)
-  expect(confirm).toBe(0)
-  await page.getByRole('button',{name:'关闭',exact:true}).click()
-  await page.getByRole('button',{name:'本次参观'}).click()
-  await expect(page.locator('.ledger b').first()).toHaveText('0')
+  await refreshed
+  await page.locator('input[type=file]').setInputFiles(photo((await detail(request)).cover))
+  await expect(page.locator('#photo-use')).toContainText('照片在本机识别')
+  enabled=true
+  await recognize(page)
+  await expect(page.getByRole('alert')).toContainText('照片尚未发送')
+  await expect(page.locator('#photo-use')).toContainText('Qwen3-VL-Plus')
+  expect(uploads).toBe(0)
+  await recognize(page)
+  await expect(page.getByText('百炼暂时不可用。',{exact:true})).toBeVisible()
+  expect(uploads).toBe(1)
 })
 
 test('410 in an archive restarts on request and resends only the last question',async({page,request})=>{
@@ -261,11 +310,11 @@ test('410 with a photo requests a new photo instead of creating a text-only visi
   let visits=0
   page.on('request',req=>{if(req.url().endsWith('/api/visits'))visits++})
   await page.route('**/api/recognitions',route=>route.fulfill({json:{
-    status:'matched',id:'expired-image',engine:'local',notice:null,candidates:[card]
+    status:'matched',id:'expired-image',engine:'local',adjudicated:false,notice:null,candidates:[card]
   }}))
   await openUpload(page)
   await page.locator('input[type=file]').setInputFiles(photo(card.cover))
-  await page.getByText('开始识别').click()
+  await recognize(page)
   await page.locator('.prompts button').first().click()
   await expect(page.getByText('重新选择照片',{exact:true})).toBeVisible()
   await expect(page.locator('.photo-context,.composer')).toHaveCount(0)
@@ -296,7 +345,7 @@ test('late sample cannot replace preview or submitted local file',async({page,re
   const size=await preview.evaluate(async node=>(await (await fetch((node as HTMLImageElement).src)).blob()).size)
   expect(size).toBe(readFileSync(local).length)
   const uploaded=page.waitForResponse(r=>r.url().endsWith('/api/recognitions'))
-  await page.getByText('开始识别').click()
+  await recognize(page)
   expect((await uploaded).status()).toBe(200)
   await expect(page.locator('.facts h2')).toHaveText(card.name)
 })
@@ -310,8 +359,8 @@ test('low information input gives retake guidance',async({page})=>{
     return canvas.toDataURL('image/png').split(',')[1]
   })
   await page.locator('input[type=file]').setInputFiles({name:'blank.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')})
-  await page.getByText('开始识别').click()
-  await expect(page.getByText('未找到匹配的馆藏')).toBeVisible()
+  await recognize(page)
+  await expect(page.locator('.no-match')).toContainText('请补拍')
   await expect(page.getByText('换张照片')).toBeVisible()
   await expect(page.locator('.conversation')).toHaveCount(0)
 })
@@ -323,7 +372,7 @@ test('an independent macro opens its own photo and source without a crop overlay
   expect(part).toBeDefined()
   await openUpload(page)
   await page.locator('input[type=file]').setInputFiles(photo(part.image.url))
-  await page.getByText('开始识别').click()
+  await recognize(page)
   await expect(page.locator('.part-detail h2')).toHaveText(part.name)
   await expect(page.locator('.part-detail .summary')).toHaveText(part.text)
   await expect(page.locator('.viewer img')).toHaveAttribute('src',part.image.url)

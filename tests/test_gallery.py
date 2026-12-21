@@ -90,13 +90,14 @@ async def test_offline_delivery(monkeypatch, tmp_path):
         with Image.open(DATA / annotation["image"]["original"]) as im:
             query = transformed(im.crop(tuple(annotation["image"]["crop"])))
         result = (await client.post("/api/recognitions", files={"file": ("part.jpg", query)})).json()
-        assert result["status"] in ("matched", "confirm")
+        assert result["status"] == "matched"
         assert result["candidates"][0]["id"] == first["id"]
         assert result["candidates"][0]["part"]["id"] == annotation["id"]
         blank = BytesIO()
         Image.new("RGB", (512, 512), "gray").save(blank, "JPEG")
         result = (await client.post("/api/recognitions", files={"file": ("x.jpg", blank.getvalue())})).json()
-        assert result == {"status": "unmatched", "id": None, "candidates": [], "engine": "local", "notice": None}
+        assert result == {"status": "unmatched", "id": None, "candidates": [], "engine": "local",
+                          "notice": None, "adjudicated": False}
         for path in ("/.env", "/runtime/catalog.db", "/data/catalog.json", "/backend/cloud.py",
                      "/nmc/SHA256SUMS", "/api/examples/cases.json", "/eval/supplement/jin-2021.jpg",
                      "/images/lotus-hu.png"):

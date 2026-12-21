@@ -30,7 +30,7 @@ async function openUpload(p:Page,objects:string[]){
   let n=0
   await p.route('**/api/recognitions',async route=>{
     const card=await (await p.request.get('/api/artifacts/'+objects[n++])).json()
-    return route.fulfill({json:{status:'matched',id:'photo-'+n,engine:'local',notice:null,candidates:[card]}})
+    return route.fulfill({json:{status:'matched',id:'photo-'+n,engine:'local',adjudicated:false,notice:null,candidates:[card]}})
   })
   await button(p,'拍照识宝').click()
 }

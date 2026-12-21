@@ -36,6 +36,12 @@ class StubModels:
     def __init__(self):
         self.inputs = []
         self.messages = []
+        self.comparisons = []
+        self.choice = (0, False)
+
+    async def choose(self, photo, references):
+        self.comparisons.append((photo, references))
+        return self.choice
 
     async def embed(self, *, image=None, text=None):
         assert bool(image) != bool(text)
@@ -102,6 +108,7 @@ def models(tmp_path, monkeypatch):
     models = StubModels()
     monkeypatch.setattr(cloud, "DIMENSION", 4)
     monkeypatch.setattr(cloud, "embed", models.embed)
+    monkeypatch.setattr(cloud, "choose_artifact", models.choose)
     monkeypatch.setattr(cloud, "stream_chat", models.chat)
     monkeypatch.setenv("DASHSCOPE_API_KEY", "test-only")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-only")
@@ -192,7 +199,8 @@ async def test_resume_build_and_reopen_without_duplicate_vectors(models, tmp_pat
 async def test_no_match_is_distinct_from_outage(client, models, monkeypatch):
     response = await recognize(client, "black")
     assert response.status_code == 200
-    assert response.json() == {"status": "unmatched", "id": None, "candidates": [], "engine": "qwen", "notice": None}
+    assert response.json() == {"status": "unmatched", "id": None, "candidates": [], "engine": "qwen",
+                               "notice": None, "adjudicated": False}
     assert not main.app.state.visits.items
 
     async def down(**kwargs):
@@ -205,25 +213,29 @@ async def test_no_match_is_distinct_from_outage(client, models, monkeypatch):
     assert not models.messages and not main.app.state.visits.items
 
 
-async def test_confirm_only_offered_candidates_once(client, models):
+async def test_close_candidates_are_compared_together_and_only_winner_is_bound(client, models):
+    models.choice = (2, False)
     case = (await recognize(client, "yellow")).json()
     token = case["id"]
-    assert case["status"] == "confirm"
-    assert sorted(row["id"] for row in case["candidates"]) == ["a", "b"]
-    url = f"/api/recognitions/{token}/confirm"
-    assert (await ask(client, token, "a")).status_code == 409
-    assert (await client.post(url, json={"artifact_id": "nmc-250872"})).status_code == 409
-    assert (await client.post(url, json={"artifact_id": "b"})).status_code == 200
-    assert (await client.post(url, json={"artifact_id": "a"})).status_code == 409
-    assert (await ask(client, token, "a")).status_code == 409
+    assert case["status"] == "matched" and case["adjudicated"]
+    (query, refs), = models.comparisons
+    assert query == models.inputs[0]
+    assert {metadata["名称"] for metadata, _, _ in refs} == {"甲器", "乙器"}
+    assert all(whole.startswith(b"\xff\xd8") for _, whole, _ in refs)
+    winner, = case["candidates"]
+    assert winner["name"] == refs[1][0]["名称"] and winner["part"] is None
+    loser = "b" if winner["id"] == "a" else "a"
+    # With the static site mounted, an unknown POST returns 405 instead of 404.
+    assert (await client.post(f"/api/recognitions/{token}/confirm", json={"artifact_id": loser})).status_code in (404, 405)
+    assert (await ask(client, token, loser)).status_code == 409
     assert not models.messages
-    assert events(await ask(client, token, "b"))[-1][0] == "done"
-    assert (await recognize(client, "blue")).json()["status"] == "confirm"
+    assert events(await ask(client, token, winner["id"]))[-1][0] == "done"
 
 
 async def test_followup_photo_sources_and_visit_isolation(client, models):
     hit = (await recognize(client, "red")).json()
     assert hit["status"] == "matched" and [c["id"] for c in hit["candidates"]] == ["a"]
+    assert not hit["adjudicated"] and not models.comparisons
     token = hit["id"]
     first = events(await ask(client, token, "a", "甲器的纹饰呢？"))
     assert [kind for kind, packet in first] == ["delta", "delta", "done"]
@@ -248,37 +260,51 @@ async def test_followup_photo_sources_and_visit_isolation(client, models):
     assert (await ask(client, token, "a")).status_code == 410
 
 
-async def test_preview_of_paired_owl_before_confirm_and_reject(client, models):
+async def test_ambiguous_single_candidate_can_be_rejected_without_creating_a_visit(client, models):
     response = (await recognize(client, "blue")).json()
-    assert response["status"] == "confirm"
-    candidate, = response["candidates"]
-    assert candidate["museum"] == "中国国家博物馆"
-    assert "成对" in candidate["warning"]
-    token = response["id"]
-    assert (await ask(client, token, "nmc-250872")).status_code == 409
-    await client.delete("/api/visits/" + token)
-    assert (await ask(client, token, "nmc-250872")).status_code == 410
-    assert not models.messages
+    assert response["status"] == "unmatched" and response["adjudicated"]
+    assert "补拍" in response["notice"] and response["candidates"] == [] and response["id"] is None
+    assert "成对" in models.comparisons[0][1][0][0]["辨别提示"]
+    assert not models.messages and not main.app.state.visits.items
 
 
-async def test_section_confirm_and_rejection(client, monkeypatch, models):
+async def test_local_shortlist_can_be_resolved_by_vision_with_part_focus(client, monkeypatch, models):
     state = main.app.state
-    monkeypatch.delenv("DASHSCOPE_API_KEY")
+    monkeypatch.setattr(state.index, "ready", lambda _: False)
+    models.choice = (1, True)
     monkeypatch.setattr(state.local, "recognize", lambda _: ("confirm", ["a"], {"a": "a-detail"}))
     response = (await recognize(client, "red")).json()
-    assert response["status"] == "confirm"
+    assert response["status"] == "matched" and response["adjudicated"] and not models.inputs
+    metadata, whole, detail = models.comparisons[0][1][0]
+    assert metadata["局部"] == "口沿" and whole and detail
     candidate, = response["candidates"]
     assert candidate["museum"] == catalog.MUSEUM
     assert candidate["part"]["id"] == "a-detail"
     token = response["id"]
-    assert (await ask(client, token, "a")).status_code == 409
-    url = f"/api/recognitions/{token}/confirm"
-    assert (await client.post(url, json={"artifact_id": "a", "part_id": "b-detail"})).status_code == 409
-    assert (await client.post(url, json={"artifact_id": "a"})).json()["part_id"] == "a-detail"
     assert events(await ask(client, token, "a"))[-1][0] == "done"
     assert "当前关注：口沿" in models.messages[-1][0]["content"]
     await client.delete("/api/visits/" + token)
     assert (await ask(client, token, "a")).status_code == 410
+
+
+@pytest.mark.parametrize("mode", ["no_key", "offline", "timeout"])
+async def test_unresolved_photos_never_require_manual_selection(client, monkeypatch, models, mode):
+    state = main.app.state
+    monkeypatch.setattr(state.local, "recognize", lambda _: ("confirm", ["a", "b"], {}))
+    if mode == "no_key":
+        monkeypatch.delenv("DASHSCOPE_API_KEY")
+    elif mode == "timeout":
+        async def timeout(*args):
+            raise cloud.CloudError("vision_timeout", "比对超时。")
+        monkeypatch.setattr(cloud, "choose_artifact", timeout)
+    result = await client.post("/api/recognitions", data={"allow_cloud": str(mode != "offline")},
+                               files={"file": ("upload.png", photo("yellow"))})
+    value = result.json()
+    assert value["status"] == "unmatched" and not value["id"] and not value["candidates"]
+    assert "补拍" in value["notice"] and not state.visits.items
+    assert value["adjudicated"] == (mode == "timeout")
+    if mode != "timeout":
+        assert not models.inputs and not models.comparisons
 
 
 async def test_local_followup_and_detail_scope(client, models, monkeypatch):

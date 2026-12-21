@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, shallowRef} from 'vue'
-import {MessagesSquare,Camera,Check,ChevronRight,ExternalLink,Heart,ImagePlus,Info,LoaderCircle,RefreshCw,ScanLine,Network,Columns2,Route,X} from 'lucide-vue-next'
-import {ApiError,checked,post,useGallery,type Card,type Result,type Selection,type Detail,type Part} from './store'
+import {MessagesSquare,Camera,Check,ExternalLink,Heart,ImagePlus,Info,LoaderCircle,RefreshCw,ScanLine,Network,Columns2,Route,X} from 'lucide-vue-next'
+import {checked,useGallery,type Card,type Result,type Selection,type Detail,type Part} from './store'
 import Picture from './Picture.vue'
 import Dialogue, {type PhotoDraft} from './Dialogue.vue'
 import {useVisit} from './visit'
@@ -22,9 +22,11 @@ const part=ref<Part|null>(null)
 const chat=ref<InstanceType<typeof Dialogue>>(),facts=ref<HTMLElement>()
 function jumpToChat(){chat.value?.$el.scrollIntoView({block:'end'})}
 const usesChat=computed(()=>gallery.status?.configured.chat)
-const cloudPhoto=computed(()=>gallery.status?.configured.embedding&&gallery.status.images)
-const engineLabel=computed(()=>result.value?.engine==='qwen'?'百炼 Qwen 识图':'本机识图')
-const matchedPart=computed(()=>result.value?.candidates.find(c=>c.id===data.value?.id)?.part)
+const cloudPhoto=computed(()=>!!gallery.status?.configured.embedding)
+const engineLabel=computed(()=>(result.value?.engine==='qwen'?'百炼 Qwen 识图':'本机识图')+
+  (result.value?.adjudicated?' · Qwen3-VL-Plus 比对':''))
+const match=computed(()=>result.value?.status==='matched'?result.value.candidates[0]:undefined)
+const opening=computed(()=>props.initial??match.value)
 function cancelSample(){
   sampleRequest?.abort()
   sampleRequest=undefined
@@ -99,46 +101,40 @@ async function recognize(){
   error.value=''
   busy.value=true
   try {
-    // The index may finish in another tab while a photo is being selected.
-    const allowed=!!cloudPhoto.value
+    // Another tab can enable cloud comparison or finish the vector index.
+    const allowed=cloudPhoto.value, indexed=gallery.status?.images
     await gallery.refreshStatus(signal)
-    if(!allowed&&cloudPhoto.value){
-      error.value='Qwen 图像索引刚刚就绪。照片尚未发送，请查看下方提示后再次提交。'
+    if(cloudPhoto.value&&(!allowed||(!indexed&&gallery.status?.images))){
+      error.value='Qwen 识图方式已改变。照片尚未发送，请查看下方提示后再次提交。'
       return
     }
     const form=new FormData()
     form.append('file',file.value)
-    form.append('allow_cloud',String(allowed&&!!cloudPhoto.value))
+    form.append('allow_cloud',String(allowed&&cloudPhoto.value))
     const r:Result=await (await checked('recognitions',{method:'POST',body:form,signal})).json()
     result.value=r
     token.value=r.id||''
     if(r.status==='matched')await view(r.candidates[0])
   }catch(e){error.value=(e as Error).message}finally{busy.value=false}
 }
-async function view(card:Card,confirm=false){
+async function view(card:Card){
   busy.value=true
   error.value=''
   try{
     const detail:Detail=await (await checked('artifacts/'+card.id,{signal})).json()
-    if(confirm)await checked('recognitions/'+token.value+'/confirm',post({artifact_id:card.id},signal))
     if(signal.aborted)return
     if(draft.value?.artifactId!==detail.id)draft.value=undefined
     data.value=detail
-    part.value=detail.parts.find(p=>p.id===matchedPart.value?.id)??null
+    part.value=detail.parts.find(p=>p.id===match.value?.part?.id)??null
     t.viewed(detail.id)
-  }catch(e){
-    if(confirm&&e instanceof ApiError&&e.status===410){
-      clearVisit()
-      error.value='本次识别已过期，请重新选择照片。'
-    }else error.value=(e as Error).message
-  }finally{busy.value=false}
+  }catch(e){error.value=(e as Error).message}finally{busy.value=false}
 }
 </script>
 <template>
 <div class="panel upload" v-if="!data">
   <div class="dialog-title"><h2>识图导览</h2><button class="icon" aria-label="关闭" @click="emit('close')"><X/></button></div>
-  <template v-if="initial">
-    <div v-if="error" class="empty">{{error}}<button class="btn primary" @click="view(initial)">重试</button></div>
+  <template v-if="opening">
+    <div v-if="error" class="empty">{{error}}<button class="btn primary" @click="view(opening)">重试</button></div>
     <div v-else class="empty"><LoaderCircle class="animate-spin"/>正在打开档案</div>
   </template>
   <template v-else>
@@ -178,37 +174,29 @@ async function view(card:Card,confirm=false){
         </div>
       </div>
     </div>
-    <p v-if="result" class="engine" role="status"><b>{{engineLabel}}</b><span v-if="result.notice">{{result.notice}}</span></p>
-    <div v-if="result?.status==='unmatched'" class="empty no-match"><ScanLine :size="42"/><h3>未找到匹配的馆藏</h3><p>本册收录 {{gallery.cards.length}} 件（套）文物。请试着拍入更多边缘或纹样，避开反光，或在图录中查找。</p></div>
-    <template v-else-if="result">
-      <div class="confirm-head flex items-center gap-4">
-        <img :src="photo" alt="本次上传">
-        <div><h3>请核对这件文物</h3><p>其他博物馆可能收藏相似或成对的器物，请比对展签上的收藏单位和规格。</p></div>
-      </div>
-      <button v-for="c in result.candidates" class="candidate w-full" :key="c.id" @click="view(c,result.status==='confirm')" :disabled="busy">
-        <img :src="c.part?.image.url||c.cover" :alt="c.part?.name||c.name">
-        <div>
-          <h3>{{c.name}}</h3>
-          <p class="museum" v-if="c.part">可能的部位 · {{c.part.name}}</p>
-          <p>{{c.period}} · {{c.category}}</p>
-          <p class="museum">收藏单位　{{c.museum||'未标明'}}</p>
-          <p v-if="c.dimensions">规格　{{c.dimensions}}</p>
-          <p v-if="c.origin">出土/来源　{{c.origin}}</p>
-        </div>
-        <span class="flex items-center">确认<ChevronRight :size="18"/></span>
-        <p class="notice" v-if="c.warning">{{c.warning}}</p>
-      </button>
-    </template>
+    <div v-if="result" class="empty no-match" role="status">
+      <ScanLine :size="42"/>
+      <h3>暂时无法确定藏品，请补拍</h3>
+      <p>{{result.notice||'请避开反光，拍下文物全貌，或让局部照片包含更多轮廓和独特纹样。'}}</p>
+      <p class="engine"><b>{{engineLabel}}</b></p>
+    </div>
     <button v-if="(photo||loadingSample)&&!result&&!busy" class="link change" @click="clearVisit()">清除照片，重新选择</button>
     <p class="error" role="alert" v-if="error">{{error}}</p>
     <p class="privacy flex gap-2" v-if="!result" id="photo-use" aria-live="polite">
-      <Info :size="16"/><span><strong v-if="cloudPhoto">每次识别都会将处理后的照片（含样例）发送至百炼 Qwen 计算图像向量，可能产生费用。</strong><strong v-else>照片在本机识别。</strong>{{usesChat?'提问时，照片和相关对话资料将发往 DeepSeek。':''}}请勿上传含隐私的照片。</span>
+      <Info :size="16"/><span>
+        <strong v-if="cloudPhoto">
+          <template v-if="gallery.status?.images">提交识别即同意将处理后的照片（含样例）发送至百炼 Qwen 计算图像向量。遇到相似藏品时，Qwen3-VL-Plus 还会将照片与馆藏图比对。</template>
+          <template v-else>先在本机检索。提交识别即同意在难以区分藏品时，将处理后的照片（含样例）和馆藏图发送至百炼 Qwen3-VL-Plus 比对。向量库就绪后还会上传照片计算向量。</template>
+          云端调用可能产生费用。
+        </strong>
+        <strong v-else>照片在本机识别。</strong>
+        {{usesChat?'提问时，照片和相关对话资料将发往 DeepSeek。':''}}请勿上传含隐私的照片。
+      </span>
     </p>
     <div class="flex gap-3">
       <button v-if="!result" class="btn primary flex-1" :disabled="busy" aria-describedby="photo-use" @click="file?recognize():chooseFile()">
         <LoaderCircle class="animate-spin" v-if="busy"/><Camera v-else :size="19"/>{{busy?'正在检索馆藏…':file?'开始识别':'选择照片'}}
       </button>
-      <button v-else-if="result.status==='confirm'" class="btn outline flex-1 reject" @click="clearVisit()" :disabled="busy">都不是 / 无法判断</button>
       <button class="btn primary flex-1" v-else @click="clearVisit();chooseFile()" :disabled="busy"><RefreshCw :size="18"/>换张照片</button>
       <button class="btn outline" @click="emit('browse')">浏览馆藏</button>
     </div>
@@ -216,7 +204,7 @@ async function view(card:Card,confirm=false){
 </div>
 <div class="panel reader" v-else>
   <div class="dialog-title">
-    <div class="flex items-center gap-2 min-w-0"><span class="read-tag"><Check v-if="photo" :size="16"/>{{photo?matchedPart?'局部匹配':'已选定藏品':'馆藏档案'}}</span><span class="thin">/</span><span class="truncate">{{data.name}}</span></div>
+    <div class="flex items-center gap-2 min-w-0"><span class="read-tag"><Check v-if="photo" :size="16"/>{{photo?match?.part?'局部匹配':'已匹配藏品':'馆藏档案'}}</span><span class="thin">/</span><span class="truncate">{{data.name}}</span></div>
     <div class="flex items-center gap-2 shrink-0">
       <button class="link jump" @click="jumpToChat"><MessagesSquare :size="15"/>追问</button>
       <button v-if="photo" class="link" :disabled="sending" @click="clearVisit">换图</button>

@@ -6,8 +6,8 @@ import {checked,post,useGallery} from './store'
 const emit=defineEmits(['back'])
 const gallery=useGallery()
 const providers=[
-  {id:'embedding', name:'Qwen', icon:ScanSearch, role:'图文向量',
-    summary:'使用阿里云百炼华北 2（北京）地域的密钥。图像索引就绪后，每次识图都会调用 Qwen API。',
+  {id:'embedding', name:'Qwen', icon:ScanSearch, role:'图文向量与识图比对',
+    summary:'使用阿里云百炼华北 2（北京）地域的密钥。识图遇到相似藏品时，系统可将照片和馆藏图发送至 Qwen3-VL-Plus 自动比对。建库后，每次识图还会发送照片计算向量。云端调用可能产生费用。',
     url:'https://help.aliyun.com/zh/model-studio/get-api-key'},
   {id:'chat', name:'DeepSeek', icon:MessagesSquare, role:'图文讲解',
     summary:'结合访客照片和馆藏资料回答问题，支持连续追问。',
@@ -104,7 +104,7 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
   <main class="shell preferences">
     <button type="button" class="back-link" @click="emit('back')"><ArrowLeft :size="16"/>返回馆藏</button>
     <h1>模型设置</h1>
-    <p class="lead">启用 Qwen 识图时，先保存密钥，再计算图像向量。DeepSeek 讲解可单独配置。</p>
+    <p class="lead">保存 Qwen 密钥即可启用疑难照片比对。图像向量库可按需计算，DeepSeek 讲解可单独配置。</p>
     <div v-if="loadError" class="empty" role="alert">{{loadError}}<button class="btn primary" @click="load">重新加载</button></div>
     <div v-else-if="!config" class="empty"><LoaderCircle class="animate-spin"/>正在读取配置</div>
     <div v-else class="settings-grid">
@@ -166,8 +166,8 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
             <template v-else-if="building">剩余 {{index.pending}} 张。可离开此页面，请保持导览服务运行。</template>
             <template v-else-if="needsKey">请先保存 Qwen 密钥。</template>
             <template v-else-if="index.status==='failed'">{{index.message}} 可继续计算剩余 {{index.pending}} 张。</template>
-            <template v-else-if="index.ready">图像向量已就绪，识图时将使用 Qwen。</template>
-            <template v-else>待计算 {{index.pending}} 张。完成前可用本机识图。</template>
+            <template v-else-if="index.ready">图像向量已就绪，识图时将使用 Qwen 检索。</template>
+            <template v-else>待计算 {{index.pending}} 张。建库前先在本机检索，难以区分时可用 Qwen 比对。</template>
           </p>
           <button type="button" class="btn primary" :disabled="!mayStart" aria-describedby="index-use" @click="checkIndex(true)">
             <LoaderCircle v-if="building" class="animate-spin" :size="17"/><Database v-else :size="17"/>
