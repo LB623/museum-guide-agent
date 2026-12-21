@@ -48,27 +48,32 @@ export function duration(text:string){
   return {minutes:unique[0]}
 }
 
-const dynasties='新石器时代 夏 商 商周 西周 东周 周 春秋 战国 秦 西汉 东汉 汉 三国 晋 南北朝 北魏 隋 唐 五代 北宋 南宋 宋 金 元 明 清 近现代'.split(' ')
+const dynasties='旧石器时代 新石器时代 夏 商 商周 西周 东周 周 春秋 战国 秦 西汉 东汉 汉 三国 晋 西晋 东晋 南北朝 北朝 北魏 隋 唐 五代 辽 北宋 南宋 宋 金 元 明 清 近现代'.split(' ')
 const zhou=['西周','东周','春秋','战国']
 const families:Record<string,string[]>={汉:['西汉','东汉'],周:zhou,商周:['商',...zhou],宋:['北宋','南宋']}
-const synonyms:Record<string,string>={青铜:'青铜器',铜器:'青铜器',陶瓷:'陶器',新石器:'新石器时代'}
+const synonyms:Record<string,string>={青铜:'青铜器',铜器:'青铜器',陶瓷:'陶器',新石器:'新石器时代',金质:'黄金'}
 const excluded=/不(?:太|怎么|再)?(?:想|要|看|喜欢|考虑|需要|含|包括|安排)|别(?:给我)?(?:看|推荐|安排)|排除|跳过|避开|除去|除了|除开|^除|非$/
 const included=/想看|只看|要看|推荐|喜欢|改看|看|以外|之外/
 const reset=/不限|随便|全部|都可以/
 
-// Maintain compatibility with existing plans. A leading ! excludes one condition.
-export function themeLabel(theme:string){
-  if(!theme)return '全部馆藏'
-  return theme.split('、').map(part=>{
+// A catalog label may itself contain 、. Only join conditions for display.
+export function themeLabel(theme:string[]){
+  if(!theme.length)return '全部馆藏'
+  return theme.map(part=>{
     const name=part.replace(/^!/,'')
     return (part.startsWith('!')?'排除':'')+name+(name.length===1&&dynasties.includes(name)?'代':'')
   }).join('、')
 }
-export function matches(card:Card,theme:string){
-  const attributes=[card.category,card.dynasty,...card.tags,card.name,...card.aliases]
-  return !theme||theme.split('、').every(part=>{
+function matchesTerm(card:Card,tag:string){
+  // 金 is both a dynasty and a material in the catalog.
+  if(dynasties.includes(tag))return card.dynasty===tag||families[tag]?.includes(card.dynasty)
+  if(tag==='黄金')return card.material.split('、').includes('金')
+  return [card.category,...card.tags,card.name,...card.aliases].includes(tag)
+}
+export function matches(card:Card,theme:string[]){
+  return theme.every(part=>{
     const tag=part.replace(/^!/,'')
-    const hit=attributes.includes(tag)||families[tag]?.includes(card.dynasty)
+    const hit=matchesTerm(card,tag)
     return part.startsWith('!')?!hit:hit
   })
 }
@@ -105,7 +110,7 @@ export function planIntent(text:string,cards:Card[],themes:string[]){
       i=previous-1
     }
   }
-  const theme=terms.size?[...terms].join('、'):reset.test(q)?'':undefined
+  const theme=terms.size?[...terms]:reset.test(q)?[]:undefined
   const first=named.size===1?[...named][0]:undefined
   const needsModel=!!q&&theme===undefined&&!first&&!time.conflict&&
     (time.minutes===undefined||/看|想听|了解|欣赏|感兴趣|关于|喜欢|推荐|换成|主题/.test(q))

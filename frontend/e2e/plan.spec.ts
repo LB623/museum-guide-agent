@@ -1,5 +1,5 @@
 import {expect, test, type Page} from '@playwright/test'
-import {catalog,enableMockChat,ids} from './catalog'
+import {catalog,enableMockChat,full,ids} from './catalog'
 
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
 const stops=(page:Page)=>page.locator('.trip .stop')
@@ -12,6 +12,37 @@ async function plan(page:Page,request:string,adjust=false){
 test.beforeEach(async({page})=>{
   await page.goto('/')
   await button(page,'帮我规划').click()
+})
+
+test('Jin dynasty is independent of gold as a material',async({page})=>{
+  await plan(page,'5分钟只看金代')
+  if(full){
+    await expect(stops(page).locator('strong')).toHaveText(['双鱼纹青铜镜'])
+    await plan(page,'30分钟只看黄金，不看金代')
+    await expect(stops(page).filter({hasText:'马头鹿角形金步摇'})).toHaveCount(1)
+    await expect(stops(page).filter({hasText:'狼噬牛纹金牌饰'})).toHaveCount(1)
+    await expect(stops(page).filter({hasText:'双鱼纹青铜镜'})).toHaveCount(0)
+  }else{
+    await expect(page.getByRole('alert')).toContainText('放宽筛选')
+    await expect(stops(page)).toHaveCount(0)
+  }
+})
+
+test('a compound material remains a single condition through selection and reload',async({page})=>{
+  const material='金、珍珠、宝石、翠羽、漆竹、丝帛'
+  const crown=['孝端皇后九龙九凤冠']
+  await page.getByLabel('主题',{exact:true}).selectOption(material)
+  await button(page,'生成计划').click()
+  await expect(stops(page).locator('strong')).toHaveText(crown)
+  await plan(page,'5分钟只看明代的'+material)
+  await expect(stops(page).locator('strong')).toHaveText(crown)
+  await button(page,'确认计划').click()
+  await page.reload()
+  await visit(page)
+  await button(page,'调整计划').click()
+  await plan(page,'只剩3分钟',true)
+  await expect(stops(page).locator('strong')).toHaveText(crown)
+  await expect(page.locator('.trip .section-name')).toContainText('明代、'+material)
 })
 
 test('negative preferences are shown, kept across time adjustments and editable offline',async({page})=>{

@@ -6,7 +6,7 @@ export const styles=['普通游客','儿童','历史爱好者','专业','快速�
 export type Style = typeof styles[number]
 export type Stop = {id:string, minutes:number, why:string, question:string}
 type Surface = 'visit'|'plan'|'graph'|'compare'|'report'|''
-export type Plan = {budget:number, theme:string, stops:Stop[]}
+export type Plan = {budget:number, theme:string[], stops:Stop[]}
 const names:Record<string,string>={
   'nmc-250991':'四羊方尊', 'nmc-247375':'大盂鼎', 'nmc-247255':'后母戊鼎','nmc-250872':'妇好鸮尊'
 }
@@ -17,7 +17,7 @@ const specials:Record<string,string>={
   'nmc-247253':'他在表演什么？','nmc-247230':'驼背上有几个人？'
 }
 export const promptFor=(a:Card)=>specials[a.id]||'它的造型有什么特点？'
-export function emptyPlan():Plan{return {budget:10,theme:'',stops:[]}}
+export function emptyPlan():Plan{return {budget:10,theme:[],stops:[]}}
 function fresh(){
   return {current:'',seen:[] as string[],done:[] as string[],skipped:[] as string[],compare:[] as string[],
           plan:emptyPlan(),questions:0,style:'普通游客' as Style}
@@ -45,14 +45,17 @@ export const useVisit=defineStore('visit',()=>{
       state.compare=state.compare.slice(0,3)
       if(Number.isSafeInteger(old.questions)&&old.questions>0)state.questions=old.questions
       if(styles.includes(old.style))state.style=old.style
-      if(Array.isArray(old.plan?.stops)&&typeof old.plan.theme==='string'&&Number.isSafeInteger(old.plan.budget)){
+      // Earlier plans used 、 to separate conditions in a single string.
+      const saved=old.plan?.theme
+      const theme=typeof saved==='string'?saved.split('、').filter(Boolean):saved
+      if(Array.isArray(old.plan?.stops)&&Array.isArray(theme)&&theme.every(t=>typeof t==='string')&&Number.isSafeInteger(old.plan.budget)){
         // Rebuild explanatory copy from the current catalog instead of persisting text.
         const stops:Stop[]=[]
         for(const s of old.plan.stops){
           const c=byId.value.get(s.id)
           if(c&&Number.isSafeInteger(s.minutes)&&s.minutes>0)stops.push(stopFor(c,s.minutes))
         }
-        state.plan={theme:old.plan.theme,budget:old.plan.budget,stops}
+        state.plan={theme,budget:old.plan.budget,stops}
       }
     }catch{Object.assign(state,fresh())}
   },{immediate:true})
