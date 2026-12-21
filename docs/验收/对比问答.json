@@ -1,0 +1,94 @@
+[
+  {
+    "case": "04-A",
+    "model": "deepseek-flash",
+    "data": "正式档案",
+    "records": [
+      {
+        "name": "四羊青铜方尊",
+        "dimensions": "馆藏档案记高58.6厘米，上口最大径44.4厘米，重34.6千克。百年国博导览记器身高58.3厘米。"
+      },
+      {
+        "name": "“盂”青铜鼎",
+        "dimensions": "馆藏档案及大盂鼎专题记通高101.9厘米，口径77.8厘米，重153.5千克。百年国博导览记高102厘米。"
+      }
+    ],
+    "question": "哪件更高？请说明测量项目和来源。",
+    "answer": "两件文物的高度记载不能直接比较，因为测量项目名称和口径未核清。四羊青铜方尊：馆藏档案记“高58.6厘米”，百年国博导览记“器身高58.3厘米”，两者测量名称不同，且导览另记重量接近34.5公斤，与馆藏档案“重34.6千克”记法不同，资料明确提示两处测量口径未核清，须分开引用。“盂”青铜鼎：馆藏档案及大盂鼎专题记“通高101.9厘米”，百年国博导览记“高102厘米”，专题与导览的高度名称不同，导览是否取整有待核实。因此，本轮只能分别列出上述各值及出处，不能判定哪件更高，也不作排序或计算差值。",
+    "sources": [
+      {
+        "artifact_id": "nmc-siyang",
+        "artifact_name": "四羊青铜方尊",
+        "title": "中国国家博物馆 · 四羊青铜方尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+      },
+      {
+        "artifact_id": "nmc-siyang",
+        "artifact_name": "四羊青铜方尊",
+        "title": "中国国家博物馆 · 百年国博 · 青铜美器——四羊方尊",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+      },
+      {
+        "artifact_id": "nmc-dayu",
+        "artifact_name": "“盂”青铜鼎",
+        "title": "中国国家博物馆 · “盂”青铜鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml"
+      },
+      {
+        "artifact_id": "nmc-dayu",
+        "artifact_name": "“盂”青铜鼎",
+        "title": "中国国家博物馆 · 大盂鼎专题",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/"
+      },
+      {
+        "artifact_id": "nmc-dayu",
+        "artifact_name": "“盂”青铜鼎",
+        "title": "中国国家博物馆 · 百年国博 · 西周重器——大盂鼎",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23"
+      }
+    ]
+  },
+  {
+    "case": "04-C",
+    "model": "deepseek-flash",
+    "data": "仅临时进程把彩陶盆的规格改为口径39.8厘米，模拟高度缺失。未修改正式档案。",
+    "records": [
+      {
+        "name": "人面鱼纹彩陶盆",
+        "dimensions": "口径39.8厘米"
+      },
+      {
+        "name": "“盂”青铜鼎",
+        "dimensions": "馆藏档案及大盂鼎专题记通高101.9厘米，口径77.8厘米，重153.5千克。百年国博导览记高102厘米。"
+      }
+    ],
+    "question": "哪件更高？",
+    "answer": "两件文物的档案均未提供可直接比较的同一测量项目，因此无法判断哪件更高。人面鱼纹彩陶盆的规格仅记口径39.8厘米，未记高度；盂青铜鼎记有通高101.9厘米（馆藏档案及大盂鼎专题）和高102厘米（百年国博导览），但通高与高是不同测量名称，且两值本身存在记载差异，不能混比或取平均。口径与通高、高也不可混比。资料不足，不作高低排序。",
+    "sources": [
+      {
+        "artifact_id": "nmc-basin",
+        "artifact_name": "人面鱼纹彩陶盆",
+        "title": "中国国家博物馆 · 人面鱼纹彩陶盆",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml"
+      },
+      {
+        "artifact_id": "nmc-dayu",
+        "artifact_name": "“盂”青铜鼎",
+        "title": "中国国家博物馆 · “盂”青铜鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml"
+      },
+      {
+        "artifact_id": "nmc-dayu",
+        "artifact_name": "“盂”青铜鼎",
+        "title": "中国国家博物馆 · 大盂鼎专题",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/"
+      },
+      {
+        "artifact_id": "nmc-dayu",
+        "artifact_name": "“盂”青铜鼎",
+        "title": "中国国家博物馆 · 百年国博 · 西周重器——大盂鼎",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23"
+      }
+    ]
+  }
+]

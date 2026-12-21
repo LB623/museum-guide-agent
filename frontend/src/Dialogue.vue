@@ -1,0 +1,206 @@
+<script setup lang="ts">
+import {computed,nextTick,onUnmounted,ref,shallowRef} from 'vue'
+import {ArrowUp,ExternalLink,ImagePlus,LoaderCircle,MessagesSquare,Sparkles} from 'lucide-vue-next'
+import {checked,post,ask,ApiError,useGallery,type Answer,type Detail,type Part,type Selection} from './store'
+import {useVisit,styles,promptFor,type Style} from './visit'
+
+type Version=Answer & {style:Style,previousPhoto?:boolean}
+type Turn={
+  question:string,selection?:Selection,part?:Part|null,versions:Version[],active:number,automatic:boolean,
+  serverTurn?:string,failed?:{message:string,style:Style}
+}
+type Attempt={turn:Turn,style:Style,rewrite:boolean}
+// Only the open guide holds this draft. Never carry a visitor image, preview or box across uploads.
+export type PhotoDraft={
+  artifactId:string,question:string,style:Style,automatic:boolean,imageId?:string,part?:Part|null,
+  versions:Version[],active:number,nextQuestion:string
+}
+const props=defineProps<{items:Detail[],photo?:string,visitId?:string,selection?:Selection,part?:Part|null,drawing?:boolean,draft?:PhotoDraft}>()
+const emit=defineEmits<{expired:[draft:PhotoDraft],busy:[value:boolean],back:[]}>()
+const current=(a:Turn)=>a.versions[a.active]
+const gallery=useGallery(),visit=useVisit(),s=visit.state
+const comparing=props.items.length>1
+const item=props.items[0]
+const token=ref(props.visitId||'')
+const turns=ref<Turn[]>([]),sending=ref(false)
+const transcript=ref<HTMLElement>(),pendingVersion=ref<Version>()
+const expired=shallowRef<Attempt>(),retryDraft=shallowRef<Turn>()
+const recovery=shallowRef(props.draft)
+const question=ref(props.draft?.nextQuestion||props.draft?.question||'')
+const controller=new AbortController(),signal=controller.signal
+const prompts=computed(()=>comparing?['总结异同','它们的造型有什么不同？','哪件更高？']:
+  props.part?['这处细节有什么特点？','这件文物用了什么工艺？','它有什么用途？']:[
+  promptFor(item),props.photo?'照片里有哪些细节？':'它有多大？','讲讲它的来历'])
+const blank=computed(()=>props.drawing&&!props.selection)
+const restoring=computed(()=>!!recovery.value&&!recovery.value.nextQuestion&&question.value.trim()===recovery.value.question)
+const needsBox=computed(()=>!!recovery.value?.imageId&&recovery.value.imageId!==props.selection?.region.image_id)
+const canSubmit=computed(()=>!sending.value&&!!question.value.trim()&&
+  (restoring.value?!needsBox.value:!!retryDraft.value||!blank.value))
+const online=computed(()=>!!gallery.status?.configured.chat)
+const provider=computed(()=>gallery.status?.configured.embedding&&gallery.status.passages&&!comparing?'百炼与 DeepSeek':'DeepSeek')
+function bottom(){nextTick(()=>{if(transcript.value)transcript.value.scrollTop=transcript.value.scrollHeight})}
+
+function start(q:string,automatic=false,draft?:PhotoDraft){
+  q=q.trim()
+  if(!q||expired.value||sending.value||(draft?needsBox.value:blank.value))return
+  const selection=draft&&!draft.imageId?undefined:props.selection
+  turns.value.push({question:q,selection,part:draft?draft.part:props.part,versions:draft?.versions||[],active:draft?.active||0,automatic})
+  const turn=turns.value[turns.value.length-1]
+  void send(turn,draft?.style||s.style,!!draft?.versions.length)
+}
+function resumePhoto(){
+  const draft=recovery.value
+  if(!draft||needsBox.value||sending.value)return
+  if(restoring.value)question.value=''
+  start(draft.question,draft.automatic,draft)
+  recovery.value=undefined
+}
+function submit(){
+  if(!canSubmit.value)return
+  if(restoring.value)return resumePhoto()
+  if(retryDraft.value)return retry(retryDraft.value)
+  const text=question.value
+  question.value=''
+  start(text)
+}
+function retry(turn:Turn){
+  if(turn===retryDraft.value){
+    question.value=''
+    retryDraft.value=undefined
+  }
+  void send(turn,current(turn).style,false)
+}
+async function send(turn:Turn,style:Style,rewrite:boolean){
+  if(expired.value||sending.value)return
+  const q=turn.question
+  turn.failed=undefined
+  const version:Version={question:q,text:'',sources:[],passages:[],error:'',style}
+  if(rewrite)pendingVersion.value=version
+  else turn.versions[turn.active]=version
+  const answer=pendingVersion.value||current(turn)
+  sending.value=true
+  emit('busy',true)
+  bottom()
+  try{
+    if(!token.value){
+      if(props.photo)throw new ApiError(410,'请重新识别照片。')
+      const r=comparing?await checked('comparisons',post({artifact_ids:props.items.map(i=>i.id)},signal)):
+        await checked('visits',post({artifact_id:item.id,part_id:turn.part?.id??null},signal))
+      token.value=(await r.json()).id
+    }
+    await ask({id:token.value,artifact_id:item.id,part_id:turn.part?.id??null,question:q,style,region:turn.selection?.region,
+               rewrite_of:rewrite?turn.serverTurn:undefined},answer,signal,bottom)
+    if(signal.aborted)return
+    turn.serverTurn=answer.turn_id
+    if(rewrite){turn.versions.push(answer);turn.active=turn.versions.length-1}
+    else if(!turn.automatic)s.questions++
+  }catch(e){
+    if(signal.aborted)return
+    if(e instanceof ApiError&&e.status===410){
+      token.value=''
+      // A server turn belongs to one session. Keep the displayed answers and their sources.
+      for(const a of turns.value)a.serverTurn=undefined
+      expired.value={turn,style,rewrite}
+    }else if(rewrite)turn.failed={message:(e as Error).message,style}
+    else{
+      answer.error=(e as Error).message
+      if(!question.value){
+        question.value=q
+        retryDraft.value=turn
+      }
+    }
+  }finally{pendingVersion.value=undefined;sending.value=false;emit('busy',false);bottom()}
+}
+function retryExpired(){
+  if(!expired.value)return
+  const {turn,style,rewrite}=expired.value
+  if(props.photo){
+    emit('expired',{artifactId:item.id,question:turn.question,style,automatic:turn.automatic,part:turn.part,
+      imageId:turn.selection?.region.image_id,nextQuestion:question.value,active:turn.active,
+      versions:rewrite?turn.versions.map(v=>({...v,previousPhoto:true})):[]})
+    return
+  }
+  expired.value=undefined
+  void send(turn,style,rewrite)
+}
+onUnmounted(()=>{
+  controller.abort()
+  if(token.value&&!props.visitId)void checked('visits/'+token.value,{method:'DELETE',keepalive:true}).catch(()=>{})
+})
+</script>
+<template>
+<section class="conversation">
+  <div class="talk-title flex items-center justify-between gap-2">
+    <span class="flex items-center gap-2"><Sparkles :size="18"/>{{comparing?'对比讲解':online?'智能讲解员':'馆藏问答'}}</span>
+    <label v-if="online" class="muted flex items-center gap-2">讲解风格<select class="field" v-model="s.style" :disabled="sending||!!expired" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></select></label>
+    <button v-if="!comparing" class="link jump" @click="emit('back')">返回档案 <ArrowUp :size="14"/></button>
+  </div>
+  <div class="transcript" ref="transcript" aria-live="polite">
+    <div v-if="photo&&!expired&&(!selection||selection.region.image_id==='visitor')" class="photo-context flex gap-3 items-center"><img :src="photo" alt="本次导览照片">{{online?'本次讲解将结合你的照片':'本次匹配 · '+item.name}}</div>
+    <p class="muted mb-3" v-if="!online&&(comparing||selection)">圈选和对比问答需先在设置中配置 DeepSeek。</p>
+    <div class="bubble">{{comparing?'只对比当前所选文物，可逐件核对依据。':'想了解'+(part?.name||item.name)+'的哪些细节？'}}</div>
+    <div class="prompts" v-if="!turns.length&&!expired&&!recovery">
+      <button v-for="p in prompts" :key="p" @click="start(p,comparing&&p==='总结异同')" :disabled="blank">{{p}} <ArrowUp :size="14"/></button>
+    </div>
+    <div class="turn" v-for="(a,n) in turns" :key="n">
+      <div class="query">
+        <small class="block" v-if="current(a).previousPhoto">上次识别的照片</small>
+        <template v-else-if="a.selection">
+          <small class="block">{{a.selection.caption}} · 圈选</small>
+          <img :src="a.selection.preview" :alt="a.selection.caption+'局部'" class="mb-1 rounded max-h-18">
+        </template>
+        <small v-else-if="a.part">{{a.part.name}}</small>
+        {{a.question}}
+      </div>
+      <div v-if="current(a).text" class="bubble">{{current(a).text}}</div>
+      <div v-else-if="!current(a).error&&!expired" class="working"><LoaderCircle class="animate-spin" :size="16"/>正在查阅馆藏资料…</div>
+      <div v-if="current(a).error" class="error">{{current(a).error}} <button v-if="!sending&&!expired" class="link" @click="retry(a)">重试</button></div>
+      <div v-if="current(a).turn_id&&online" class="flex items-center flex-wrap gap-2 mt-2">
+        <button v-for="(v,j) in a.versions" :key="j" :disabled="sending" :aria-pressed="a.active===j" class="version" @click="a.active=j">{{j===0?'原答 · ':''}}{{v.style}}</button>
+        <label v-if="!expired" class="link">换个讲法<select class="version" aria-label="换个讲法" :disabled="sending" :value="''" @change="e=>{const el=e.target as HTMLSelectElement;s.style=el.value as Style;el.value='';send(a,s.style,true)}">
+          <option disabled value="">选择风格</option><option v-for="k in styles" :key="k">{{k}}</option>
+        </select></label>
+      </div>
+      <div v-if="a.failed" class="error" role="alert">{{a.failed.message}} <button class="link" :disabled="sending||!!expired" @click="send(a,a.failed.style,true)">重试改讲</button></div>
+      <div v-if="current(a).sources.length" class="references">
+        <details><summary>查阅依据 · {{current(a).passages.length}} 段</summary>
+          <blockquote v-for="(p,j) in current(a).passages" :key="j"><strong v-if="p.artifact_name">{{p.artifact_name}}　</strong>{{p.text}} <a class="underline" target="_blank" rel="noreferrer" :href="p.url">原文</a></blockquote></details>
+        <a v-for="v in current(a).sources" :key="v.url" class="external" :href="v.url" target="_blank" rel="noreferrer">{{v.title}}<ExternalLink :size="12"/></a>
+      </div>
+    </div>
+    <div class="working" v-if="pendingVersion"><LoaderCircle class="animate-spin" :size="16"/>正在用{{pendingVersion.style}}风格改讲…</div>
+  </div>
+  <div v-if="expired" class="expired">
+    <p role="alert">导览会话已过期。{{photo?'请重新识别照片。':'新会话将按原问题'+(expired.turn.selection?'和原选区':'')+'重新生成讲解。'}}</p>
+    <p>问题草稿　{{expired.turn.question}} · {{expired.style}}</p>
+    <button class="btn primary" @click="retryExpired"><ImagePlus v-if="photo" :size="18"/>{{photo?'重新选择照片':'新建会话并重试'}}</button>
+  </div>
+  <form v-else @submit.prevent="submit">
+    <div v-if="recovery" class="notice mb-2">
+      <div>已恢复{{recovery.versions.length?'改讲':'问题'}}草稿 · {{recovery.style}}</div>
+      <div v-if="needsBox" role="status">请在{{recovery.imageId==='visitor'?'新照片':'原馆藏参考图'}}上重新圈选后发送。</div>
+      <details v-if="recovery.versions.length"><summary>查看上次回答</summary>{{recovery.versions[recovery.active].text}}</details>
+      <button v-if="!restoring" type="button" class="link" :disabled="needsBox||sending" @click="resumePhoto">继续提问「{{recovery.question}}」</button>
+      <button type="button" class="link" :disabled="sending" @click="recovery=undefined">作为新问题提问</button>
+    </div>
+    <div v-if="selection" class="flex items-center gap-3 mb-2">
+      <img :src="selection.preview" alt="局部预览" class="rounded max-w-18 max-h-14">
+      <button type="button" class="small-btn" :disabled="sending" @click="restoring&&question.trim()==='讲讲这里'?resumePhoto():start('讲讲这里')">讲讲这里</button>
+    </div>
+    <div v-if="!comparing" class="talk-focus">正在询问 · {{selection?.caption||part?.name||item.name}}</div>
+    <div class="composer flex items-center gap-3">
+      <MessagesSquare :size="19"/><input maxlength="500" :placeholder="blank?'请先框选或取消圈选':comparing?'想比较什么？':'关于这件文物，问点什么…'" v-model="question" @input="retryDraft=undefined" aria-label="向讲解员提问" class="flex-1 min-w-0">
+      <button :disabled="!canSubmit" aria-label="发送"><ArrowUp :size="18"/></button>
+    </div>
+    <p v-if="online">提问及相关资料{{selection?'、整图与选区':photo?'及实拍图':''}}将发往 {{provider}} · AI 讲解仅供参考</p>
+    <p v-else>{{comparing||selection?'圈选和对比问答需要 DeepSeek':'本机检索 · 回答来自本件文物的档案和部位讲解'}}</p>
+  </form>
+</section>
+</template>
+<style scoped>
+.version{font-size:12px;border-radius:5px;border:1px solid #c8d2c9;background:#ffffffa1;color:#37574c;padding:3px 6px}
+.version[aria-pressed=true]{color:white;background:var(--pine)}
+.talk-title .field{min-height:32px;padding:0 5px;max-width:112px}
+.talk-title{flex-wrap:wrap}
+@media(max-width:470px){.talk-title{font-size:14px}.talk-title .muted{font-size:12px}}
+</style>

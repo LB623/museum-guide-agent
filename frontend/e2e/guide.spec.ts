@@ -2,10 +2,9 @@ import {test, expect, type APIRequestContext, type Page} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import type {Card,Detail} from '../src/store'
+import {count,full,ids} from './catalog'
 
 const photo=(url:string)=>resolve('../data',url.slice(1))
-const full=process.env.GUIDE_TEST_FULL==='1'
-const count=full?JSON.parse(readFileSync('../data/catalog.json','utf8')).length:8
 
 test.beforeEach(async({page})=>{
   await page.goto('/')
@@ -34,7 +33,7 @@ test('combined search agrees with API and reset clears every field',async({page,
   const status=await (await request.get('/api/status')).json()
   expect(status).toMatchObject({museum:'中国国家博物馆',mode:full?'full':'demo',count,local:true,configured:{chat:false,embedding:false}})
   const {name,dynasty,material,category,parts,aliases}=await detail(request)
-  for(const q of [name,parts[0].name,aliases[0]||name,'不存在的名称','']){
+  for(const q of [name,parts[0].name,aliases[0]||name,'青铜器商',' 商 ','尊商','瓷器','不存在的名称','']){
     const list=await (await request.get('/api/artifacts',{params:{q}})).json()
     await page.getByRole('searchbox').fill(q)
     await expect.poll(()=>page.locator('article').evaluateAll(rows=>rows.map(r=>r.dataset.artifact).sort()))
@@ -56,6 +55,34 @@ test('combined search agrees with API and reset clears every field',async({page,
   await page.getByLabel('按材质筛选').selectOption('金')
   await expect(page.locator('[data-artifact="'+crown.id+'"]')).toHaveCount(1)
   await expect(page.locator('article')).toHaveCount((await (await request.get('/api/artifacts',{params:{material:'金'}})).json()).length)
+})
+
+test('favorites keep unavailable records and offer reset only for filtered results',async({page})=>{
+  const favorites=page.getByRole('button',{name:'我的收藏'})
+  const reset=page.getByRole('button',{name:'清除筛选'})
+  await favorites.click()
+  await expect(page.getByText(/暂无收藏/)).toBeVisible()
+  await page.evaluate(()=>localStorage.setItem('nmc-collection',JSON.stringify(['nmc-extra'])))
+  await page.reload()
+  await favorites.click()
+  const unavailable=page.getByText(/收藏记录已保留/)
+  await expect(unavailable).toBeVisible()
+  await expect(reset).toHaveCount(0)
+  await page.getByRole('button',{name:'探索馆藏'}).click()
+  await page.getByRole('button',{name:'收藏四羊青铜方尊',exact:true}).click()
+  await favorites.click()
+  await page.getByRole('searchbox').fill('鸮尊')
+  await reset.click()
+  await expect(page.locator('article h3')).toHaveText(['四羊青铜方尊'])
+  await page.getByRole('button',{name:'取消收藏四羊青铜方尊'}).click()
+  await expect(unavailable).toBeVisible()
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('nmc-collection')!))).toEqual(['nmc-extra'])
+})
+
+test('suggested questions follow the selected artifact',async({page})=>{
+  await page.locator('[data-artifact="'+ids.siyang+'"] .card-link').click()
+  await expect(page.locator('.prompts')).toContainText('为什么叫四羊方尊？')
+  await expect(page.locator('.prompts')).not.toContainText('它有几根柱足？')
 })
 
 test('offline whole photo recognition and subsequent part-specific chat',async({page,request})=>{
@@ -192,6 +219,7 @@ test('a suggested part can be rejected without binding the visit',async({page,re
   await expect(page.locator('.engine')).toContainText('百炼暂时不可用')
   await expect(candidate).toContainText(card.museum)
   await expect(candidate).toContainText(card.name)
+  await expect(candidate).toContainText(card.dimensions)
   await expect(candidate).toContainText(card.parts[0].name)
   const removed=page.waitForRequest(req=>req.method()==='DELETE'&&req.url().endsWith('/api/visits/pending'))
   await page.getByText('都不是 / 无法判断').click()
@@ -199,6 +227,9 @@ test('a suggested part can be rejected without binding the visit',async({page,re
   await expect(page.locator('.drop')).toBeVisible()
   await expect(page.locator('.conversation')).toHaveCount(0)
   expect(confirm).toBe(0)
+  await page.getByRole('button',{name:'关闭',exact:true}).click()
+  await page.getByRole('button',{name:'本次参观'}).click()
+  await expect(page.locator('.ledger b').first()).toHaveText('0')
 })
 
 test('410 in an archive restarts on request and resends only the last question',async({page,request})=>{
@@ -246,7 +277,7 @@ test('410 with a photo requests a new photo instead of creating a text-only visi
 test('late sample cannot replace preview or submitted local file',async({page,request})=>{
   const card=await detail(request,1)
   const local=photo(card.cover)
-  const [example]=await (await request.get('/api/examples')).json()
+  const example=(await (await request.get('/api/examples')).json())[4]
   let release!:()=>void
   const delay=new Promise<void>(r=>{release=r})
   await page.route('**'+example.path,async route=>{
@@ -256,7 +287,7 @@ test('late sample cannot replace preview or submitted local file',async({page,re
   })
   await openUpload(page)
   const started=page.waitForRequest(r=>r.url().endsWith(example.path)&&r.resourceType()==='fetch')
-  await page.getByLabel('选择图录样例 1').click()
+  await page.getByLabel('选择实拍样例 1').click()
   await started
   await page.locator('input[type=file]').setInputFiles(local)
   release()

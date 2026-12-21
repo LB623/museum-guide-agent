@@ -3,18 +3,22 @@ import asyncio
 import argparse
 from dataclasses import dataclass
 import hashlib
+import json
+import math
 import os
 from uuid import uuid5, NAMESPACE_URL
 
 from qdrant_client import QdrantClient, models as qm
 
-from . import DATA, catalog_runtime, cloud
+from . import DATA, catalog_runtime, cloud, is_demo
 from .catalog import read_catalog
 from .local import LocalIndex
 from .photos import normalize
 
 IMAGES = "artifact_images"
 TEXTS = "artifact_passages"
+# Easy to confuse with paired or similar holdings in other museums.
+AMBIGUOUS = {"nmc-250872", "nmc-247218", "nmc-250793"}
 
 
 @dataclass(frozen=True)
@@ -44,8 +48,11 @@ def entries(records):
 
 class Index:
     def __init__(self, records, path=None):
+        self.cache = None
         if path is None:
-            path = catalog_runtime() / "qdrant"
+            runtime = catalog_runtime()
+            self.cache = (runtime.parent if is_demo() else runtime) / "embeddings"
+            path = runtime / "qdrant"
         self.records = records
         self.parts = {p.id: p for a in records.values() for p in [*a.passages, *a.parts]}
         self.data = list(entries(records))
@@ -72,6 +79,36 @@ class Index:
         expected = {e.point: e.payload for e in self.data if e.collection == name}
         return bool(expected) and expected == self.saved[name]
 
+    async def _embedding(self, entry):
+        """Share reference vectors between full and demo without caching uploads."""
+        cache_file = None
+        if self.cache:
+            tag = f"{entry.collection}:{entry.payload['hash']}:{cloud.EMBED_MODEL}:{cloud.DIMENSION}"
+            self.cache.mkdir(parents=True, exist_ok=True)
+            cache_file = self.cache / (hashlib.sha256(tag.encode()).hexdigest() + ".json")
+            try:
+                cached = json.loads(cache_file.read_bytes())
+                if (isinstance(cached, list) and len(cached) == cloud.DIMENSION and any(cached)
+                        and all(type(v) in (float, int) and math.isfinite(v) for v in cached)):
+                    return cached
+            except (OSError, ValueError, OverflowError):
+                pass
+        if entry.collection == IMAGES:
+            raw = (DATA / entry.value).read_bytes()
+            if hashlib.sha256(b"v1:" + raw).hexdigest() != entry.payload["hash"]:
+                raise ValueError("图片在启动后发生变化，请重新检查图库。")
+            photo = await asyncio.to_thread(normalize, raw, reference=True)
+            vector = await cloud.embed(image=photo)
+        else:
+            vector = await cloud.embed(text=entry.value)
+        if len(vector) != cloud.DIMENSION:
+            raise ValueError(f"向量长度 {len(vector)} 与配置不符")
+        if cache_file:
+            temp = cache_file.with_suffix(".tmp")
+            temp.write_text(json.dumps(vector), encoding="utf-8")
+            temp.replace(cache_file)
+        return vector
+
     def progress(self, name):
         entries = [e for e in self.data if e.collection == name]
         return len(entries), sum(self.saved[name].get(e.point) == e.payload for e in entries)
@@ -90,16 +127,7 @@ class Index:
             if old and all(old[k] == e.payload[k] for k in ("hash", "model", "dimension")):
                 self.client.overwrite_payload(name, e.payload, points=[e.point])
             else:
-                if name == IMAGES:
-                    raw = (DATA / e.value).read_bytes()
-                    if hashlib.sha256(b"v1:" + raw).hexdigest() != e.payload["hash"]:
-                        raise ValueError("图片在启动后发生变化，请重新检查图库。")
-                    photo = await asyncio.to_thread(normalize, raw, reference=True)
-                    vector = await cloud.embed(image=photo)
-                else:
-                    vector = await cloud.embed(text=e.value)
-                if len(vector) != cloud.DIMENSION:
-                    raise ValueError(f"向量长度 {len(vector)} 与配置不符")
+                vector = await self._embedding(e)
                 if name in self.other_size:
                     self.client.delete_collection(name)
                     self.other_size.remove(name)
@@ -145,13 +173,13 @@ class Index:
 
 def decide(ranks):
     # Cosine is a ranking signal, not a posterior probability.
-    low = float(os.getenv("MATCH_FLOOR", "0.74"))
-    high = float(os.getenv("MATCH_DIRECT", "0.86"))
-    gap = float(os.getenv("MATCH_GAP", "0.10"))
+    low = float(os.getenv("MATCH_FLOOR", "0.77"))
+    high = float(os.getenv("MATCH_DIRECT", "0.94"))
+    gap = float(os.getenv("MATCH_GAP", "0.12"))
     if not ranks or ranks[0][1] < low:
         return "unmatched", []
     key, best = ranks[0]
-    if best >= high and (len(ranks) == 1 or best - ranks[1][1] >= gap):
+    if key not in AMBIGUOUS and best >= high and (len(ranks) == 1 or best - ranks[1][1] >= gap):
         return "matched", [key]
     return "confirm", [k for k, score in ranks[:3] if score >= low and best - score <= 0.13]
 

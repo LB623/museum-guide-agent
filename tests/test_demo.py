@@ -102,12 +102,16 @@ def test_demo_rejects_evaluation_path(checkout, monkeypatch):
 
 
 def test_launcher_refuses_other_mode(monkeypatch):
-    body = json.dumps({"museum": catalog.MUSEUM, "mode": "demo", "count": 8, "images": False, "passages": False,
+    body = json.dumps({"version": backend.CATALOG_VERSION, "museum": catalog.MUSEUM, "mode": "demo", "count": 8, "images": False, "passages": False,
                        "models": [], "configured": {"embedding": False, "chat": False}}).encode()
     response = SimpleNamespace(status=200, read=lambda _: body)
     conn = SimpleNamespace(request=lambda *_: None, getresponse=lambda: response, close=lambda: None)
     monkeypatch.setattr(launcher, "HTTPConnection", lambda *a, **kw: conn)
     assert launcher.is_gallery(demo=True)
+    with monkeypatch.context() as patch:
+        patch.setattr(backend, "CATALOG_VERSION", "other")
+        with pytest.raises(SystemExit, match="旧版"):
+            launcher.is_gallery(demo=True)
     with pytest.raises(SystemExit, match="另一模式"):
         launcher.is_gallery(demo=False)
 

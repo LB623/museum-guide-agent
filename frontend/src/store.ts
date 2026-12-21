@@ -4,22 +4,22 @@ import {computed, ref, watch} from 'vue'
 export type Card = {
   id:string, name:string, period:string, category:string, dynasty:string, summary:string, cover:string,
   museum:string, material:string, form:string, usage:string, craft:string, decoration:string,
-  tags:string[], aliases:string[], part_count:number
+  source:string, shape:string, credit:string, tags:string[], aliases:string[], part_count:number
 }
-export type Source = {url:string, title:string, text?:string}
+export type Source = {url:string, title:string, text?:string, artifact_name?:string, artifact_id?:string}
 export type Photo = {url:string, source:string, caption:string}
 export type Part = {
   id:string, name:string, text:string, tags:string[], url:string,
   image:Photo & {original:string, crop:[number,number,number,number]|null}
 }
-export type Detail = Card & {origin:string, dimensions:string, warning:string, images:Photo[], parts:Part[], passages:Source[], sources:Source[]}
+export type Detail = Card & {origin:string, dimensions:string, warning:string, images:(Photo & {id:string, credit:string, license:string})[], parts:Part[], passages:Source[], sources:Source[]}
 export type Candidate = Card & {dimensions:string, origin:string, warning:string, part:Part|null}
 export type Result = {
   status:'matched'|'confirm'|'unmatched', id:string|null, candidates:Candidate[],
   engine:'qwen'|'local', notice:string|null
 }
-export type Status = {mode:'demo'|'full', images:boolean, passages:boolean, local:boolean, configured:{embedding:boolean,chat:boolean}}
-export type Answer = {question:string, part:Part|null, text:string, sources:Source[], passages:Source[], error:string}
+export type Status = {museum:string,version:string,mode:'demo'|'full', images:boolean, passages:boolean, local:boolean, configured:{embedding:boolean,chat:boolean}}
+export type Answer = {question:string, turn_id?:string, text:string, sources:Source[], passages:Source[], error:string}
 
 export class ApiError extends Error {
   readonly status:number
@@ -63,6 +63,7 @@ export async function ask(body:unknown, answer:Answer, signal:AbortSignal, onPro
         if(event==='event: error') throw Error(obj.message)
         if(event==='event: delta') answer.text+=obj.text
         if(event==='event: done'){
+          answer.turn_id=obj.turn_id
           answer.sources=obj.sources
           answer.passages=obj.passages
           return
@@ -87,6 +88,7 @@ export const useGallery=defineStore('gallery',()=>{
   const chronology=['旧石器时代','新石器时代','夏','商','西周','春秋','战国','秦','汉','西汉','东汉','三国','晋','西晋','东晋','南北朝','北朝','北魏','隋','唐','五代','辽','宋','北宋','金','南宋','元','明','清','近现代']
   const dynasties=computed(()=>[...new Set(cards.value.map(c=>c.dynasty))].sort((a,b)=>
     (chronology.indexOf(a)+1||100)-(chronology.indexOf(b)+1||100)))
+  const favoriteCards=computed(()=>cards.value.filter(a=>saved.value.includes(a.id)))
   const matches=ref<Card[]>([])
   const shown=computed(()=>favOnly.value?matches.value.filter(a=>saved.value.includes(a.id)):matches.value)
   const filtering=computed(()=>!!(query.value.trim()||category.value||dynasty.value||material.value))
@@ -121,8 +123,10 @@ export const useGallery=defineStore('gallery',()=>{
     loadError.value=''
     try{
       const [items,info]=await Promise.all([checked('artifacts'),checked('status')])
-      cards.value=await items.json()
-      status.value=await info.json()
+      const rows:Card[]=await items.json(),state:Status=await info.json()
+      if(state.museum!=='中国国家博物馆'||rows.some(a=>a.museum!==state.museum)) throw Error('本地服务和国博图录不匹配，请重启新版导览。')
+      cards.value=rows
+      status.value=state
       await search()
     }catch(e){loadError.value=(e as Error).message}finally{waiting.value=false}
   }
@@ -131,5 +135,7 @@ export const useGallery=defineStore('gallery',()=>{
     if(!signal.aborted)status.value=info
     return info
   }
-  return {cards,shown,saved,query,category,dynasty,material,categories,dynasties,materials,filtering,favOnly,status,loadError,waiting,reset,toggle,load,search,refreshStatus}
+  return {cards,shown,saved,favoriteCards,query,category,dynasty,material,categories,dynasties,materials,filtering,favOnly,status,loadError,waiting,reset,toggle,load,search,refreshStatus}
 })
+
+export type Selection = {region:{image_id:string,x:number,y:number,w:number,h:number}, preview:string, caption:string}

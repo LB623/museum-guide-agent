@@ -57,6 +57,8 @@ def _observe(service: str, name: str | None) -> None:
 
 
 def _status_error(service: str, status: int) -> CloudError:
+    if service == "chat" and status in (400, 422):
+        return CloudError("chat_input", f"DeepSeek 未接受本次输入，请检查模型或图片格式（HTTP {status}）。")
     code, hint = {
         401: ("auth", "密钥无效，请检查后端配置。"),
         402: ("quota", "额度不足，请检查账户余额。"),

@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
+MUSEUM = "中国国家博物馆"
+CATALOG_VERSION = "nmc-v2"
 DATA = ROOT / "data"
 RUNTIME = ROOT / "runtime"
 

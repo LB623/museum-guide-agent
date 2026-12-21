@@ -30,7 +30,8 @@ def is_gallery(demo: bool = False) -> bool:
             and isinstance(data.get("configured"), dict)
             and {"embedding", "chat"} <= data["configured"].keys()
         )
-        if valid and (data.get("museum") != "中国国家博物馆"
+        from backend import CATALOG_VERSION
+        if valid and (data.get("version") != CATALOG_VERSION or data.get("museum") != "中国国家博物馆"
                       or data.get("mode") != ("demo" if demo else "full")):
             raise SystemExit("当前运行的是另一模式或旧版导览，请先在原窗口按 Ctrl+C 停止服务。")
         return valid
@@ -110,6 +111,8 @@ def main() -> int:
     print("精简导览" if demo else "完整导览", flush=True)
     # 先占用回环端口再读取 Qdrant，防止双击两次或在建库时启动第二个进程。
     with socket.socket() as sock:
+        if os.name != "nt":
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((HOST, PORT))
         except OSError:

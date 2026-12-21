@@ -1,21 +1,24 @@
 from contextlib import asynccontextmanager, suppress
 import asyncio
+import json
 import logging
+import re
 
 from fastapi import FastAPI, Form, HTTPException, UploadFile, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import DATA, ROOT, cloud, is_demo
-from .catalog import MUSEUM, read_catalog
-from .guide import Visits, guide, housekeeping
+from . import DATA, ROOT, CATALOG_VERSION, MUSEUM, cloud, is_demo
+from .catalog import read_catalog
+from .guide import Question, Visits, guide, housekeeping, souvenir
 from .image_build import ImageBuild
-from .index import Index, IMAGES, TEXTS, decide
+from .index import Index, AMBIGUOUS, IMAGES, TEXTS, decide
 from .local import LocalIndex
-from .photos import MAX_FILE, normalize
+from .photos import MAX_FILE, crop_region, normalize
 from .settings_api import router as settings_router
+from .tour import router as tour_router
 
 
 @asynccontextmanager
@@ -45,6 +48,7 @@ async def lifespan(app):
 
 app = FastAPI(title=f"{MUSEUM}智能导览", lifespan=lifespan)
 app.include_router(settings_router)
+app.include_router(tour_router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver", "[::1]"])
 
 
@@ -77,7 +81,7 @@ def record(key):
 def status():
     idx = app.state.index
     return {"mode": "demo" if is_demo() else "full",
-            "museum": MUSEUM, "local": True,
+            "museum": MUSEUM, "version": CATALOG_VERSION, "local": True,
             "semantic": bool(idx and idx.ready(IMAGES) and cloud.configured()["embedding"]),
             "image_model": cloud.EMBED_MODEL, "image_dimension": cloud.DIMENSION,
             "photo_count": len(app.state.gallery),
@@ -114,22 +118,42 @@ def artifact(key: str):
     return record(key).detail()
 
 
-@app.get("/api/examples")
-def examples():
-    items = []
+def _examples():
     for item in list(app.state.records.values())[:2]:
         for ref in (item.images[0], item.parts[0]):
-            items.append({"name": item.name + " · " + getattr(ref, "name", "整体"),
-                          "path": "/api/examples/" + ref.file.split("/")[-1], "license": ref.caption,
-                          "url": getattr(ref, "url", item.passages[0].url)})
-    return items
+            name = item.name + " · " + getattr(ref, "name", "整体")
+            path = DATA / ref.file
+            if path.is_file() and path.resolve().parent == (DATA / "nmc").resolve():
+                yield path, {"name": name, "description": name, "credit": MUSEUM,
+                             "license": ref.source, "url": getattr(ref, "url", item.passages[0].url)}
+
+    # Field photographs are display-only examples, never reference material.
+    manifest = DATA / "nmc/eval/cases.json"
+    if not manifest.is_file():
+        return
+    for row in json.loads(manifest.read_bytes()):
+        name = row.get("file", "")
+        if row.get("example") is not True or not re.fullmatch(r"[\w.-]+\.(jpg|jpeg|webp|png)", name, re.I):
+            continue
+        for folder in (manifest.parent, DATA / "eval"):
+            path = folder / name
+            if path.is_file() and path.resolve().parent == folder.resolve():
+                yield path, {"name": row["description"], "description": row["description"],
+                             "credit": row["credit"], "license": row["license"], "url": row["url"]}
+                break
+
+
+@app.get("/api/examples")
+def examples():
+    return [{"path": "/api/examples/" + path.name, **row} for path, row in _examples()]
 
 
 @app.get("/api/examples/{filename}")
 def example(filename: str):
-    if "/api/examples/" + filename not in {item["path"] for item in examples()}:
-        raise HTTPException(404, "没有这个示例。")
-    return FileResponse(DATA / "nmc" / filename)
+    for path, _ in _examples():
+        if path.name == filename:
+            return FileResponse(path)
+    raise HTTPException(404, "没有这个示例。")
 
 
 class Selection(BaseModel):
@@ -147,6 +171,34 @@ async def start(selection: Selection):
     key = record(selection.artifact_id).id
     check_part(key, selection.part_id)
     return {"id": app.state.visits.add([key], key, parts={key: selection.part_id})}
+
+
+class Comparison(BaseModel):
+    artifact_ids: list[str] = Field(min_length=2, max_length=3)
+
+
+@app.post("/api/comparisons")
+async def compare(selection: Comparison):
+    keys = [record(key).id for key in selection.artifact_ids]
+    if len(set(keys)) != len(keys):
+        raise HTTPException(422, "请选择两到三件不同的文物。")
+    return {"id": app.state.visits.add([], keys[0], comparison=keys)}
+
+
+class Souvenir(BaseModel):
+    artifact_ids: list[str] = Field(min_length=1, max_length=128)
+
+
+@app.post("/api/souvenir")
+async def souvenir_text(selection: Souvenir):
+    records = [record(key) for key in dict.fromkeys(selection.artifact_ids)]
+    if not cloud.configured()["chat"]:
+        raise HTTPException(503, "讲解模型未配置，请使用本地文案。")
+    try:
+        async with asyncio.timeout(15):
+            return {"text": await souvenir(records, app.state.records)}
+    except (TimeoutError, cloud.CloudError):
+        raise HTTPException(503, "暂时无法生成纪念文字，请使用本地文案。") from None
 
 
 @app.delete("/api/visits/{token}")
@@ -177,6 +229,8 @@ async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
             notice = "图像向量检索暂不可用，本次已改用本地特征匹配。"
     if engine == "local":
         status, keys, parts = await asyncio.to_thread(app.state.local.recognize, photo)
+        if status == "matched" and keys[0] in AMBIGUOUS:
+            status = "confirm"
     elif keys and not parts.get(keys[0]):
         # Resolve a near tie between overlapping parts of the same Qwen hit.
         check, objects, detail = await asyncio.to_thread(app.state.local.recognize, photo)
@@ -204,10 +258,28 @@ async def confirm(token: str, selection: Selection):
     return {"id": token, "artifact_id": visit.selected, "part_id": visit.parts.get(visit.selected)}
 
 
-class Question(Selection):
-    model_config = ConfigDict(str_strip_whitespace=True)
-    id: str
-    question: str = Field(min_length=1, max_length=500)
+def _views(visit, artifact, region):
+    if not region:
+        return [visit.photo] if visit.photo else []
+    if visit.comparison:
+        raise HTTPException(422, "请在单件文物的详情页圈选图片。")
+    if region.image_id == "visitor":
+        if not visit.photo:
+            raise HTTPException(409, "当前会话没有实拍照片，请重新选择照片并识别。")
+        photo = visit.photo
+    else:
+        image = next((i for i in [*artifact.images, *artifact.parts] if i.id == region.image_id), None)
+        if not image:
+            raise HTTPException(422, "请圈选当前文物的图片。")
+        try:
+            # Do not remove transparent margins: the UI's coordinates include them.
+            photo = normalize((DATA / image.file).read_bytes())
+        except (OSError, ValueError):
+            raise HTTPException(422, "无法读取该参考图，请换个角度或检查本地图片。") from None
+    try:
+        return [photo, crop_region(photo, region)]
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
 
 
 @app.post("/api/chat")
@@ -215,11 +287,24 @@ async def chat(body: Question):
     item = app.state.visits.get(body.id)
     if not item.selected or item.selected != body.artifact_id or item.busy:
         raise HTTPException(409, "请先确认当前藏品并等待上一轮讲解结束。")
+    records = [record(key) for key in (item.comparison or (item.selected,))]
+    original = item.original(body)
     if "part_id" in body.model_fields_set:
         check_part(item.selected, body.part_id)
-        item.parts[item.selected] = body.part_id
+        if item.comparison and body.part_id:
+            raise HTTPException(422, "请在单件文物的详情页选择部位。")
+    if (item.comparison or original or body.region) and not cloud.configured()["chat"]:
+        raise HTTPException(503, "对比问答、圈选与换讲法需要配置 DeepSeek。单件档案可用本地问答。")
     item.busy = True
-    return StreamingResponse(guide(item, body.question, record(item.selected), app.state.index),
+    try:
+        region = original.region if original else body.region
+        images = await asyncio.to_thread(_views, item, records[0], region)
+    except (Exception, asyncio.CancelledError):
+        item.busy = False
+        raise
+    if not original and "part_id" in body.model_fields_set:
+        item.parts[item.selected] = body.part_id
+    return StreamingResponse(guide(item, body, records, app.state.index, original, images),
                              media_type="text/event-stream",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 

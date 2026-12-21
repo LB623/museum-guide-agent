@@ -36,6 +36,10 @@ async def test_offline_delivery(monkeypatch, tmp_path):
         cards = (await client.get("/api/artifacts")).json()
         assert len(cards) >= 35 and len(cards) == state["count"]
         assert state["local"] and state["museum"] == catalog.MUSEUM
+        for alias, key in [("四羊方尊", "nmc-250991"), ("司母戊鼎", "nmc-247255"), ("大盂鼎", "nmc-247375")]:
+            found = (await client.get("/api/artifacts", params={"q": alias})).json()
+            assert [c["id"] for c in found] == [key]
+        assert not (await client.get("/api/artifacts", params={"q": "贾湖骨笛"})).json()
         first = cards[0]
         filters = {k: first[k] for k in ["dynasty", "material", "category"]}
         filters["q"] = first["name"]
@@ -65,8 +69,11 @@ async def test_offline_delivery(monkeypatch, tmp_path):
             page = await client.get("/")
             assert page.status_code == 200 and catalog.MUSEUM in page.text
         examples = (await client.get("/api/examples")).json()
-        assert len(examples) == 4
-        for example in examples:
+        assert len(examples) == 8
+        for example in examples[4:]:
+            assert example["credit"] and example["description"] and example["license"]
+            assert (await client.get(example["path"])).status_code == 200
+        for example in examples[:4]:
             photo = (await client.get(example["path"])).content
             hit = (await client.post("/api/recognitions", files={"file": ("x.jpg", photo)})).json()
             assert hit["status"] == "matched"
@@ -113,3 +120,5 @@ def test_candidate_boundary(monkeypatch):
     assert decide([("a", .73)]) == ("unmatched", [])
     assert decide([("a", .94), ("b", .93)]) == ("confirm", ["a", "b"])
     assert decide([("a", .94), ("b", .72)]) == ("matched", ["a"])
+    for key in ["nmc-250872", "nmc-247218", "nmc-250793"]:
+        assert decide([(key, .999)]) == ("confirm", [key])

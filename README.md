@@ -15,6 +15,12 @@
 
 ![局部识别与连续追问](docs/局部导览.jpg)
 
+## 参观和讲解
+
+- 进入「本次参观」可以按时间、主题和首站规划行程。这里按讲解时长安排次序，未提供展柜实时导航。
+- 在档案中切换结构特写，也可以圈选参考图或拍摄图的局部再提问。可切换讲解风格、探索关联图谱、对比两至三件藏品，最后按本次参观足迹导出纪念卡。
+- 配置 DeepSeek 后，复杂偏好解析、讲解、改讲、对比问答和可选的纪念文字润色会用到在线服务，可能产生费用。圈选时会发送对应图片及圈选区域。请勿上传含隐私的信息。
+
 ## 在设置中计算 Qwen 图像向量
 
 1. 在导览右上角进入 **设置 → Qwen**，填写并保存[阿里云百炼北京地域的 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)。保存本身不调用 API。点击“测试连接”会发送一次短文本请求。
@@ -68,7 +74,11 @@ npm.cmd run test:e2e
 | POST /api/recognitions | multipart 的 file。结果 matched、confirm、unmatched 分别为直接匹配、待确认和建议补拍，候选的 part 可以为空 |
 | POST /api/recognitions/{token}/confirm | 仅允许此次返回的 artifact_id 和可选 part_id |
 | POST /api/visits | 从档案进入时以 artifact_id 和可选 part_id 创建会话 |
-| POST /api/chat | 提交 id、artifact_id、question。省略 part_id 保留焦点，传 null 回到整件，返回 SSE |
+| POST /api/comparisons | 对比两至三件不同的藏品 |
+| POST /api/tour-intent、POST /api/souvenir | 解析偏好、润色纪念文字 |
+| POST /api/chat | 提交 id、artifact_id、question。省略 part_id 保留焦点，传 null 回到整件，可选 style、region、rewrite_of，返回 SSE |
 | DELETE /api/visits/{token} | 释放该会话 |
 
-原版报告和资料清单封存在 docs/legacy，旧图片与旧评测样本留在原路径，新导览不会读取。
+当前版本沿用 40 件版图录和本地数据目录。上游的[第一版国博资料与实拍署名](data/nmc/README.md)、[规划与对比需求](docs/中国国家博物馆多模态智能导览需求文档.md)和[原版验收记录](docs/国博版验收记录.md)保留供对照。旧版 12 件图录的资料校验和恢复工具为 scripts/check_commons.py 与 scripts/restore_commons.py。独立实拍清单仍可运行 scripts/nmc_cases.py 核验。
+
+原版报告和资料清单封存在 docs/legacy，旧图片与旧评测样本留在原路径，仅保留明确标为演示的实拍可供识别测试，不作为识图参考库。

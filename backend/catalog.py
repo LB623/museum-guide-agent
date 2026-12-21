@@ -7,9 +7,7 @@ from PIL import Image
 from sqlalchemy import ForeignKey, JSON, String, create_engine, select, delete
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-from . import DATA, catalog_runtime, is_demo
-
-MUSEUM = "中国国家博物馆"
+from . import DATA, MUSEUM, catalog_runtime, is_demo
 
 
 class Base(DeclarativeBase):
@@ -45,10 +43,15 @@ class Artifact(Base):
     passages: Mapped[list["Passage"]] = relationship(order_by="Passage.position", lazy="selectin")
     parts: Mapped[list["Section"]] = relationship(order_by="Section.position", lazy="selectin")
 
+    @property
+    def shape(self):
+        return self.form
+
     def card(self):
         fields = ("id", "name", "dynasty", "category", "period", "summary", "aliases", "tags",
                   "museum", "material", "form", "usage", "craft", "decoration")
         return {**{k: getattr(self, k) for k in fields},
+                "shape": self.shape, "credit": MUSEUM, "source": self.passages[0].url,
                 "cover": "/" + self.images[0].file, "part_count": len(self.parts)}
 
     def matches(self, query):
@@ -66,8 +69,9 @@ class Artifact(Base):
     def detail(self):
         sources = {p.url: p.title for p in [*self.parts, *self.passages]}
         return {**self.card(), "origin": self.origin, "dimensions": self.dimensions, "warning": self.warning,
-                "images": [{"url": "/" + i.file, "caption": i.caption, "source": i.source} for i in self.images],
-                "passages": [{"text": p.text, "title": p.title, "url": p.url} for p in self.passages],
+                "images": [{"id": i.id, "url": "/" + i.file, "caption": i.caption, "source": i.source,
+                            "credit": MUSEUM, "license": ""} for i in self.images],
+                "passages": [{"id": p.id, "text": p.text, "title": p.title, "url": p.url} for p in self.passages],
                 "parts": [p.detail() for p in self.parts],
                 "sources": [{"title": title, "url": url} for url, title in sources.items()]}
 
@@ -111,7 +115,8 @@ class Section(Owned, Illustration, Base):
 
     def detail(self):
         return {"id": self.id, "name": self.name, "text": self.text, "tags": self.tags, "url": self.url,
-                "image": {"url": "/" + self.file, "file": self.file, "caption": self.caption,
+                "image": {"id": self.id, "credit": MUSEUM, "license": "",
+                          "url": "/" + self.file, "file": self.file, "caption": self.caption,
                           "source": self.source, "original": self.original, "crop": self.crop}}
 
 

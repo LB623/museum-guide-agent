@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, onUnmounted, ref, watch} from 'vue'
-import {Settings as SettingsIcon} from 'lucide-vue-next'
+import {Settings as SettingsIcon, Columns2, Route} from 'lucide-vue-next'
 import ModelSettings from './Settings.vue'
 import {Camera, Search, ChevronDown, ArrowRight, ChevronLeft, ChevronRight, X, Heart, CircleHelp, ArrowUpRight, ScanLine, Landmark, BookOpen, ArrowUp, LoaderCircle} from 'lucide-vue-next'
 import {useGallery, type Card} from './store'
 import Backdrop from './Backdrop.vue'
 import Halo from './Halo.vue'
 import Guide from './Guide.vue'
-const g=useGallery()
+import {useVisit,titleOf} from './visit'
+import Itinerary from './Itinerary.vue'
+import Graph from './Graph.vue'
+import Compare from './Compare.vue'
+import Report from './Report.vue'
+const g=useGallery(),t=useVisit()
+const secondary=ref<HTMLDialogElement>(),returnGraph=ref(false)
+const scheduled=computed(()=>t.state.plan.stops.length>0)
 const settings=ref(location.hash==='#/settings')
 function syncPage(){
+  t.show('');returnGraph.value=false
   settings.value=location.hash==='#/settings'
   close()
   window.scrollTo({top:0,behavior:'instant'})
@@ -46,16 +54,29 @@ function switchPage(saved=false){
   window.scrollTo({top:0,behavior:'instant'})
 }
 function open(card?:Card){
+  returnGraph.value=t.surface==='graph'
+  t.show('')
   initial.value=card
   overlay.value='guide'
 }
-function close(){ overlay.value=null }
+function close(){
+  overlay.value=null
+  if(returnGraph.value)t.show('graph',t.graphId)
+  returnGraph.value=false
+}
+function reset(){returnGraph.value=false;close();t.reset();switchPage()}
 function goTop(){window.scrollTo({top:0,behavior:'smooth'})}
-function browse(){close();switchPage();nextTick(()=>gallery.value?.scrollIntoView({behavior:'smooth'}))}
+function browse(){returnGraph.value=false;t.show('');close();switchPage();nextTick(()=>gallery.value?.scrollIntoView({behavior:'smooth'}))}
 watch(overlay,async v=>{
-  document.body.classList.toggle('locked',!!v)
   if(v){await nextTick();dialog.value?.showModal()}else dialog.value?.close()
 })
+watch(()=>t.surface,async v=>{
+  if(!v){secondary.value?.close();return}
+  await nextTick()
+  if(!secondary.value?.open)secondary.value?.showModal()
+  secondary.value?.scrollTo(0,0)
+})
+watch(()=>!!overlay.value||!!t.surface,v=>document.body.classList.toggle('locked',v))
 const number=(s:number)=>String(s).padStart(2,'0')
 onMounted(()=>{
   g.load()
@@ -75,6 +96,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
         <button :class="{active:!settings&&!g.favOnly}" @click="switchPage()"><Landmark/>馆藏探索</button>
         <button @click="open()"><ScanLine/>识图导览</button>
         <button :class="{active:!settings&&g.favOnly}" @click="switchPage(true)"><Heart/>我的收藏</button>
+        <button @click="t.show('visit')"><Route/>本次参观<small v-if="t.visited.length">{{t.visited.length}}</small></button>
       </nav>
       <div class="page-tools flex items-center">
         <button class="help flex items-center gap-2" @click="overlay='help'" aria-label="使用指南"><CircleHelp :size="18"/><span>使用指南</span></button>
@@ -103,7 +125,8 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
           </div>
           <div class="hero-actions flex gap-4">
             <button class="btn gold" @click="open()"><Camera :size="20"/>拍照识宝</button>
-            <button class="btn glass" @click="open(selected)">查看档案<ArrowRight :size="18"/></button>
+            <button class="btn glass" @click="t.show(scheduled?'visit':'plan')"><Route :size="18"/>{{scheduled?'继续导览':'帮我规划'}}</button>
+            <button class="see" @click="open(selected)">查看档案<ArrowRight :size="16"/></button>
           </div>
         </div>
         <div class="pager flex items-center">
@@ -144,24 +167,43 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
             </div>
           </button>
           <button class="favorite" :class="{saved:g.saved.includes(item.id)}" :aria-pressed="g.saved.includes(item.id)" :aria-label="(g.saved.includes(item.id)?'取消收藏':'收藏')+item.name" @click="g.toggle(item.id)"><Heart/></button>
+          <button class="card-compare" :aria-pressed="t.state.compare.includes(item.id)" @click="t.add(item.id)"><Columns2 :size="14"/>{{t.state.compare.includes(item.id)?'已加入对比':'加入对比'}}</button>
         </article>
       </div>
-      <div v-else-if="g.favOnly&&!g.saved.length" class="empty"><Heart/>暂无收藏，点选文物右上角的爱心即可收藏。<button class="btn primary" @click="browse">探索馆藏</button></div>
+      <div v-else-if="g.favOnly&&!g.favoriteCards.length" class="empty">
+        <Heart/>
+        {{g.saved.length?'当前图录未收录你收藏的文物，收藏记录已保留。':'暂无收藏，点选文物右上角的爱心即可收藏。'}}
+        <button class="btn primary" @click="browse">探索馆藏</button>
+      </div>
       <div v-else class="empty"><Search/>没有符合条件的藏品<button class="btn primary" @click="g.reset">清除筛选</button></div>
     </section>
   </main>
+  <div class="tray" v-if="t.selected.length&&!settings">
+    <div v-for="a in t.selected" :key="a.id" class="flex items-center gap-1">
+      <img :src="a.cover" alt=""><span>{{titleOf(a)}}</span>
+      <button :aria-label="'移除'+titleOf(a)" @click="t.state.compare.splice(t.state.compare.indexOf(a.id),1)"><X :size="14"/></button>
+    </div>
+    <button class="small-btn" @click="t.show('compare')"><Columns2 :size="16"/>查看对比 · {{t.selected.length}}</button>
+  </div>
   <footer class="shell flex items-center justify-between"><span>国博拾珍 · 非官方课程设计</span><span>图文资料来自中国国家博物馆，具体出处见各件档案</span></footer>
   <button class="top" v-if="showTop&&!overlay" aria-label="返回顶部" @click="goTop"><ArrowUp :size="20"/></button>
   <dialog ref="dialog" @cancel.prevent="close" @click.self="close" aria-label="智能导览">
-    <Guide v-if="overlay==='guide'" :initial="initial" @close="close" @browse="browse"/>
+    <Guide :key="initial?.id" v-if="overlay==='guide'" :initial="initial" @close="close" @browse="browse"/>
     <div class="panel help-body" v-else-if="overlay==='help'">
       <div class="dialog-title"><h2>使用指南</h2><button class="icon" aria-label="关闭" @click="close"><X/></button></div>
       <h3><BookOpen/>探索馆藏</h3><p>可叠加朝代、材质、类别和关键词筛选。多个关键词用空格隔开。点进档案，切换整体与部位，查看细节讲解、原图和图文出处。爱心收藏保存在本机浏览器中。</p>
+      <h3><Route/>安排本次参观</h3><p>从首页规划讲解顺序，打开档案就会记下足迹。点击已看完更新计划，也可探索关联、对比藏品，在本次参观中导出纪念卡。浏览进度只在当前标签页保留。</p>
       <h3><ScanLine/>用一张照片识宝</h3><p>可以拍全貌，也可以只拍局部。保留边缘或独特纹样，避开反光。仅检索本册 {{g.cards.length}} 件（套）藏品，照片角度变化大、纹样相似时，请结合展签核对。</p>
       <p>在设置里保存 Qwen 密钥并计算图像向量后，每次识图都会将处理后的照片发送至百炼，可能产生费用。未启用时使用本机识图。请勿上传含隐私的照片。</p>
-      <h3><Landmark/>继续追问</h3><p>选定文物或部位后即可在本机查阅档案。配置 DeepSeek 后，提问会发送已选照片、问题、对话上下文和档案资料。若同时启用百炼文本检索，相关问题也会发往百炼。</p>
+      <h3><Landmark/>继续追问</h3><p>选定文物或部位后即可在本机查阅档案。配置 DeepSeek 后，提问会发送已选照片或圈选图、问题、对话上下文和档案资料。若同时启用百炼文本检索，相关问题也会发往百炼。</p>
       <p>本地服务在内存中暂存照片和对话，关闭档案后清除，闲置约 30 分钟自动过期。导览仅供参考，请以馆方资料为准。</p>
       <button @click="open()" class="btn primary"><Camera :size="19"/>拍照识宝</button>
     </div>
+  </dialog>
+  <dialog ref="secondary" class="work-dialog" @cancel.prevent="t.show('')" @click.self="t.show('')" aria-label="参观工具">
+    <Itinerary v-if="t.surface==='plan'||t.surface==='visit'" @open="open" @reset="reset" @browse="browse"/>
+    <Graph v-if="t.surface==='graph'||returnGraph" v-show="t.surface==='graph'" @open="open"/>
+    <Compare v-if="t.surface==='compare'"/>
+    <Report v-if="t.surface==='report'" @browse="browse"/>
   </dialog>
 </template>

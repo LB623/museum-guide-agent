@@ -1,0 +1,94 @@
+name: Windows 导览验收
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 博物馆 课设
+    env:
+      PYTHONUTF8: "1"
+      PYTHON_DOTENV_DISABLED: "1"
+      GUIDE_TEST_BROWSER: msedge
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: 博物馆 课设
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: 通过 Windows 安装入口创建环境并构建前端
+        shell: cmd
+        run: |
+          chcp 65001 >nul
+          call "安装环境.cmd" <nul
+          exit /b %errorlevel%
+
+      - name: 校验项目自带的图录和实拍文件
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe scripts\collect_catalog.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe scripts\check_commons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe scripts\nmc_cases.py
+
+      - name: 后端测试与 Windows 本机密钥存取
+        run: .\.venv\Scripts\python.exe -m pytest -q -rs
+
+      - name: 从其他目录启动两个版本并读取页面和档案
+        shell: pwsh
+        run: |
+          foreach ($case in @(
+            @{ script = '启动精简导览.cmd'; mode = 'demo'; count = 8 },
+            @{ script = '启动导览.cmd'; mode = 'full'; count = 40 }
+          )) {
+            $script = Join-Path $PWD $case.script
+            $server = Start-Process -FilePath $env:ComSpec -WorkingDirectory $env:RUNNER_TEMP `
+              -ArgumentList ('/d /c call "' + $script + '" --no-browser') -NoNewWindow -PassThru
+            try {
+              $url = 'http://127.0.0.1:8765'
+              $status = $null
+              $deadline = (Get-Date).AddSeconds(120)
+              while ((Get-Date) -lt $deadline) {
+                if ($server.HasExited) { throw "$script 已提前退出" }
+                try {
+                  $status = Invoke-RestMethod "$url/api/status" -TimeoutSec 3 -NoProxy
+                  break
+                } catch {
+                  Start-Sleep -Milliseconds 500
+                }
+              }
+              if ($status.mode -ne $case.mode -or $status.count -ne $case.count) {
+                throw "$script 启动失败或加载了错误的馆藏版本"
+              }
+              $guidePage = Invoke-WebRequest "$url/" -NoProxy
+              $item = Invoke-RestMethod "$url/api/artifacts/nmc-250991" -NoProxy
+              if ($guidePage.Content -notmatch '中国国家博物馆' -or $item.id -ne 'nmc-250991') {
+                throw "$script 无法正确读取首页或四羊方尊档案"
+              }
+              Write-Host "$script 验证通过，共 $($status.count) 件藏品"
+            } finally {
+              if (!$server.HasExited) {
+                $server.Kill($true)
+                $server.WaitForExit()
+              }
+            }
+          }
+
+      - name: Edge 浏览器端到端回归
+        run: npm.cmd --prefix frontend run test:e2e
