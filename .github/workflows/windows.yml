@@ -74,9 +74,9 @@ jobs:
               if ($status.mode -ne $case.mode -or $status.count -ne $case.count) {
                 throw "$script 启动失败或加载了错误的馆藏版本"
               }
-              $home = Invoke-WebRequest "$url/" -NoProxy
+              $guidePage = Invoke-WebRequest "$url/" -NoProxy
               $item = Invoke-RestMethod "$url/api/artifacts/nmc-siyang" -NoProxy
-              if ($home.Content -notmatch '中国国家博物馆' -or $item.id -ne 'nmc-siyang') {
+              if ($guidePage.Content -notmatch '中国国家博物馆' -or $item.id -ne 'nmc-siyang') {
                 throw "$script 无法正确读取首页或四羊方尊档案"
               }
               Write-Host "$script 验证通过，共 $($status.count) 件藏品"
