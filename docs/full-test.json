@@ -1,0 +1,390 @@
+{
+  "summary": {
+    "records": 38,
+    "split": "test",
+    "total": 13,
+    "success": 13,
+    "errors": 0,
+    "in_gallery": 8,
+    "outside": 4,
+    "uncertain": 1,
+    "top1": 8,
+    "auto_correct": 4,
+    "in_candidates": 8,
+    "wrong_direct": 0,
+    "false_accept": 0,
+    "outside_suggested": 3,
+    "confirm": 7,
+    "unmatched": 2,
+    "mean_seconds": 0.627,
+    "denominators": {
+      "success": 13,
+      "errors": 13,
+      "top1": 8,
+      "auto_correct": 8,
+      "in_candidates": 8,
+      "wrong_direct": 12,
+      "false_accept": 4,
+      "outside_suggested": 4,
+      "confirm": 13,
+      "unmatched": 13,
+      "mean_seconds": 13
+    },
+    "groups": {
+      "supplemented": {
+        "n": 8,
+        "unique_artifacts": 8,
+        "top1": 8,
+        "auto_correct": 4,
+        "confirm": 4,
+        "unmatched": 0
+      },
+      "museum_only": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      },
+      "single_reference": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      }
+    },
+    "planned": 13
+  },
+  "cases": [
+    {
+      "file": "pot-01.jpg",
+      "expected": "莲鹤方壶",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "莲鹤方壶",
+          0.9491
+        ],
+        [
+          "妇好鸮尊",
+          0.7856
+        ],
+        [
+          "青铜神兽",
+          0.7465
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "莲鹤方壶"
+      ],
+      "seconds": 1.289
+    },
+    {
+      "file": "henan-owl-2021.jpg",
+      "expected": "妇好鸮尊",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "妇好鸮尊",
+          0.8744
+        ],
+        [
+          "莲鹤方壶",
+          0.812
+        ],
+        [
+          "青铜神兽",
+          0.7825
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "妇好鸮尊",
+        "莲鹤方壶",
+        "青铜神兽"
+      ],
+      "seconds": 0.544
+    },
+    {
+      "file": "henan-flute-2026.jpg",
+      "expected": "贾湖骨笛",
+      "risk": false,
+      "uncertain": true,
+      "top3": [
+        [
+          "贾湖骨笛",
+          0.718
+        ],
+        [
+          "飞泉漱玉琴",
+          0.5181
+        ],
+        [
+          "无名七弦琴",
+          0.5128
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.383
+    },
+    {
+      "file": "nmc-owl.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "莲鹤方壶",
+          0.8993
+        ],
+        [
+          "妇好鸮尊",
+          0.8939
+        ],
+        [
+          "青铜神兽",
+          0.7879
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "莲鹤方壶",
+        "妇好鸮尊",
+        "青铜神兽"
+      ],
+      "seconds": 0.503
+    },
+    {
+      "file": "cam-owl.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "妇好鸮尊",
+          0.8303
+        ],
+        [
+          "杜岭方鼎",
+          0.7553
+        ],
+        [
+          "莲鹤方壶",
+          0.7467
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "妇好鸮尊",
+        "杜岭方鼎",
+        "莲鹤方壶"
+      ],
+      "seconds": 0.546
+    },
+    {
+      "file": "henan-jin-2026.jpg",
+      "expected": "云纹铜禁",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "云纹铜禁",
+          0.9047
+        ],
+        [
+          "杜岭方鼎",
+          0.73
+        ],
+        [
+          "莲鹤方壶",
+          0.7075
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "云纹铜禁"
+      ],
+      "seconds": 0.464
+    },
+    {
+      "file": "henan-sword.jpg",
+      "expected": "玉柄铁剑",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "玉柄铁剑",
+          0.9669
+        ],
+        [
+          "错金镶嵌带钩",
+          0.5518
+        ],
+        [
+          "铜漏壶",
+          0.4683
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "玉柄铁剑"
+      ],
+      "seconds": 0.42
+    },
+    {
+      "file": "henan-vase.jpg",
+      "expected": "汝窑天蓝釉刻花鹅颈瓶",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "汝窑天蓝釉刻花鹅颈瓶",
+          0.7886
+        ],
+        [
+          "白釉玉壶春瓶",
+          0.6811
+        ],
+        [
+          "青花云龙纹玉壶春瓶",
+          0.5979
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "汝窑天蓝釉刻花鹅颈瓶"
+      ],
+      "seconds": 0.625
+    },
+    {
+      "file": "henan-gold.jpg",
+      "expected": "武则天金简",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "武则天金简",
+          0.9457
+        ],
+        [
+          "甲辰贞祭祖乙刻辞卜骨",
+          0.5343
+        ],
+        [
+          "杜岭方鼎",
+          0.482
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "武则天金简"
+      ],
+      "seconds": 0.606
+    },
+    {
+      "file": "henan-ding.jpg",
+      "expected": "杜岭方鼎",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "杜岭方鼎",
+          0.9571
+        ],
+        [
+          "莲鹤方壶",
+          0.7498
+        ],
+        [
+          "妇好鸮尊",
+          0.7097
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "杜岭方鼎"
+      ],
+      "seconds": 0.759
+    },
+    {
+      "file": "henan-mural.jpg",
+      "expected": "四神云气图壁画",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "四神云气图壁画",
+          0.9597
+        ],
+        [
+          "云纹铜禁",
+          0.5402
+        ],
+        [
+          "莲鹤方壶",
+          0.5381
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "四神云气图壁画"
+      ],
+      "seconds": 0.984
+    },
+    {
+      "file": "nmc-ding.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "杜岭方鼎",
+          0.9234
+        ],
+        [
+          "克黄升鼎",
+          0.7919
+        ],
+        [
+          "蟠虺纹曲耳铜鼎",
+          0.7511
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "杜岭方鼎"
+      ],
+      "seconds": 0.553
+    },
+    {
+      "file": "ningxia-horse.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "彩绘勾首马",
+          0.4897
+        ],
+        [
+          "妇好鸮尊",
+          0.407
+        ],
+        [
+          "四神柱础",
+          0.4032
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.469
+    }
+  ]
+}

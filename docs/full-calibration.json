@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "records": 38,
+    "split": "calibration",
+    "total": 7,
+    "in_gallery": 3,
+    "outside": 3,
+    "uncertain": 1,
+    "top1": 3,
+    "in_candidates": 3,
+    "wrong_direct": 0,
+    "false_accept": 0,
+    "outside_suggested": 0,
+    "confirm": 2,
+    "mean_seconds": 0.764
+  },
+  "cases": [
+    {
+      "file": "henan-pot-2009.jpg",
+      "expected": "莲鹤方壶",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "莲鹤方壶",
+          0.9153
+        ],
+        [
+          "青铜神兽",
+          0.7681
+        ],
+        [
+          "妇好鸮尊",
+          0.7578
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "莲鹤方壶"
+      ],
+      "seconds": 1.672
+    },
+    {
+      "file": "henan-owl-2008.jpg",
+      "expected": "妇好鸮尊",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "妇好鸮尊",
+          0.8589
+        ],
+        [
+          "青铜神兽",
+          0.7601
+        ],
+        [
+          "莲鹤方壶",
+          0.7387
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "妇好鸮尊",
+        "青铜神兽"
+      ],
+      "seconds": 0.357
+    },
+    {
+      "file": "henan-flute-2025.jpg",
+      "expected": "贾湖骨笛",
+      "risk": false,
+      "uncertain": true,
+      "top3": [
+        [
+          "错金镶嵌带钩",
+          0.5684
+        ],
+        [
+          "玉柄铁剑",
+          0.5512
+        ],
+        [
+          "武则天金简",
+          0.519
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.651
+    },
+    {
+      "file": "cam-bell.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "杜岭方鼎",
+          0.7093
+        ],
+        [
+          "蟠虺纹曲耳铜鼎",
+          0.6604
+        ],
+        [
+          "铜漏壶",
+          0.6494
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.663
+    },
+    {
+      "file": "henan-jin-todd.jpg",
+      "expected": "云纹铜禁",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "云纹铜禁",
+          0.8995
+        ],
+        [
+          "莲鹤方壶",
+          0.7424
+        ],
+        [
+          "杜岭方鼎",
+          0.6929
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "云纹铜禁"
+      ],
+      "seconds": 0.648
+    },
+    {
+      "file": "white-cup.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "汝窑天青釉盏托",
+          0.1351
+        ],
+        [
+          "越窑青釉四系划花背壶",
+          0.1179
+        ],
+        [
+          "汝窑天蓝釉刻花鹅颈瓶",
+          0.1125
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.734
+    },
+    {
+      "file": "met-cup.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "三彩童子荷叶枕",
+          0.4122
+        ],
+        [
+          "三彩童子傀儡戏枕",
+          0.4067
+        ],
+        [
+          "红绿釉陶灯",
+          0.4053
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.624
+    }
+  ]
+}
