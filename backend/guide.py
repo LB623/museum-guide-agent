@@ -8,6 +8,7 @@ from time import monotonic
 from fastapi import HTTPException
 
 from . import cloud
+from .index import TEXTS
 
 
 @dataclass
@@ -55,14 +56,32 @@ def packet(event, **payload):
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
-async def guide(visit, question, index):
-    a = index.records[visit.selected]
+async def evidence_for(artifact, visit, question, index):
+    """All excerpts are short. Ranking can change their order, never remove a source."""
+    local = artifact.passages
+    if len(local) <= 3 or index is None or not cloud.configured()["embedding"]:
+        return local
+    previous = [m["content"] for m in visit.history[-4:] if m["role"] == "user"]
+    query = "\n".join([artifact.name, *previous, question])
     try:
-        previous = [m["content"] for m in visit.history[-4:] if m["role"] == "user"]
-        query = "\n".join([a.name, *previous, question])
-        passages = index.passages(a.id, await cloud.embed(text=query))
+        if not index.ready(TEXTS):
+            return local
+        async with asyncio.timeout(3):
+            vector = await cloud.embed(text=query)
+        ranked = index.passages(artifact.id, vector)
+    except (cloud.CloudError, OSError, RuntimeError, LookupError, ValueError):
+        # Ranking is optional, including when the local collection is unavailable.
+        return local
+    # Resolve only local IDs, even if the index is stale or returns an unrelated hit.
+    positions = {p.id: pos for pos, p in enumerate(ranked)}
+    return sorted(local, key=lambda p: positions.get(p.id, len(ranked)))
+
+
+async def guide(visit, question, a, index):
+    try:
+        passages = await evidence_for(a, visit, question, index)
         if not passages:
-            yield packet("error", code="missing", message="未能读取本件文物的资料，请检查本地索引。")
+            yield packet("error", code="missing", message="未能读取本件文物的资料，请检查本地档案。")
             return
         evidence = "\n".join(p.text for p in passages)
         instruction = f"""你是河南博物院展品的中文讲解员。观众正在参观{a.name}。围绕这件文物回答，用平实生动的口语，通常分一两段，先直接回应问题。只用纯文本，不输出 Markdown、链接或引用标号。后端会单独展示来源。
@@ -85,7 +104,7 @@ async def guide(visit, question, index):
             yield packet("delta", text=chunk)
         visit.history = [*visit.history, {"role": "user", "content": question},
                          {"role": "assistant", "content": "".join(chunks)}][-12:]
-        links = {p.url: p.title for p in [*passages, a.passages[0]]}
+        links = {p.url: p.title for p in passages}
         yield packet("done", sources=[{"title": t, "url": u} for u, t in links.items()],
                      passages=[{"title": p.title, "url": p.url, "text": p.text} for p in passages])
     except cloud.CloudError as exc:

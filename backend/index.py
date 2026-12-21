@@ -8,7 +8,7 @@ from uuid import uuid5, NAMESPACE_URL
 
 from qdrant_client import QdrantClient, models as qm
 
-from . import DATA, RUNTIME, cloud
+from . import DATA, catalog_runtime, cloud
 from .catalog import read_catalog
 from .photos import normalize
 
@@ -40,7 +40,9 @@ def entries(records):
 
 
 class Index:
-    def __init__(self, records, path=RUNTIME / "qdrant"):
+    def __init__(self, records, path=None):
+        if path is None:
+            path = catalog_runtime() / "qdrant"
         self.records = records
         self.parts = {p.id: p for a in records.values() for p in a.passages}
         self.data = list(entries(records))
@@ -149,4 +151,8 @@ async def run(limit):
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("--limit", type=int)
-    asyncio.run(run(args.parse_args().limit))
+    args.add_argument("--demo", action="store_true", help="仅为精简导览建立独立索引")
+    options = args.parse_args()
+    if options.demo:
+        os.environ["HENAN_DEMO"] = "1"
+    asyncio.run(run(options.limit))

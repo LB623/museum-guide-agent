@@ -5,7 +5,7 @@ import json
 from sqlalchemy import ForeignKey, String, create_engine, select, delete
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-from . import DATA, RUNTIME
+from . import DATA, catalog_runtime, is_demo
 
 
 class Base(DeclarativeBase):
@@ -64,18 +64,61 @@ class Passage(Part, Base):
     url: Mapped[str]
 
 
-def read_catalog(data=DATA, runtime=RUNTIME):
+def _verify_images(root, folder, images):
+    # Check even when SQLite has a matching snapshot. A photo may have been
+    # removed or replaced since the previous startup.
+    manifest = root / "SHA256SUMS"
+    hashes = None
+    if manifest.is_file():
+        hashes = {}
+        for line in manifest.read_text("ascii").splitlines():
+            digest, name = line.split("  ", 1)
+            if name in hashes:
+                raise ValueError(f"图片校验清单包含重复路径 {name}")
+            hashes[name] = digest
+    for image in images:
+        name = image["file"]
+        path = root / name
+        if path.parent != folder or path.resolve().parent != folder or not path.is_file():
+            raise ValueError(f"图片路径无效 {path}")
+        if hashes is not None and hashes.pop(name, None) != sha256(path.read_bytes()).hexdigest():
+            raise ValueError(f"图片校验失败 {path}")
+    if hashes:
+        raise ValueError(f"图片清单与档案不一致 {manifest}")
+
+
+def _source(data):
+    rows = json.loads((data / "catalog.json").read_bytes())
+    folder = data / "eval" / "supplement"
+    manifest = folder / "images.json"
+    if is_demo():
+        if not manifest.is_file():
+            raise ValueError("精简版需要 data/eval/supplement/images.json 及其配套图片")
+        for row in rows:
+            row["images"] = []
+    else:
+        _verify_images(data, data / "images", (img for row in rows for img in row["images"]))
+    if manifest.is_file():
+        supplements = json.loads(manifest.read_bytes())
+        _verify_images(folder, folder, supplements)
+        by_id = {row["id"]: row for row in rows}
+        for image in supplements:
+            by_id[image["id"]]["images"].append({
+                "file": "eval/supplement/" + image["file"],
+                "caption": image["caption"] + " · " + image["credit"], "source": image["source"]})
+    if is_demo():
+        rows = [row for row in rows if row["images"]]
+    if not rows or any(not row["images"] or not row["passages"] for row in rows):
+        raise ValueError("馆藏档案或图片资料不完整")
+    return rows
+
+
+def read_catalog(data=None, runtime=None):
+    source = _source(data if data is not None else DATA)
+    runtime = catalog_runtime(runtime)
     runtime.mkdir(parents=True, exist_ok=True)
     engine = create_engine("sqlite:///" + (runtime / "catalog.db").as_posix())
     Base.metadata.create_all(engine)
-    source = json.loads((data / "catalog.json").read_bytes())
-    supplements = data / "eval" / "supplement" / "images.json"
-    if supplements.exists():
-        by_id = {row["id"]: row for row in source}
-        for image in json.loads(supplements.read_bytes()):
-            target = by_id[image["id"]]
-            target["images"].append({"file": "eval/supplement/" + image["file"],
-                "caption": image["caption"] + " · " + image["credit"], "source": image["source"]})
     raw = json.dumps(source, ensure_ascii=False).encode()
     digest = sha256(raw).hexdigest()
     with Session(engine) as db:
@@ -85,12 +128,6 @@ def read_catalog(data=DATA, runtime=RUNTIME):
             for index, item in enumerate(json.loads(raw)):
                 key = item["id"]
                 images, passages = item.pop("images"), item.pop("passages")
-                if not images or not passages:
-                    raise ValueError(f"档案不完整 {key}")
-                for image in images:
-                    file = (data / image["file"]).resolve()
-                    if not (file.is_relative_to(data / "images") or file.parent == supplements.parent) or not file.is_file():
-                        raise ValueError(f"图片路径无效 {file}")
                 db.add(Artifact(position=index, **item,
                     images=[Photo(id=f"{key}/i/{i}", position=i, **p) for i, p in enumerate(images)],
                     passages=[Passage(id=f"{key}/p/{i}", position=i, **p) for i, p in enumerate(passages)]))

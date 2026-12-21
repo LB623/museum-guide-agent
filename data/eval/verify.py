@@ -35,6 +35,13 @@ def main() -> None:
         for item in catalog for image in item["images"]
     }
     expected_digests = digests(ROOT)
+    blind = ROOT / "blind"
+    if (blind / "cases.json").is_file():
+        for row in json.loads((blind / "cases.json").read_bytes()):
+            if row["split"] != "blind" or Path(row["file"]).name != row["file"]:
+                raise ValueError("盲测清单分组或路径错误")
+            cases.append({**row, "file": "blind/" + row["file"]})
+        expected_digests.update({"blind/" + name: digest for name, digest in digests(blind).items()})
     counts = Counter()
     errors = []
     extra = ROOT / "supplement"
@@ -57,7 +64,7 @@ def main() -> None:
         name = case["file"]
         label = case["expected"]
         split = case["split"]
-        if split not in {"calibration", "test"} or (label and label not in known):
+        if split not in {"calibration", "test", "blind"} or (label and label not in known):
             errors.append(f"{name}: invalid split or unknown label {split} {label}")
         if case["risk"] and (label or split != "test"):
             errors.append(f"{name}: external lookalike must stay in test")

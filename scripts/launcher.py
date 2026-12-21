@@ -3,6 +3,7 @@
 import argparse
 from http.client import HTTPConnection, HTTPException
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -14,7 +15,7 @@ HOST, PORT = "127.0.0.1", 8765
 URL = f"http://{HOST}:{PORT}/"
 
 
-def is_gallery() -> bool:
+def is_gallery(demo: bool = False) -> bool:
     """直连回环地址，避免通过系统代理探测本机页面。"""
     conn = HTTPConnection(HOST, PORT, timeout=2)
     try:
@@ -23,12 +24,15 @@ def is_gallery() -> bool:
         if response.status != 200:
             return False
         data = json.loads(response.read(8192))
-        return (
+        valid = (
             isinstance(data, dict)
             and {"count", "images", "passages", "models"} <= data.keys()
             and isinstance(data.get("configured"), dict)
             and {"embedding", "chat"} <= data["configured"].keys()
         )
+        if valid and data.get("mode") != ("demo" if demo else "full"):
+            raise SystemExit("当前运行的是另一模式或旧版导览，请先在原窗口按 Ctrl+C 停止服务。")
+        return valid
     except (OSError, HTTPException, ValueError):
         return False
     finally:
@@ -46,12 +50,13 @@ def show_url(open_browser: bool) -> None:
         print("未能自动打开浏览器，请手动访问上面的导览地址。")
 
 
-def serve(sock: socket.socket, open_browser: bool) -> int:
+def serve(sock: socket.socket, open_browser: bool, demo: bool = False) -> int:
     if not (ROOT / "frontend/dist/index.html").is_file():
         raise SystemExit("未找到网页构建结果。请先运行「安装环境.cmd」。")
-    if not (ROOT / "data/catalog.json").is_file() or not (ROOT / "data/images").is_dir():
-        raise SystemExit("请按 README.md 首次启动步骤准备馆藏档案，并用 scripts/restore_images.py 恢复本地馆方图片。")
-    sys.path.insert(0, str(ROOT))
+    if not (ROOT / "data/catalog.json").is_file():
+        raise SystemExit("缺少 data/catalog.json，请检查馆藏档案。")
+    if not demo and not (ROOT / "data/images").is_dir():
+        raise SystemExit("请用 scripts/restore_images.py 恢复有权使用的馆方图片，或运行「启动精简导览.cmd」。")
     try:
         import uvicorn
         from backend.main import app
@@ -66,21 +71,32 @@ def serve(sock: socket.socket, open_browser: bool) -> int:
                 show_url(open_browser)
 
     config = uvicorn.Config(app, host=HOST, port=PORT, workers=1, access_log=False)
-    LocalServer(config).run(sockets=[sock])
-    return 0
+    server = LocalServer(config)
+    server.run(sockets=[sock])
+    return 0 if server.started else 1
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="河南博物院智能导览")
     parser.add_argument("action", choices=("start", "index"))
     parser.add_argument("--no-browser", action="store_true", help="启动时不自动打开浏览器")
+    parser.add_argument("--demo", action="store_true", help="使用随项目提供的精简图库及独立索引")
     args = parser.parse_args()
+    if args.demo:
+        os.environ["HENAN_DEMO"] = "1"
+    sys.path.insert(0, str(ROOT))
+    try:
+        from backend import is_demo
+    except ImportError:
+        raise SystemExit("后端依赖不完整。请运行「安装环境.cmd」后重试。") from None
+    demo = is_demo()
+    print("精简导览" if demo else "完整导览", flush=True)
     # 先占用回环端口再读取 Qdrant，防止双击两次或在建库时启动第二个进程。
     with socket.socket() as sock:
         try:
             sock.bind((HOST, PORT))
         except OSError:
-            if not is_gallery():
+            if not is_gallery(demo):
                 raise SystemExit(f"端口 {PORT} 不可用。请检查是否正在启动、更新索引或被其他程序占用。") from None
             if args.action == "index":
                 raise SystemExit("导览正在运行，请在服务窗口按 Ctrl+C 停止后再更新索引。") from None
@@ -89,8 +105,11 @@ def main() -> int:
             return 0
         if args.action == "index":
             print("正在更新本地索引。新增或变更的图片和段落将发往百炼，可能产生 API 费用。", flush=True)
-            return subprocess.run([sys.executable, "-m", "backend.index"], cwd=ROOT).returncode
-        return serve(sock, not args.no_browser)
+            command = [sys.executable, "-m", "backend.index"]
+            if demo:
+                command.append("--demo")
+            return subprocess.run(command, cwd=ROOT).returncode
+        return serve(sock, not args.no_browser, demo)
 
 
 if __name__ == "__main__":

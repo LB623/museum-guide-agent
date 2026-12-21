@@ -4,9 +4,18 @@ import {computed, ref} from 'vue'
 export type Card = {id:string, name:string, period:string, category:string, dynasty:string, summary:string, cover:string}
 export type Source = {url:string, title:string, text?:string}
 export type Detail = Card & {origin:string, dimensions:string, warning:string, images:{url:string, source:string, caption:string}[], passages:Source[], sources:Source[]}
-export type Result = {status:'matched'|'confirm'|'unmatched', id:string|null, candidates:(Card & {dimensions:string, origin:string})[]}
-export type Status = {images:boolean, passages:boolean, configured:{embedding:boolean,chat:boolean}}
+export type Result = {status:'matched'|'confirm'|'unmatched', id:string|null, candidates:(Card & {dimensions:string, origin:string, museum:string, warning:string})[]}
+export type Status = {mode:'demo'|'full', images:boolean, passages:boolean, configured:{embedding:boolean,chat:boolean}}
 export type Answer = {question:string, text:string, sources:Source[], passages:Source[], error:string}
+
+export class ApiError extends Error {
+  readonly status:number
+  constructor(status:number,message:string){
+    super(message)
+    this.name='ApiError'
+    this.status=status
+  }
+}
 
 export async function checked(path:string, init:RequestInit={}){
   let r:Response
@@ -16,7 +25,7 @@ export async function checked(path:string, init:RequestInit={}){
   }
   if(!r.ok){
     const detail=(await r.json().catch(()=>null))?.detail
-    throw Error(typeof detail==='string'?detail:'暂时无法完成操作，请稍后重试。')
+    throw new ApiError(r.status,typeof detail==='string'?detail:'暂时无法完成操作，请稍后重试。')
   }
   return r
 }
@@ -66,7 +75,7 @@ export const useGallery=defineStore('gallery',()=>{
   const shown=computed(()=>cards.value.filter(a=>
       (!favOnly.value||saved.value.includes(a.id))&&(!category.value||category.value===a.category)
       &&(!dynasty.value||dynasty.value===a.dynasty)
-      &&(a.name+a.dynasty+a.period+a.category).includes(query.value.trim())))
+      &&[a.name,a.period,a.category,a.dynasty].some(field=>field.includes(query.value.trim()))))
   function reset(){query.value='';category.value='';dynasty.value=''}
   function toggle(id:string){
     saved.value=saved.value.includes(id)?saved.value.filter(x=>x!==id):[...saved.value,id]

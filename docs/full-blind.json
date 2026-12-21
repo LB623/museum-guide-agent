@@ -1,0 +1,267 @@
+{
+  "summary": {
+    "records": 38,
+    "split": "blind",
+    "total": 8,
+    "success": 8,
+    "errors": 0,
+    "in_gallery": 8,
+    "outside": 0,
+    "uncertain": 0,
+    "top1": 8,
+    "auto_correct": 3,
+    "in_candidates": 8,
+    "wrong_direct": 0,
+    "false_accept": 0,
+    "outside_suggested": 0,
+    "confirm": 5,
+    "unmatched": 0,
+    "mean_seconds": 0.628,
+    "denominators": {
+      "success": 8,
+      "errors": 8,
+      "top1": 8,
+      "auto_correct": 8,
+      "in_candidates": 8,
+      "wrong_direct": 8,
+      "false_accept": 0,
+      "outside_suggested": 0,
+      "confirm": 8,
+      "unmatched": 8,
+      "mean_seconds": 8
+    },
+    "groups": {
+      "supplemented": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      },
+      "museum_only": {
+        "n": 8,
+        "unique_artifacts": 8,
+        "top1": 8,
+        "auto_correct": 3,
+        "confirm": 5,
+        "unmatched": 0
+      },
+      "single_reference": {
+        "n": 2,
+        "unique_artifacts": 2,
+        "top1": 2,
+        "auto_correct": 1,
+        "confirm": 1,
+        "unmatched": 0
+      }
+    },
+    "planned": 8
+  },
+  "cases": [
+    {
+      "file": "lotus-pillow.jpg",
+      "expected": "三彩童子荷叶枕",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "三彩童子荷叶枕",
+          0.9011
+        ],
+        [
+          "红绿釉陶灯",
+          0.5362
+        ],
+        [
+          "三彩童子傀儡戏枕",
+          0.4985
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "三彩童子荷叶枕"
+      ],
+      "seconds": 1.307
+    },
+    {
+      "file": "kehuang-ding.jpg",
+      "expected": "克黄升鼎",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "克黄升鼎",
+          0.8952
+        ],
+        [
+          "蟠虺纹曲耳铜鼎",
+          0.8729
+        ],
+        [
+          "杜岭方鼎",
+          0.8001
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "克黄升鼎",
+        "蟠虺纹曲耳铜鼎",
+        "杜岭方鼎"
+      ],
+      "seconds": 0.43
+    },
+    {
+      "file": "puppet-pillow.jpg",
+      "expected": "三彩童子傀儡戏枕",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "三彩童子傀儡戏枕",
+          0.9219
+        ],
+        [
+          "三彩童子荷叶枕",
+          0.4961
+        ],
+        [
+          "云纹铜禁",
+          0.4381
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "三彩童子傀儡戏枕"
+      ],
+      "seconds": 0.477
+    },
+    {
+      "file": "dragon-inkstone.jpg",
+      "expected": "盘龙石砚",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "盘龙石砚",
+          0.8557
+        ],
+        [
+          "云纹铜禁",
+          0.722
+        ],
+        [
+          "四神柱础",
+          0.6987
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "盘龙石砚"
+      ],
+      "seconds": 0.555
+    },
+    {
+      "file": "silver-pot.jpg",
+      "expected": "提梁银罐",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "提梁银罐",
+          0.8283
+        ],
+        [
+          "蟠虺纹曲耳铜鼎",
+          0.6289
+        ],
+        [
+          "杜岭方鼎",
+          0.5644
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "提梁银罐"
+      ],
+      "seconds": 0.638
+    },
+    {
+      "file": "jiahu-shell.jpg",
+      "expected": "贾湖遗址刻符龟甲",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "贾湖遗址刻符龟甲",
+          0.8668
+        ],
+        [
+          "甲辰贞祭祖乙刻辞卜骨",
+          0.7408
+        ],
+        [
+          "玉钺",
+          0.5853
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "贾湖遗址刻符龟甲"
+      ],
+      "seconds": 0.525
+    },
+    {
+      "file": "eleven-faces.jpg",
+      "expected": "十一面六臂观音造像",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "十一面六臂观音造像",
+          0.8205
+        ],
+        [
+          "妇好鸮尊",
+          0.4121
+        ],
+        [
+          "莲鹤方壶",
+          0.3697
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "十一面六臂观音造像"
+      ],
+      "seconds": 0.626
+    },
+    {
+      "file": "bronze-beast.jpg",
+      "expected": "青铜神兽",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "青铜神兽",
+          0.8866
+        ],
+        [
+          "莲鹤方壶",
+          0.8337
+        ],
+        [
+          "妇好鸮尊",
+          0.7744
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "青铜神兽",
+        "莲鹤方壶",
+        "妇好鸮尊"
+      ],
+      "seconds": 0.464
+    }
+  ]
+}

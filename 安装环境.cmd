@@ -33,7 +33,8 @@ if errorlevel 1 goto build_failed
 call npm.cmd run build
 if errorlevel 1 goto build_failed
 popd
-echo 安装完成。首次安装请先按 README.md 恢复馆方图片，再双击「启动导览.cmd」打开网页。
+echo 安装完成。双击「启动精简导览.cmd」可直接浏览 8 件藏品。
+echo 要使用完整图库，请按 README.md 恢复馆方图片，再双击「启动导览.cmd」。
 echo 如需新建或更新向量库，请先配置百炼密钥，再单独运行「更新索引.cmd」。
 pause
 popd

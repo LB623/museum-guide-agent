@@ -1,0 +1,74 @@
+[
+  {
+    "file": "lotus-pillow.jpg",
+    "expected": "三彩童子荷叶枕",
+    "description": "Windmemories，2026 年 5 月 15 日，题注为河南博物院三彩荷叶童子枕。童子手臂、翻卷小荷叶、绿釉与底板边缘对应。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260515_Tri-Color_Glazed_Pottery_Pillow_in_Shape_of_Child.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "kehuang-ding.jpg",
+    "expected": "克黄升鼎",
+    "description": "Windmemories，2026 年 5 月 15 日，题注为淅川和尚岭 M1 河南博物院藏克黄升鼎。同墓有两件，按中央扉棱下方不规则孔、垂鳞纹缺损、左前足褐斑和后口沿内壁锈斑与馆方主图比对。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260515_%22Ke_Huang%22_Sheng-Ding.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "puppet-pillow.jpg",
+    "expected": "三彩童子傀儡戏枕",
+    "description": "Windmemories，2026 年 5 月 15 日，题注为河南博物院三彩婴戏图枕。枕面三人演傀儡戏、树枝、两端折枝牡丹与前壁菱形纹对应。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260515_Tri-Color_Glazed_Pottery_Pillow_Portraying_the_Scene_of_Three_Kids_Playing_the_Marionette.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "dragon-inkstone.jpg",
+    "expected": "盘龙石砚",
+    "description": "Windmemories，2026 年 5 月 20 日，题注为河南博物院藏东汉延熹三年盘龙石砚，1978 年南乐出土。六龙盘绕砚盖的浮雕形态对应。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Inkstone_Engraved_with_the_Openwork_Design_of_Dragons.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "silver-pot.jpg",
+    "expected": "提梁银罐",
+    "description": "Windmemories，2026 年 5 月 20 日，题注指向河南博物院藏 1991 年伊川齐国太夫人墓出土提梁银罐。提梁倒伏，双耳与腹部花形铆钉排列对应。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Silver_Loop-Handled_Jar.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "jiahu-shell.jpg",
+    "expected": "贾湖遗址刻符龟甲",
+    "description": "Kcx36，2023 年 7 月 2 日，成都拍摄，题注明确为河南博物院藏舞阳贾湖刻符龟甲。对照上端缺口和圆孔、右侧缺损、下方眼形刻符与裂纹。",
+    "url": "https://commons.wikimedia.org/wiki/File:%E6%B2%B3%E5%8D%97%E8%88%9E%E9%98%B3%E8%B4%BE%E6%B9%96%E9%81%97%E5%9D%80-%E5%88%BB%E7%AC%A6%E9%BE%9F%E7%94%B2-%E8%A3%B4%E6%9D%8E%E5%B2%97%E6%96%87%E5%8C%96-%E6%B2%B3%E5%8D%97%E5%8D%9A%E7%89%A9%E9%99%A2.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "eleven-faces.jpg",
+    "expected": "十一面六臂观音造像",
+    "description": "Windmemories，2026 年 5 月 15 日，题注明确为荥阳大海寺出土河南博物院藏十一面六臂观音。头顶小像、胸前合掌与两侧残臂位置对应。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260515_Stone_Sculpture_of_Eleven-Faced_Avalokitesvara.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "file": "bronze-beast.jpg",
+    "expected": "青铜神兽",
+    "description": "Windmemories，2026 年 5 月 15 日，题注为河南博物院藏淅川徐家岭 M9 神兽。同墓出土一对，核对了龙首扭向和后腿上方的镂空方形插座。",
+    "url": "https://commons.wikimedia.org/wiki/File:20260515_Bronze_Mythical_Beast.jpg",
+    "split": "blind",
+    "risk": false,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+]

@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import DATA, ROOT, cloud
+from . import DATA, ROOT, cloud, is_demo
 from .catalog import read_catalog
 from .guide import Visits, guide, housekeeping
 from .index import Index, IMAGES, TEXTS, decide
@@ -46,6 +46,8 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 @app.middleware("http")
 async def local_only(request: Request, call_next):
     from starlette.responses import JSONResponse
+    if is_demo() and request.url.path.startswith("/images/"):
+        return JSONResponse({"detail": "精简模式仅提供展厅参考照片。"}, 404)
     if request.method != "GET":
         origin = request.headers.get("origin")
         if origin and origin != "http://" + request.headers.get("host", ""):
@@ -76,16 +78,18 @@ def record(key):
 @app.get("/api/status")
 def status():
     idx = app.state.index
-    return {"count": len(app.state.records), "configured": cloud.configured(),
+    return {"mode": "demo" if is_demo() else "full",
+            "count": len(app.state.records), "configured": cloud.configured(),
             "images": bool(idx and idx.ready(IMAGES)), "passages": bool(idx and idx.ready(TEXTS)),
             "models": [cloud.EMBED_MODEL, cloud.CHAT_MODEL], "observed": cloud.observed_models()}
 
 
 @app.get("/api/artifacts")
 def artifacts(q: str = "", dynasty: str = "", category: str = ""):
+    query = q.strip()
     return [a.card() for a in app.state.records.values()
             if (not dynasty or a.dynasty == dynasty) and (not category or a.category == category)
-            and q.strip() in (a.name + a.period + a.category + a.dynasty)]
+            and any(query in field for field in (a.name, a.period, a.category, a.dynasty))]
 
 
 @app.get("/api/artifacts/{key}")
@@ -151,9 +155,12 @@ async def recognize(file: UploadFile):
         raise HTTPException(503, "图片检索暂时不可用，请检查本地向量库。") from None
     selected = keys[0] if status == "matched" else None
     token = app.state.visits.add(keys, selected, photo) if keys else None
-    return {"status": status, "id": token, "candidates": [
-        {**record(k).card(), "dimensions": record(k).dimensions, "origin": record(k).origin}
-        for k in keys]}
+    candidates = []
+    for key in keys:
+        item = record(key)
+        candidates.append({**item.card(), "dimensions": item.dimensions, "origin": item.origin,
+                           "museum": "河南博物院", "warning": item.warning})
+    return {"status": status, "id": token, "candidates": candidates}
 
 
 @app.post("/api/recognitions/{token}/confirm")
@@ -177,11 +184,11 @@ async def chat(body: Question):
     item = app.state.visits.get(body.id)
     if not item.selected or item.selected != body.artifact_id or item.busy:
         raise HTTPException(409, "请先确认当前藏品并等待上一轮讲解结束。")
-    idx = require(TEXTS)
     if not cloud.configured()["chat"]:
         raise HTTPException(503, "请在设置页检查 DeepSeek 密钥。仍可阅读馆方资料。")
     item.busy = True
-    return StreamingResponse(guide(item, body.question, idx), media_type="text/event-stream",
+    return StreamingResponse(guide(item, body.question, record(item.selected), app.state.index),
+                             media_type="text/event-stream",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 

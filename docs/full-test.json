@@ -3,16 +3,60 @@
     "records": 38,
     "split": "test",
     "total": 13,
+    "success": 13,
+    "errors": 0,
     "in_gallery": 8,
     "outside": 4,
     "uncertain": 1,
     "top1": 8,
+    "auto_correct": 4,
     "in_candidates": 8,
     "wrong_direct": 0,
     "false_accept": 0,
     "outside_suggested": 3,
     "confirm": 7,
-    "mean_seconds": 0.627
+    "unmatched": 2,
+    "mean_seconds": 0.627,
+    "denominators": {
+      "success": 13,
+      "errors": 13,
+      "top1": 8,
+      "auto_correct": 8,
+      "in_candidates": 8,
+      "wrong_direct": 12,
+      "false_accept": 4,
+      "outside_suggested": 4,
+      "confirm": 13,
+      "unmatched": 13,
+      "mean_seconds": 13
+    },
+    "groups": {
+      "supplemented": {
+        "n": 8,
+        "unique_artifacts": 8,
+        "top1": 8,
+        "auto_correct": 4,
+        "confirm": 4,
+        "unmatched": 0
+      },
+      "museum_only": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      },
+      "single_reference": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      }
+    },
+    "planned": 13
   },
   "cases": [
     {

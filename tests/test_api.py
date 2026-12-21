@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 from starlette.datastructures import State
 
-from backend import catalog, cloud, index, main
+from backend import DATA, catalog, cloud, index, main
 
 
 pytestmark = pytest.mark.anyio
@@ -215,7 +215,8 @@ async def test_followup_photo_sources_and_visit_isolation(client, models):
     assert first[-1][1]["sources"] == [{"title": "甲器来源", "url": "https://example.org/a"}]
     assert [p["text"] for p in first[-1][1]["passages"]] == ["甲器资料"]
     assert events(await ask(client, token, "a"))[-1][0] == "done"
-    assert "甲器的纹饰呢？" in models.inputs[-1]
+    # 短档案不必为每个问题再做一次文本向量化。
+    assert models.inputs and len(models.inputs) == 1 and isinstance(models.inputs[0], bytes)
     second = models.messages[-1]
     assert [m["content"] for m in second[1:-1]] == ["甲器的纹饰呢？", "测试回答"]
     image_part, text_part = second[-1]["content"]
@@ -229,6 +230,78 @@ async def test_followup_photo_sources_and_visit_isolation(client, models):
     assert "乙器资料" in messages[0]["content"] and "甲器" not in messages[0]["content"]
     await client.delete(f"/api/visits/{token}")
     assert (await ask(client, token, "a")).status_code == 410
+
+
+def museum_artifact(key):
+    data = json.loads((DATA / "catalog.json").read_bytes())
+    row = next(item for item in data if item["id"] == key)
+    row.pop("images")
+    parts = [catalog.Passage(id=f"{key}/p/{i}", artifact_id=key, position=i, **part)
+             for i, part in enumerate(row.pop("passages"))]
+    return catalog.Artifact(**row, passages=parts, images=[catalog.Photo(file="cover.jpg")])
+
+
+async def test_preview_of_du_ding_before_confirm_and_reject(client, monkeypatch, models):
+    saved = json.loads((DATA.parent / "docs/full-test.json").read_bytes())
+    example = next(row for row in saved["cases"] if row["file"] == "nmc-ding.jpg")
+    mapping = {a["name"]: a["id"] for a in json.loads((DATA / "catalog.json").read_bytes())}
+    state = main.app.state
+    state.records["du-ding"] = museum_artifact("du-ding")
+    monkeypatch.setattr(state.index, "rank", lambda _: [(mapping[n], s) for n, s in example["top3"]])
+    response = (await recognize(client, "red")).json()
+    assert response["status"] == "confirm"
+    candidate, = response["candidates"]
+    assert candidate["museum"] == "河南博物院"
+    assert "二号" in candidate["warning"] and "一号" in candidate["warning"]
+    token = response["id"]
+    assert (await ask(client, token, "du-ding")).status_code == 409
+    await client.delete("/api/visits/" + token)
+    assert (await ask(client, token, "du-ding")).status_code == 410
+    assert not models.messages
+
+
+@pytest.mark.parametrize("mode", ["absent", "unready", "timeout", "broken_index", "top3"])
+async def test_evidence_is_local_complete_and_scoped(client, models, mode, monkeypatch):
+    state = main.app.state
+    a = museum_artifact("lotus-hu")
+    state.records[a.id] = a
+    if mode == "absent":
+        state.index = None
+        monkeypatch.delenv("DASHSCOPE_API_KEY")
+    elif mode == "unready":
+        monkeypatch.setattr(state.index, "ready", lambda _: False)
+    elif mode == "timeout":
+        async def down(**kwargs):
+            models.inputs.append(kwargs["text"])
+            raise cloud.CloudError("embedding_timeout", "向量请求超时")
+        monkeypatch.setattr(cloud, "embed", down)
+    elif mode == "broken_index":
+        def unavailable(key, vector):
+            raise RuntimeError("text collection unavailable")
+        monkeypatch.setattr(state.index, "passages", unavailable)
+    else:
+        monkeypatch.setattr(state.index, "passages", lambda key, vector: a.passages[:3])
+
+    token = (await client.post("/api/visits", json={"artifact_id": a.id})).json()["id"]
+    done = events(await ask(client, token, a.id, "它有多重？"))[-1]
+    assert done[0] == "done"
+    assert bool(models.inputs) == (mode in ("timeout", "broken_index", "top3"))
+    assert {s["url"] for s in done[1]["sources"]} == {a.passages[0].url, a.passages[-1].url}
+    evidence = [p["text"] for p in done[1]["passages"]]
+    assert len(evidence) == len(a.passages)
+    assert all(p in models.messages[-1][0]["content"] for p in evidence)
+    assert "64.28" in "".join(evidence) and "64.25" in "".join(evidence)
+    assert "乙器" not in models.messages[-1][0]["content"]
+
+
+@pytest.mark.parametrize("q", ["青铜器商", "商代晚期", " 商 ", "鸮", "尊商", "瓷器", ""])
+async def test_search_within_fields_only(client, q):
+    records = {k: museum_artifact(k) for k in ("owl-zun", "du-ding", "ru-vase")}
+    main.app.state.records = records
+    response = await client.get("/api/artifacts", params={"q": q})
+    assert [row["id"] for row in response.json()] == [
+        a.id for a in records.values() if any(q.strip() in x for x in (a.name,a.period,a.category,a.dynasty))
+    ]
 
 
 async def test_chat_fault_does_not_commit_half_answer_or_block_retry(client, models, monkeypatch):

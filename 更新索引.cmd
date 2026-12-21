@@ -4,7 +4,7 @@ chcp 65001 >nul
 pushd "%~dp0" || exit /b 1
 set "PYTHONUTF8=1"
 if not exist ".venv\Scripts\python.exe" goto missing
-".venv\Scripts\python.exe" -u scripts\launcher.py index
+".venv\Scripts\python.exe" -u scripts\launcher.py index %*
 if errorlevel 1 goto failed
 echo 索引已更新，可以启动导览。
 pause

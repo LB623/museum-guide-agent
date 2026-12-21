@@ -67,7 +67,7 @@ onUnmounted(()=>{controller.abort(); forms.chat.key='';forms.embedding.key=''})
   <main class="shell preferences">
     <button type="button" class="back-link" @click="emit('back')"><ArrowLeft :size="16"/>返回馆藏</button>
     <h1>模型设置</h1>
-    <p class="lead">识图需要 Qwen，智能讲解需要同时配置 Qwen 和 DeepSeek。</p>
+    <p class="lead">识图需要 Qwen 和本地图片索引。打开档案后，只需 DeepSeek 就能提问。</p>
     <div v-if="loadError" class="empty" role="alert">{{loadError}}<button class="btn primary" @click="load">重新加载</button></div>
     <div v-else-if="!config" class="empty"><LoaderCircle class="animate-spin"/>正在读取配置</div>
     <div v-else class="settings-grid">

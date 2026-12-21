@@ -77,7 +77,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
   </header>
   <ModelSettings v-if="settings" @back="switchPage()"/>
   <main v-else>
-    <section v-if="!g.favOnly&&selected" class="hero relative overflow-hidden" aria-label="镇院之宝">
+    <section v-if="!g.favOnly&&selected" class="hero relative overflow-hidden" :class="{demo:g.status?.mode==='demo'}" aria-label="镇院之宝">
       <Backdrop/>
       <div class="shell relative h-full">
         <div class="display">
@@ -110,7 +110,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
       <div class="heading flex justify-between items-center gap-5">
         <div class="title-group flex items-center">
           <h2>{{g.favOnly?'我的收藏':'馆藏图录'}}</h2>
-          <span>共 {{g.shown.length}} 件</span>
+          <span>{{g.status?.mode==='demo'?'精简导览 · ':''}}共 {{g.shown.length}} 件</span>
         </div>
         <div class="tools flex items-center gap-3">
           <label class="search flex items-center gap-2.5"><Search :size="18"/><input type="search" v-model="g.query" placeholder="搜索文物名称、朝代" aria-label="搜索文物名称、朝代"></label>
@@ -123,7 +123,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
       <div v-if="g.waiting" class="empty"><LoaderCircle class="animate-spin"/>正在打开馆藏</div>
       <div v-else-if="g.loadError&&!g.cards.length" class="empty">{{g.loadError}}<button @click="g.load" class="btn primary">重新加载</button></div>
       <div class="cards grid" v-else-if="g.shown.length">
-        <article v-for="item in g.shown" :key="item.id" class="relative group">
+        <article v-for="item in g.shown" :key="item.id" :data-artifact="item.id" class="relative group">
           <button class="card-link block w-full text-left" @click="open(item)">
             <div class="picture" :class="{plain:item.cover.endsWith('.png')}">
               <img :src="item.cover" :alt="item.name" loading="lazy">
@@ -149,7 +149,7 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
       <div class="dialog-title"><h2>使用指南</h2><button class="icon" aria-label="关闭" @click="close"><X/></button></div>
       <h3><BookOpen/>探索馆藏</h3><p>按类别、朝代或名称查找藏品。点开图片可阅读档案、放大实物图，爱心收藏保存在本机浏览器中。断网时仍可浏览本地馆藏。</p>
       <h3><ScanLine/>用一张照片识宝</h3><p>上传主体清晰、尽量完整的照片。系统只检索本册收录的 {{g.cards.length}} 件藏品。遇到同形对器，请对照展签确认收藏地和尺寸。识别结果仅用于导览。</p>
-      <h3><Landmark/>和讲解员对话</h3><p>打开档案后即可提问，回答下方附有馆方出处。识图时照片发往阿里云百炼，提问时检索文本发往百炼，已选照片、问题、必要的上下文与档案资料发往 DeepSeek。请勿上传含人脸或隐私的照片。</p>
+      <h3><Landmark/>和讲解员对话</h3><p>打开档案后即可提问，回答下方附有馆方出处。识图时照片发往阿里云百炼。提问时，已选照片、问题、必要的上下文和档案资料发往 DeepSeek。超过三段的档案还可使用百炼对相关段落排序。请勿上传含人脸或隐私的照片。</p>
       <p>本地服务仅在内存暂存导览照片和对话，关闭档案后清除，闲置约 30 分钟自动过期。AI 讲解可能有误，请以馆方资料为准。</p>
       <button @click="open()" class="btn primary"><Camera :size="19"/>拍照识宝</button>
     </div>
