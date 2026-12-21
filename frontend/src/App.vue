@@ -137,7 +137,11 @@ onUnmounted(()=>window.removeEventListener('hashchange',syncPage))
           <button class="favorite" :class="{saved:g.saved.includes(item.id)}" :aria-pressed="g.saved.includes(item.id)" :aria-label="(g.saved.includes(item.id)?'取消收藏':'收藏')+item.name" @click="g.toggle(item.id)"><Heart/></button>
         </article>
       </div>
-      <div v-else-if="g.favOnly&&!g.saved.length" class="empty"><Heart/>暂无收藏，点选文物右上角的爱心即可收藏。<button class="btn primary" @click="browse">探索馆藏</button></div>
+      <div v-else-if="g.favOnly&&!g.favoriteCards.length" class="empty">
+        <Heart/>
+        {{g.saved.length?'当前图录未收录你收藏的文物，收藏记录已保留。':'暂无收藏，点选文物右上角的爱心即可收藏。'}}
+        <button class="btn primary" @click="browse">探索馆藏</button>
+      </div>
       <div v-else class="empty"><Search/>没有符合条件的藏品<button class="btn primary" @click="g.reset">清除筛选</button></div>
     </section>
   </main>

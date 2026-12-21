@@ -72,8 +72,9 @@ export const useGallery=defineStore('gallery',()=>{
   const chronology=['旧石器时代','新石器时代','夏','商','西周','春秋','战国','秦','汉','三国','晋','南北朝','北魏','隋','唐','五代','宋','金','元','明','清','近现代']
   const dynasties=computed(()=>[...new Set(cards.value.map(c=>c.dynasty))].sort((a,b)=>
     (chronology.indexOf(a)+1||100)-(chronology.indexOf(b)+1||100)))
-  const shown=computed(()=>cards.value.filter(a=>
-      (!favOnly.value||saved.value.includes(a.id))&&(!category.value||category.value===a.category)
+  const favoriteCards=computed(()=>cards.value.filter(a=>saved.value.includes(a.id)))
+  const shown=computed(()=>(favOnly.value?favoriteCards.value:cards.value).filter(a=>
+      (!category.value||category.value===a.category)
       &&(!dynasty.value||dynasty.value===a.dynasty)
       &&[a.name,a.period,a.category,a.dynasty].some(field=>field.includes(query.value.trim()))))
   function reset(){query.value='';category.value='';dynasty.value=''}
@@ -92,5 +93,5 @@ export const useGallery=defineStore('gallery',()=>{
       status.value=await (await checked('status')).json()
     }catch(e){loadError.value=(e as Error).message}finally{waiting.value=false}
   }
-  return {cards,shown,saved,query,category,dynasty,categories,dynasties,favOnly,status,loadError,waiting,reset,toggle,load}
+  return {cards,shown,saved,favoriteCards,query,category,dynasty,categories,dynasties,favOnly,status,loadError,waiting,reset,toggle,load}
 })
