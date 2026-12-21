@@ -1,5 +1,5 @@
 import {test, expect, type APIRequestContext, type Page} from '@playwright/test'
-import {readFileSync} from 'node:fs'
+import {copyFileSync,readFileSync,renameSync} from 'node:fs'
 import {resolve} from 'node:path'
 import type {Card,Detail} from '../src/store'
 import {count,full,ids} from './catalog'
@@ -113,6 +113,72 @@ test('offline whole photo recognition and subsequent part-specific chat',async({
   const closeup=await ask(page,'请讲讲这处细节')
   expect(closeup).toMatchObject({id:whole.id,artifact_id:item.id,part_id:part.id,chat_mode:'local'})
   await expect(page.locator('.turn .bubble').last()).toContainText(part.text)
+})
+
+test('offline detail requires a choice before opening, can be rejected or viewed as a whole',async({page,request})=>{
+  await page.setViewportSize({width:390,height:844})
+  const basin:Detail=await (await request.get('/api/artifacts/'+ids.basin)).json()
+  const focus=basin.parts.find(p=>p.name==='人面与头饰')!
+  async function submit(){
+    await page.locator('input[type=file]').setInputFiles(photo(focus.image.url))
+    const ready=page.waitForResponse(r=>r.url().endsWith('/api/recognitions'))
+    await recognize(page)
+    const result=await (await ready).json()
+    expect(result.status).toBe('confirm')
+    await expect(page.locator('.candidate')).toContainText(basin.name)
+    await expect(page.locator('.candidate')).toContainText(focus.name)
+    await expect(page.getByLabel('向讲解员提问')).toHaveCount(0)
+    expect(await page.getByRole('dialog',{name:'智能导览'}).evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true)
+    return result.id
+  }
+  await openUpload(page)
+  const denied=await submit()
+  const forgotten=page.waitForResponse(r=>r.url().endsWith('/api/visits/'+denied)&&r.request().method()==='DELETE')
+  await page.getByRole('button',{name:/都不是/}).click()
+  await forgotten
+  await page.getByRole('button',{name:'关闭',exact:true}).click()
+  await page.locator('nav button').filter({hasText:'本次参观'}).click()
+  await expect(page.locator('.ledger b').first()).toHaveText('0')
+  await page.reload()
+  await openUpload(page)
+  const expired=await submit()
+  await request.delete('/api/visits/'+expired)
+  await page.getByRole('button',{name:'确认部位'}).click()
+  await expect(page.getByRole('alert')).toContainText('重新识别')
+  await recognize(page)
+  await page.getByRole('button',{name:'只看整件'}).click()
+  await expect(page.locator('.facts > h2')).toHaveText(basin.name)
+  await expect(page.locator('.part-detail')).toHaveCount(0)
+  expect((await ask(page,'请介绍整件文物')).part_id).toBeNull()
+  await page.getByRole('button',{name:'换图',exact:true}).click()
+  await submit()
+  await page.getByRole('button',{name:'确认部位'}).click()
+  await expect(page.locator('.part-detail h2')).toHaveText(focus.name)
+  expect((await ask(page,'这处细节有什么特点？')).part_id).toBe(focus.id)
+})
+
+test('changing a choice after a lost confirmation releases the old session and keeps the photo',async({page,request})=>{
+  await openUpload(page)
+  const basin:Detail=await (await request.get('/api/artifacts/'+ids.basin)).json()
+  await page.locator('input[type=file]').setInputFiles(photo(basin.parts[0].image.url))
+  const ready=page.waitForResponse(r=>r.url().endsWith('/api/recognitions'))
+  await recognize(page)
+  const {id}=await (await ready).json()
+  await page.route('**/api/recognitions/'+id+'/confirm',async route=>{
+    expect((await route.fetch()).ok()).toBe(true)
+    await route.abort('failed')
+  },{times:1})
+  await page.getByRole('button',{name:'确认部位'}).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  const released=page.waitForResponse(r=>r.url().endsWith('/api/visits/'+id)&&r.request().method()==='DELETE',{timeout:4000})
+  await page.getByRole('button',{name:'只看整件'}).click()
+  expect((await released).ok()).toBe(true)
+  await expect(page.getByRole('alert')).toContainText('重新识别')
+  await expect(page.getByAltText('待识别照片')).toBeVisible()
+  await recognize(page)
+  await page.getByRole('button',{name:'只看整件'}).click()
+  await expect(page.locator('.facts > h2')).toHaveText(basin.name)
+  await expect(page.locator('.part-detail')).toHaveCount(0)
 })
 
 test('settings builds only Qwen image vectors, resumes after failure and identifies the result engine',async({page,request})=>{
@@ -231,7 +297,7 @@ for(const matched of [true,false]){
     await expect(page.locator('#photo-use')).toContainText('可能产生费用')
     await page.locator('input[type=file]').setInputFiles(photo(part.image.url))
     await recognize(page)
-    await expect(page.locator('.engine')).toContainText('Qwen3-VL-Plus 比对')
+    await expect(page.locator('.engine')).toContainText('已尝试 Qwen3-VL-Plus 比对')
     await expect(page.getByText(notice,{exact:true})).toBeVisible()
     await expect(page.locator('.candidate,.confirm-head,.reject')).toHaveCount(0)
     await expect(page.getByRole('button',{name:/确认文物|都不是|无法判断/})).toHaveCount(0)
@@ -321,6 +387,48 @@ test('410 with a photo requests a new photo instead of creating a text-only visi
   await page.getByText('重新选择照片',{exact:true}).click()
   await expect(page.locator('.drop')).toBeVisible()
   expect(visits).toBe(0)
+})
+
+test('a dropped file that disappears is reported locally and a valid preview survives source removal',async({page,request},info)=>{
+  const card=await detail(request)
+  await openUpload(page)
+  let uploads=0
+  page.on('request',req=>{if(req.url().endsWith('/api/recognitions'))uploads++})
+  // Use disk-backed files as in Finder/Explorer, not in-memory Playwright buffers.
+  async function drag(name:string){
+    const path=info.outputPath(name+'.jpg')
+    copyFileSync(photo(card.cover),path)
+    const source=await page.evaluateHandle(()=>{
+      const input=document.createElement('input')
+      input.type='file'
+      document.body.append(input)
+      return input
+    })
+    await source.setInputFiles(path)
+    const dataTransfer=await source.evaluateHandle(input=>{
+      const data=new DataTransfer()
+      data.items.add(input.files![0])
+      input.remove()
+      return data
+    })
+    return {drop:()=>page.locator('.drop').dispatchEvent('drop',{dataTransfer}),
+            move:()=>renameSync(path,path+'.moved')}
+  }
+  const missing=await drag('missing')
+  missing.move()
+  await missing.drop()
+  await expect(page.getByRole('alert')).toContainText('保存到本机')
+  await expect(page.getByAltText('待识别照片')).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'选择照片',exact:true})).toBeVisible()
+  expect(uploads).toBe(0)
+
+  const valid=await drag('valid')
+  await valid.drop()
+  await page.getByAltText('待识别照片').evaluate((image:HTMLImageElement)=>image.decode())
+  valid.move()
+  await recognize(page)
+  await expect(page.locator('.facts h2')).toHaveText(card.name)
+  expect(uploads).toBe(1)
 })
 
 test('late sample cannot replace preview or submitted local file',async({page,request})=>{

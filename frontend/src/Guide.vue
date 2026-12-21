@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, shallowRef} from 'vue'
 import {MessagesSquare,Camera,Check,ExternalLink,Heart,ImagePlus,Info,LoaderCircle,RefreshCw,ScanLine,Network,Columns2,Route,X} from 'lucide-vue-next'
-import {checked,useGallery,type Card,type Result,type Selection,type Detail,type Part} from './store'
+import {ApiError,checked,post,useGallery,type Card,type Candidate,type Result,type Selection,type Detail,type Part} from './store'
 import Picture from './Picture.vue'
 import Dialogue, {type PhotoDraft} from './Dialogue.vue'
 import {useVisit} from './visit'
@@ -24,7 +24,7 @@ function jumpToChat(){chat.value?.$el.scrollIntoView({block:'end'})}
 const usesChat=computed(()=>gallery.status?.configured.chat)
 const cloudPhoto=computed(()=>!!gallery.status?.configured.embedding)
 const engineLabel=computed(()=>(result.value?.engine==='qwen'?'百炼 Qwen 识图':'本机识图')+
-  (result.value?.adjudicated?' · Qwen3-VL-Plus 比对':''))
+  (result.value?.adjudicated?' · 已尝试 Qwen3-VL-Plus 比对':''))
 const match=computed(()=>result.value?.status==='matched'?result.value.candidates[0]:undefined)
 const opening=computed(()=>props.initial??match.value)
 function cancelSample(){
@@ -32,12 +32,15 @@ function cancelSample(){
   sampleRequest=undefined
   loadingSample.value=''
 }
-function clearVisit(){
-  cancelSample()
-  if(data.value)draft.value=undefined
+function releaseSession(){
   if(token.value) void checked('visits/'+token.value,{method:'DELETE',keepalive:true}).catch(()=>{})
   token.value=''
   result.value=undefined
+}
+function clearVisit(){
+  cancelSample()
+  if(data.value)draft.value=undefined
+  releaseSession()
   data.value=undefined
   error.value=''
   part.value=null
@@ -80,21 +83,48 @@ function chooseFile(){
   cancelSample()
   input.value?.click()
 }
-function pick(f?:File){
+const unreadable='无法读取照片。请先将图片保存到本机，再点“选择照片”。'
+async function pick(f?:File){
   if(!f||busy.value) return
   clearVisit()
+  if(!f.size){error.value=unreadable;return}
   if(f.size>10485760 || !['image/png','image/jpeg','image/webp'].includes(f.type)){
     error.value='请选择一张 10 MB 以内的 JPG、PNG 或 WebP 图片。'
     return
   }
-  file.value=f
-  photo.value=URL.createObjectURL(f)
+  busy.value=true
+  let url=''
+  try{
+    // Drag sources may remove their temporary file as soon as the drop ends.
+    // Read it once, then preview and upload the same in-memory bytes.
+    const bytes=await f.arrayBuffer()
+    if(signal.aborted)return
+    if(bytes.byteLength!==f.size){error.value=unreadable;return}
+    const snapshot=new File([bytes],f.name,{type:f.type})
+    url=URL.createObjectURL(snapshot)
+    const preview=new Image()
+    preview.src=url
+    await preview.decode()
+    if(signal.aborted)return
+    file.value=snapshot
+    photo.value=url
+  }catch{
+    error.value=url?'无法预览这张照片。请检查图片是否完整，或换一张 JPG、PNG 或 WebP 图片。':unreadable
+  }finally{
+    if(url&&photo.value!==url)URL.revokeObjectURL(url)
+    busy.value=false
+  }
 }
 function drop(e:DragEvent){
   dragging.value=false
-  cancelSample()
-  if(e.dataTransfer?.files.length!==1){error.value='每次只能识别一张照片。';return}
-  pick(e.dataTransfer.files[0])
+  if(busy.value)return
+  const files=e.dataTransfer?.files
+  if(files?.length!==1){
+    clearVisit()
+    error.value=files?.length?'每次只能识别一张照片。':unreadable
+    return
+  }
+  void pick(files[0])
 }
 async function recognize(){
   if(!file.value||busy.value)return
@@ -116,6 +146,23 @@ async function recognize(){
     token.value=r.id||''
     if(r.status==='matched')await view(r.candidates[0])
   }catch(e){error.value=(e as Error).message}finally{busy.value=false}
+}
+async function confirmChoice(card:Candidate,focus:Part|null){
+  const pending=result.value
+  if(busy.value||pending?.status!=='confirm')return
+  busy.value=true
+  error.value=''
+  try{
+    await checked('recognitions/'+pending.id+'/confirm',post({artifact_id:card.id,part_id:focus?.id??null},signal))
+    if(signal.aborted)return
+    result.value={...pending,status:'matched',notice:'已由你确认。',candidates:[{...card,part:focus}]}
+    await view(card)
+  }catch(e){
+    if(e instanceof ApiError&&(e.status===410||e.status===409)){
+      releaseSession()
+      error.value='本次确认已失效，请用这张照片重新识别。'
+    }else error.value=(e as Error).message
+  }finally{busy.value=false}
 }
 async function view(card:Card){
   busy.value=true
@@ -174,7 +221,26 @@ async function view(card:Card){
         </div>
       </div>
     </div>
-    <div v-if="result" class="empty no-match" role="status">
+    <section v-if="result?.status==='confirm'" class="confirm-list" aria-label="核对相似藏品">
+      <div class="confirm-head">
+        <img :src="photo" alt="本次上传的照片">
+        <div><h3>请确认文物</h3><p role="status">{{result.notice}}</p></div>
+      </div>
+      <article v-for="c in result.candidates" :key="c.id" class="candidate" :aria-label="c.name">
+        <div class="candidate-info">
+          <img :src="c.part?.image.url||c.cover" :alt="(c.part?.name||c.name)+'参考图'">
+          <div><h4>{{c.name}}</h4><p>{{c.museum}} · {{c.dynasty}}</p><p>{{c.dimensions}}</p>
+            <strong v-if="c.part">可能的部位 · {{c.part.name}}</strong>
+          </div>
+        </div>
+        <p v-if="c.warning" class="candidate-note">{{c.warning}}</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <button v-if="c.part" class="btn primary flex-1" :disabled="busy" @click="confirmChoice(c,c.part)">确认部位</button>
+          <button class="btn flex-1" :class="c.part?'outline':'primary'" :disabled="busy" @click="confirmChoice(c,null)">{{c.part?'只看整件':'确认文物'}}</button>
+        </div>
+      </article>
+    </section>
+    <div v-else-if="result" class="empty no-match" role="status">
       <ScanLine :size="42"/>
       <h3>暂时无法确定藏品，请补拍</h3>
       <p>{{result.notice||'请避开反光，拍下文物全貌，或让局部照片包含更多轮廓和独特纹样。'}}</p>
@@ -195,8 +261,9 @@ async function view(card:Card){
     </p>
     <div class="flex gap-3">
       <button v-if="!result" class="btn primary flex-1" :disabled="busy" aria-describedby="photo-use" @click="file?recognize():chooseFile()">
-        <LoaderCircle class="animate-spin" v-if="busy"/><Camera v-else :size="19"/>{{busy?'正在检索馆藏…':file?'开始识别':'选择照片'}}
+        <LoaderCircle class="animate-spin" v-if="busy"/><Camera v-else :size="19"/>{{busy?(file?'正在检索馆藏…':'正在读取照片…'):file?'开始识别':'选择照片'}}
       </button>
+      <button class="btn outline flex-1" v-else-if="result.status==='confirm'" @click="clearVisit()" :disabled="busy">都不是 / 无法判断</button>
       <button class="btn primary flex-1" v-else @click="clearVisit();chooseFile()" :disabled="busy"><RefreshCw :size="18"/>换张照片</button>
       <button class="btn outline" @click="emit('browse')">浏览馆藏</button>
     </div>

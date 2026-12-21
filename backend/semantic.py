@@ -73,20 +73,33 @@ class SemanticIndex:
             np.savez(temp, version=version, vectors=self.vectors)
         Path(temp.name).replace(cache)
 
-    def feature(self, photo):
+    def feature(self, photo, *, center=False):
         # Decode large originals at reduced JPEG scale to avoid allocating
         # the full color photo for a 224-pixel embedding.
         with Image.open(BytesIO(photo)) as source:
             flag = cv2.IMREAD_REDUCED_COLOR_4 if min(source.size) >= 1600 else cv2.IMREAD_COLOR
         frame = cv2.imdecode(np.frombuffer(photo, np.uint8), flag)
+        if center:
+            # Reduce the influence of a display case, frame or label around the object.
+            h, w = frame.shape[:2]
+            frame = frame[h//10:h-h//10, w//10:w-w//10]
         rgb = cv2.resize(frame, (224, 224), interpolation=cv2.INTER_AREA)[:, :, ::-1]
         pixels = (rgb / 255 - [.485, .456, .406]) / [.229, .224, .225]
         batch = pixels.transpose(2, 0, 1)[None].astype(np.float32)
         cls = self.session.run(["last_hidden_state"], {"pixel_values": batch})[0][0, 0]
         return cls / max(np.linalg.norm(cls), 1e-8)
 
-    def suggest(self, photo):
+    def suggest(self, photo, *, retry_center=True):
         scores = self.vectors @ self.feature(photo)
+        result = self._candidates(scores)
+        if retry_center and result[0] == "unmatched" and scores.max() >= .50:
+            # A tighter view may support the original leader, never change its identity.
+            inner = self._candidates(self.vectors @ self.feature(photo, center=True))
+            if inner[1] and inner[1][0] == self.refs[scores.argmax()].artifact_id:
+                return inner
+        return result
+
+    def _candidates(self, scores):
         ranked = np.argsort(-scores)
         best = scores[ranked[0]]
         first = self.refs[ranked[0]].artifact_id
@@ -115,6 +128,6 @@ class SemanticIndex:
 if __name__ == "__main__":
     try:
         install()
-        print("历史评测所需的 DINOv2 模型已就绪。网页图像向量使用百炼 Qwen。")
+        print("DINOv2 本地跨视角模型已就绪，重启导览后生效。")
     except Exception as error:
         raise SystemExit(f"未能取得校验通过的模型（{type(error).__name__}）。仍可使用本地特征匹配。") from None

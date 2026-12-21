@@ -23,9 +23,21 @@ def test_suggestions_never_bypass_confirmation(scores, status, keys, detail):
         SimpleNamespace(artifact_id="b"),
     ]
     idx.vectors = np.eye(len(scores))
-    idx.feature = lambda _: np.array(scores)
+    idx.feature = lambda _, **kwargs: np.array(scores)
     result, candidates, parts = idx.suggest(b"test")
     assert (result, candidates, parts.get("a")) == (status, keys, detail)
+
+
+@pytest.mark.parametrize("centered,expected", [
+    ([.75, .52], ["a"]), ([.54, .81], []), ([.65, .60], []),
+])
+def test_inner_view_must_agree_with_whole_and_clear_the_same_threshold(centered, expected):
+    idx = semantic.SemanticIndex.__new__(semantic.SemanticIndex)
+    idx.refs = [SimpleNamespace(artifact_id=k) for k in ("a", "b")]
+    idx.vectors = np.eye(2)
+    idx.feature = lambda _, center=False: np.array(centered if center else [.66, .59])
+    assert idx.suggest(b"view") == ("confirm" if expected else "unmatched", expected,
+                                   {k: None for k in expected})
 
 
 def test_verified_install_never_overwrites_an_existing_file(monkeypatch):

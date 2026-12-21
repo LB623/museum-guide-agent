@@ -9,7 +9,17 @@
 1. 下载或克隆完整仓库，保留 data/nmc 中的 247 张实物图与校验清单。首次使用需安装 Python 3.12 及以上版本和 Node.js 22.12 及以上版本，再双击 **安装环境.cmd**。已安装依赖时可跳过。
 2. 双击 **启动导览.cmd** 打开 [本机导览](http://127.0.0.1:8765/)。第一次启动或图片变更后会自动提取本地 SIFT 特征，启动过程不调用付费 API。保留运行窗口，按 Ctrl+C 停止。也可双击 **启动精简导览.cmd** 只使用前 8 件，两种模式各自建库，切换前需停止原服务。
 3. 在馆藏图录输入“司母戊鼎”，选择商、青铜，进入档案。切换“柱足兽面与弦纹”，点“在原图中定位”。对于独立拍摄的特写，点“查看原图”可核对馆方图片。
-4. 选择“拍照识宝”，可用自备照片、页面样例，或直接选择[后母戊鼎的立耳照片](data/nmc/nmc-247255-01.jpg)。匹配后自动打开对应文物或部位，可试问“这处细节有什么特点？”“这件文物用了什么工艺？”。无法确定时请补拍带有相邻纹饰和器物边缘的清晰画面。
+4. 选择“拍照识宝”，可用自备照片、页面样例，或直接选择[后母戊鼎的立耳照片](data/nmc/nmc-247255-01.jpg)。匹配明确时自动打开对应文物或部位。出现候选时，核对展签和参考图后可确认文物、确认部位或只看整件。拿不准时选“都不是 / 无法判断”，换一张带有相邻纹饰和器物边缘的照片。
+
+### 可选的本机跨角度比对
+
+基础识图适合图录原图、截图和局部特写。要识别不同角度的展厅实拍，建议在项目根目录运行一次下方命令，再重启导览。在“使用指南”中可查看本机是否已启用跨角度比对。
+
+```powershell
+.venv\Scripts\python -m backend.semantic
+```
+
+macOS 对应命令为 `.venv/bin/python -m backend.semantic`。该命令下载约 23 MB 的 DINOv2 模型，校验 SHA-256 后保存到 `runtime/models/dinov2-small.onnx`。启动服务不会自动下载模型。模型缺失或校验失败时仍可进行基础识图。跨角度比对在本机运行，首次启用时会计算馆藏特征，启动耗时会增加。
 
 ![国博拾珍馆藏图录](docs/国博首页.jpg)
 
@@ -35,8 +45,9 @@
 
 - 网页采用 Vue、Pinia、Vite。FastAPI 只在本机提供服务。SQLite 档案由 data/catalog.json 导入，主表关联整体图、资料段和部位。每个部位保留专属图片、标签、讲解、网页、原图和裁剪框。浏览器收藏使用单独的国博存储键。
 - 整体图和局部图都参与本地检索。OpenCV 用 SIFT 描述子、FLANN 近邻和 RANSAC 几何一致性判断匹配。将同源局部投回原图，按中心和覆盖范围选择部位。分辨不出部位时只展示文物。照片支持 JPG、PNG、WebP 静态图，大小不超过 10 MB，短边至少 64 像素，总像素不超过 3200 万。
-- Qwen 检索以每件文物得分最高的图作为代表。若同件的多个部位分数接近，会尝试以本地几何关系核对位置。先前的 DINOv2 仅保留用于复现历史评测，网页不加载该模型。
-- 匹配明确时直接打开档案。文物难以区分时，系统把最多 3 件候选的整体图、命中的局部图和特征资料放在同一次视觉比对请求中。模型只能选取其中一件或放弃判断。只认出文物时打开整件，确认部位时直接显示局部讲解。没有可靠候选、无法调用模型消除歧义或模型无法判断时，提示补拍或重试，不要求访客选择，也不创建导览会话。
+- Qwen 检索以每件文物得分最高的图作为代表。若同件的多个部位分数接近，会尝试以本地几何关系核对位置。向量检索缺少可靠候选时，回到本机复查。基础识图找不到匹配时，若已启用 DINOv2，还会尝试跨角度比对。
+- 难以区分时，已启用的云端视觉模型可在最多 3 件候选中选择一件或放弃判断。若模型明确放弃判断或检索没有候选，提示补拍。若有候选但比对失败或未开启云服务，保留候选供访客核对。对易混淆的妇好鸮尊、人面鱼纹彩陶盆、玉龙，以及仅由 DINOv2 找到的候选，即使视觉模型推荐也需人工确认。
+- 候选待确认期间不能追问，拒选不会记录足迹。只有成功打开档案才记录参观。确认部位后可针对该部位提问，选择“只看整件”则从整件文物开始讲解。
 - 本地追问根据当前文物与选中部位查找已整理的字段和说明。它能答资料范围内的常见问题，不能自动推断未记载的寓意、价格和真伪。会话空闲约 30 分钟失效，最多保留 48 个会话，上传图片只在会话内存中使用。
 - **云服务可选**。原有密钥设置会保留。若配置 DeepSeek，提问会发送当前问题、必要的对话历史、文物资料及本次识别照片。如需额外建立文本向量，请停服后运行“更新索引.cmd”，该命令把待处理的图片和文字发送给百炼，可能产生费用。文本库就绪后可用于问答资料排序。完全本地使用时请保持两项密钥未配置。密钥从 Windows 当前用户的加密存储或后端环境变量读取，见 [.env.example](.env.example)。请勿分发 .env、runtime 或用户凭据。
 
@@ -48,11 +59,13 @@
 .venv\Scripts\python scripts\collect_catalog.py
 .venv\Scripts\python -m backend.index --local-only
 .venv\Scripts\python -m backend.evaluate local
+.venv\Scripts\python -m backend.acceptance
 .venv\Scripts\python -m pytest -q
 .venv\Scripts\python scripts\launcher.py start --no-browser
 ```
 
 - 使用命令行维护时先关闭服务。完整模式生成 runtime/nmc/catalog.db、features.npz 和 qdrant 目录。精简版在 runtime/nmc/demo 下。仅用 Qwen 建图片库也可执行 `.venv\Scripts\python -m backend.index --images-only`，与设置页按钮等效。变换自测会写入 runtime/nmc/local.json，不能用它估算展厅实拍准确率。
+- `backend.acceptance` 通过实际识图和确认接口离线复测完整库，写入 `runtime/nmc/acceptance.json`。报告将原图、变换图、已核库内实拍、已核库外实拍和待核照片分开统计。direct 为正确直达数，reachable 还包含访客选对候选后成功确认的情况。待核照片只列返回状态。
 - 需要恢复缺失图片时，保留清单，用 `.venv\Scripts\python scripts\restore_images.py --from-dir D:\备份\nmc` 从已备份原图重建，已有冲突文件不会被覆盖。有相应许可时可用 `--download` 请求官网原图。官网如更换文件或要求网页验证，哈希不符的文件不会写入。
 - 重新导出 Excel 可在本机执行 `node scripts/export_catalog.mjs`。依赖 Codex 表格运行库的 @oai/artifact-tool、sharp、jszip 和 xml-js。其他环境可用 CODEX_NODE_MODULES 指定该套运行库所在的 node_modules 目录。脚本从 JSON 与实物图构建并回读核验，默认刷新上方链接的工作簿，另存时可追加源 JSON 路径和目标 XLSX 路径。表格生成依赖不参与网页运行。
 - 浏览器回归使用隔离配置、临时数据库与真实本地识别。进入 frontend 目录执行以下命令，已安装 Chrome 时可直接使用 chrome 通道。
@@ -68,12 +81,13 @@ npm.cmd run test:e2e
 
 | 方法与路径 | 说明 |
 | --- | --- |
-| GET /api/status | museum、count、part_count、photo_count 和本机识图状态 local。images 与 passages 表示 Qwen 图像、文字向量是否完整，semantic 表示 Qwen 识图是否已配置并就绪 |
+| GET /api/status | museum、count、part_count、photo_count、基础识图状态 local 和本机跨角度比对状态 local_semantic。images 与 passages 表示 Qwen 图像、文字向量是否完整，semantic 表示 Qwen 识图是否已配置并就绪 |
 | GET /api/index/images | 查询图像库的 status、total、completed、pending、message、ready |
 | POST /api/index/images | 设置页发起或继续计算图像向量。需携带 X-Requested-With 为 guide 或使用 application/json，不接受自定义图片路径 |
 | GET /api/artifacts | q 多个关键词用空格隔开，可叠加 dynasty、category、material |
 | GET /api/artifacts/{key} | 整件、部位、资料与来源 |
-| POST /api/recognitions | multipart 的 file，allow_cloud=false 禁用云端识图。matched 返回会话 id 和唯一匹配项，part 可为空。unmatched 返回空列表和空 id。engine 表示初检方式，adjudicated 表示是否尝试过视觉比对 |
+| POST /api/recognitions | multipart 的 file，allow_cloud=false 禁用云端识图。matched 返回会话 id 和唯一匹配项，part 可为空。confirm 返回待确认 id 及候选列表。unmatched 返回空列表和空 id。engine 表示候选来源，adjudicated 表示是否尝试过视觉比对 |
+| POST /api/recognitions/{token}/confirm | 传入候选 artifact_id 和可选 part_id，省略部位或传 null 选择整件。仅支持本次返回的文物及部位。可重复同一选择，冲突返回 409，会话过期返回 410。拒绝候选可直接删除会话 |
 | POST /api/visits | 从档案进入时以 artifact_id 和可选 part_id 创建会话 |
 | POST /api/comparisons | 对比两至三件不同的藏品 |
 | POST /api/tour-intent、POST /api/souvenir | 解析偏好、润色纪念文字 |

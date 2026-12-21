@@ -80,6 +80,14 @@ class Hit:
     direct: bool
 
 
+@dataclass
+class LocalResult:
+    status: str
+    keys: list[str]
+    parts: dict[str, str | None]
+    semantic_only: bool = False
+
+
 class LocalIndex:
     def __init__(self, records, root=DATA, runtime=None, *, legacy_evaluation=False):
         cv2.setNumThreads(3)
@@ -99,9 +107,10 @@ class LocalIndex:
             self.matcher = cv2.flann.Index(desc.astype(np.float32), dict(algorithm=1, trees=3))
         del features, desc
         self.semantic = None
-        # Historical comparison only. The guide uses Qwen for all image embeddings.
-        if legacy_evaluation:
-            from .semantic import SemanticIndex
+        self.legacy_evaluation = legacy_evaluation
+        # Never download a model at startup. Use verified local weights if installed.
+        from .semantic import SemanticIndex, model_path
+        if model_path().is_file():
             try:
                 self.semantic = SemanticIndex(self.refs, root, directory, fingerprint)
             except Exception as exc:
@@ -177,22 +186,33 @@ class LocalIndex:
         direct = count >= 13 and good.mean() >= .38 and spread >= .02
         return Hit(self.refs[i].artifact_id, self._region(i, frame), count, direct)
 
-    def recognize(self, photo):
+    def recognize(self, photo) -> LocalResult:
         # Serialize the memory-heavy scale pyramid and the shared FLANN object.
         with self.lock:
             return self._recognize(photo)
+
+    def _suggest(self, photo):
+        if self.semantic:
+            try:
+                suggestion = self.semantic.suggest(photo, retry_center=not self.legacy_evaluation)
+                return LocalResult(*suggestion, semantic_only=True)
+            except Exception as exc:
+                logging.warning("本次跨视角检索不可用。%s", type(exc).__name__)
+        return LocalResult("unmatched", [], {})
 
     def _recognize(self, photo):
         image = _gray(photo)
         duplicate = self._duplicate(image)
         if duplicate:
             key, part = duplicate
-            return "matched", [key], {key: part}
-        if self.matcher is None or image.std() < 5:
-            return "unmatched", [], {}
+            return LocalResult("matched", [key], {key: part})
+        if image.std() < 5:
+            return LocalResult("unmatched", [], {})
+        if self.matcher is None:
+            return self._suggest(photo)
         points, desc = _features(image)
         if len(desc) < 6:
-            return "unmatched", [], {}
+            return self._suggest(photo)
         neighbors, distances = self.matcher.knnSearch(desc, 6, params={"checks": 64})
         votes = defaultdict(dict)
         for q, (group, squared) in enumerate(zip(neighbors, distances)):
@@ -214,9 +234,7 @@ class LocalIndex:
                 best[hit.key] = hit
         hits = sorted(best.values(), key=lambda h: -h.inliers)
         if not hits:
-            if self.semantic:
-                return self.semantic.suggest(photo)
-            return "unmatched", [], {}
+            return self._suggest(photo)
         close = [h for h in hits[:3] if h.inliers >= .55 * hits[0].inliers]
         status = "matched" if len(close) == 1 and hits[0].direct else "confirm"
-        return status, [h.key for h in close], {h.key: h.part for h in close}
+        return LocalResult(status, [h.key for h in close], {h.key: h.part for h in close})

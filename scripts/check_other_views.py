@@ -53,7 +53,7 @@ def main():
         raise SystemExit("请使用完整国博图集。")
     index = LocalIndex(records, legacy_evaluation=True)
     if not index.semantic:
-        raise SystemExit("复现历史离线评测需要原 DINOv2 模型。网页使用百炼 Qwen。")
+        raise SystemExit("复现历史离线评测需要 DINOv2，请先运行 python -m backend.semantic。")
     known = {sha256((DATA / ref.file).read_bytes()).hexdigest() for ref in index.refs}
     photos = {}
     for name, row in sources.items():
@@ -70,11 +70,11 @@ def main():
 
     def run(name, raw, part=None, box=None):
         expected = sources[name]["expected"]
-        status, choices, parts = index.recognize(normalize(raw))
+        hit = index.recognize(normalize(raw))
         return dict(file=name, expected=expected, expected_part=part, box=box,
-                    status=status, choices=choices, parts=parts,
-                    correct_object=expected in choices if expected else None,
-                    correct_part=parts.get(expected) == part if part else None)
+                    status=hit.status, choices=hit.keys, parts=hit.parts,
+                    correct_object=expected in hit.keys if expected else None,
+                    correct_part=hit.parts.get(expected) == part if part else None)
 
     full = [run(name, path.read_bytes()) for name, path in photos.items()]
     details = []

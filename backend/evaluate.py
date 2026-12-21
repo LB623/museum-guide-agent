@@ -40,11 +40,11 @@ def local_report(records, idx=None):
         with Image.open(DATA / ref.file) as im:
             query = transformed(im)
         start = perf_counter()
-        status, choices, parts = idx.recognize(query)
-        first = choices[0] if choices else None
+        hit = idx.recognize(query)
+        first = hit.keys[0] if hit.keys else None
         results.append(dict(file=ref.file, expected=ref.artifact_id, expected_part=expected,
-                            status=status, candidate=first, candidate_part=parts.get(first),
-                            correct=first == ref.artifact_id and expected == parts.get(first),
+                            status=hit.status, candidate=first, candidate_part=hit.parts.get(first),
+                            correct=first == ref.artifact_id and expected == hit.parts.get(first),
                             seconds=round(perf_counter()-start, 3)))
     summary = {}
     for group, detail in (("whole", False), ("detail", True)):

@@ -55,10 +55,11 @@ class Turn:
 
 @dataclass
 class Visit:
-    selected: str
+    selected: str | None
     photo: bytes | None
     parts: dict[str, str | None] = field(default_factory=dict)
     comparison: tuple[str, ...] = ()
+    confirmed: tuple[str, str | None] | None = None
     chat_mode: ChatMode | None = None
     history: list[dict] = field(default_factory=list)
     turns: dict[str, Turn] = field(default_factory=dict)

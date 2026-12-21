@@ -8,7 +8,7 @@ import httpx
 import pytest
 from starlette.datastructures import State
 
-from backend import DATA, ROOT, main, catalog
+from backend import DATA, ROOT, main, catalog, semantic
 from backend.index import decide
 from backend.evaluate import transformed
 
@@ -31,6 +31,7 @@ async def test_offline_delivery(monkeypatch, tmp_path):
     async with main.lifespan(main.app), httpx.AsyncClient(
             transport=httpx.ASGITransport(app=main.app), base_url="http://testserver") as client:
         state = (await client.get("/api/status")).json()
+        assert not state["local_semantic"]
         assert state["configured"] == {"embedding": False, "chat": False}
         assert not state["images"] and not state["passages"]
         cards = (await client.get("/api/artifacts")).json()
@@ -98,10 +99,56 @@ async def test_offline_delivery(monkeypatch, tmp_path):
         result = (await client.post("/api/recognitions", files={"file": ("x.jpg", blank.getvalue())})).json()
         assert result == {"status": "unmatched", "id": None, "candidates": [], "engine": "local",
                           "notice": None, "adjudicated": False}
+        # Verify the final response, including manual resolution, not only SIFT top-1.
+        from backend.acceptance import audit
+        report = await audit(client, main.app.state.records, include_transforms=False)
+        gallery = report["summary"]["reference"]
+        assert gallery["total"] == gallery["reachable"] == state["photo_count"]
+        assert gallery["wrong_direct"] == 0
+        assert gallery["confirm"] == 20  # the 3 protected records and their 17 details
+        assert report["summary"]["outside"]["wrong_direct"] == 0
+        assert report["summary"]["field"]["wrong_direct"] == 0
+        assert report["summary"]["uncertain"]["total"] == 2
+        assert report["summary"]["outside"]["total"] == 10
+        assert report["summary"]["field"]["total"] == 9
+        assert report["summary"]["field"]["direct"] >= 3
+        assert report["summary"]["field"]["reachable"] >= 4
         for path in ("/.env", "/runtime/catalog.db", "/data/catalog.json", "/backend/cloud.py",
                      "/nmc/SHA256SUMS", "/api/examples/cases.json", "/eval/supplement/jin-2021.jpg",
                      "/images/lotus-hu.png"):
             assert (await client.get(path)).status_code == 404
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_optional_local_model_with_real_field_photos_and_misleading_visual_vote(monkeypatch, tmp_path):
+    model = ROOT / "runtime/models/dinov2-small.onnx"
+    if not model.is_file():
+        pytest.skip("optional verified DINOv2 weights are not installed")
+
+    async def choose_first(photo, references):
+        return 1, False
+
+    monkeypatch.setattr(semantic, "model_path", lambda: model)
+    monkeypatch.setattr(main.app, "state", State())
+    monkeypatch.setattr(main, "read_catalog", lambda: catalog.read_catalog(DATA, tmp_path))
+    monkeypatch.setattr(main, "Index", lambda records: None)
+    monkeypatch.setattr(main.cloud, "configured", lambda: {"embedding": True, "chat": False})
+    monkeypatch.setattr(main.cloud, "choose_artifact", choose_first)
+    async with main.lifespan(main.app), httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=main.app), base_url="http://testserver") as client:
+        assert (await client.get("/api/status")).json()["local_semantic"]
+        for name, key in [("nmc/eval/siyang-example.jpg", "nmc-250991"), ("eval/nmc-owl.jpg", "nmc-250872")]:
+            photo = (DATA / name).read_bytes()
+            result = (await client.post("/api/recognitions", data={"allow_cloud": "false"},
+                                        files={"file": ("photo.jpg", photo)})).json()
+            assert key in [c["id"] for c in result["candidates"]] and not result["adjudicated"]
+        for name in ("henan-owl-2021", "henan-owl-2008", "cam-owl", "blind/kehuang-ding"):
+            photo = (DATA / "eval" / (name + ".jpg")).read_bytes()
+            result = (await client.post("/api/recognitions", data={"allow_cloud": "true"},
+                                        files={"file": ("photo.jpg", photo)})).json()
+            assert result["status"] == "confirm" and result["adjudicated"], name
+            assert main.app.state.visits.get(result["id"]).selected is None
 
 
 def test_dist_has_no_local_keys():

@@ -13,13 +13,15 @@ export type Part = {
   image:Photo & {original:string, crop:[number,number,number,number]|null}
 }
 export type Detail = Card & {origin:string, dimensions:string, warning:string, images:(Photo & {id:string, credit:string, license:string})[], parts:Part[], passages:Source[], sources:Source[]}
+export type Candidate=Card & {part:Part|null,dimensions:string,warning:string}
 export type Result = {
   engine:'qwen'|'local', adjudicated:boolean, notice:string|null
 } & (
-  {status:'matched', id:string, candidates:[Card & {part:Part|null}]} |
+  {status:'matched', id:string, candidates:[Candidate]} |
+  {status:'confirm', id:string, candidates:Candidate[]} |
   {status:'unmatched', id:null, candidates:[]}
 )
-export type Status = {museum:string,version:string,mode:'demo'|'full', images:boolean, passages:boolean, local:boolean, configured:{embedding:boolean,chat:boolean}}
+export type Status = {museum:string,version:string,mode:'demo'|'full', images:boolean, passages:boolean, local:boolean, local_semantic?:boolean, configured:{embedding:boolean,chat:boolean}}
 export type Answer = {question:string, turn_id?:string, text:string, sources:Source[], passages:Source[], error:string}
 
 export class ApiError extends Error {

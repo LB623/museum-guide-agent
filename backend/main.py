@@ -82,6 +82,7 @@ def status():
     idx = app.state.index
     return {"mode": "demo" if is_demo() else "full",
             "museum": MUSEUM, "version": CATALOG_VERSION, "local": True,
+            "local_semantic": app.state.local.semantic is not None,
             "semantic": bool(idx and idx.ready(IMAGES) and cloud.configured()["embedding"]),
             "image_model": cloud.EMBED_MODEL, "image_dimension": cloud.DIMENSION,
             "vision_model": cloud.VISION_MODEL,
@@ -228,6 +229,13 @@ def _comparison_images(keys, parts):
     return references
 
 
+def _candidate(key, part_id):
+    item = record(key)
+    part = item.part(part_id)
+    return {**item.card(), "dimensions": item.dimensions, "origin": item.origin,
+            "part": part.detail() if part else None, "warning": item.warning}
+
+
 @app.post("/api/recognitions")
 async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
     content = await file.read(MAX_FILE + 1)
@@ -239,25 +247,31 @@ async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
         raise HTTPException(422, str(error)) from None
     idx = app.state.index
     engine, notice = "local", None
+    semantic_only = False
     can_compare = allow_cloud and cloud.configured()["embedding"]
     if can_compare and idx and idx.ready(IMAGES):
         try:
             ranks, parts = idx.rank_images(await cloud.embed(image=photo))
             status, keys = decide(ranks)
-            engine = "qwen"
+            if status == "unmatched":
+                notice = "Qwen 未找到可靠候选，已用本机特征复查。"
+            else:
+                engine = "qwen"
         except cloud.CloudError as exc:
             notice = exc.message + " 本次已改用本地特征匹配。"
         except Exception:
             notice = "图像向量检索暂不可用，本次已改用本地特征匹配。"
     if engine == "local":
-        status, keys, parts = await asyncio.to_thread(app.state.local.recognize, photo)
-        if status == "matched" and keys[0] in AMBIGUOUS:
+        hit = await asyncio.to_thread(app.state.local.recognize, photo)
+        status, keys, parts = hit.status, hit.keys, hit.parts
+        semantic_only = hit.semantic_only
+        if status == "matched" and (keys[0] in AMBIGUOUS or semantic_only):
             status = "confirm"
     elif keys and not parts.get(keys[0]):
         # Resolve a near tie between overlapping parts of the same Qwen hit.
-        check, objects, detail = await asyncio.to_thread(app.state.local.recognize, photo)
-        if check == "matched" and objects == [keys[0]]:
-            parts[keys[0]] = detail.get(keys[0])
+        hit = await asyncio.to_thread(app.state.local.recognize, photo)
+        if hit.status == "matched" and hit.keys == [keys[0]]:
+            parts[keys[0]] = hit.parts.get(keys[0])
     selected = keys[0] if status == "matched" else None
     adjudicated = False
     if status == "confirm":
@@ -267,28 +281,55 @@ async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
                 adjudicated = True
                 number, use_detail = await cloud.choose_artifact(photo, refs)
                 if number:
-                    selected = keys[number - 1]
-                    if not use_detail:
-                        parts[selected] = None
-                    notice = "Qwen 已比对实物照片和馆藏参考图。"
+                    winner = keys[number - 1]
+                    # A visual vote cannot establish provenance for a lookalike.
+                    if winner in AMBIGUOUS or semantic_only:
+                        keys = [winner]
+                        notice = "Qwen 推荐了相似藏品，请核对展签、馆别和照片后再确认。"
+                    else:
+                        selected = winner
+                        if not use_detail:
+                            parts[selected] = None
+                        notice = "Qwen 已比对实物照片和馆藏参考图。"
                 else:
+                    # A completed negative comparison is not a service outage.
+                    status = "unmatched"
                     notice = "比对后仍无法确定是哪件文物，请补拍器形、纹饰或展签。"
             except cloud.CloudError as exc:
-                notice = exc.message + " 暂时无法确定文物，请重试或补拍。"
+                notice = exc.message + " 自动比对未完成，请核对候选。"
             except (OSError, ValueError):
-                notice = "参考图不可用，请检查本机图库后重试。"
+                notice = "自动比对无法读取参考图，请核对候选。"
         else:
-            notice = "本机无法唯一匹配，请补拍更清晰的全貌或特征细节。"
+            notice = "本机找到相似藏品，请核对照片和展签后再确认。"
+    if status == "confirm" and not selected and keys:
+        # Only the candidates shown to the visitor can be confirmed.
+        options = {key: parts.get(key) for key in keys}
+        token = app.state.visits.add(None, photo, options)
+        return {"status": "confirm", "id": token, "engine": engine, "adjudicated": adjudicated,
+                "candidates": [_candidate(k, p) for k, p in options.items()], "notice": notice}
     if not selected:
         return {"status": "unmatched", "id": None, "candidates": [], "engine": engine,
                 "adjudicated": adjudicated, "notice": notice}
-    item = record(selected)
-    part = item.part(parts.get(selected))
-    token = app.state.visits.add(selected, photo, {selected: part.id if part else None})
-    candidate = {**item.card(), "dimensions": item.dimensions, "origin": item.origin,
-                 "part": part.detail() if part else None, "warning": item.warning}
+    candidate = _candidate(selected, parts.get(selected))
+    token = app.state.visits.add(selected, photo, {selected: parts.get(selected)})
     return {"status": "matched", "id": token, "candidates": [candidate], "engine": engine,
             "adjudicated": adjudicated, "notice": notice}
+
+
+@app.post("/api/recognitions/{token}/confirm")
+async def confirm(token: str, selection: Selection):
+    visit = app.state.visits.get(token)
+    key, part = selection.artifact_id, selection.part_id
+    # No await between validation and selection. A retry cannot reset later chat focus.
+    if visit.selected is None:
+        if key not in visit.parts or (part is not None and part != visit.parts[key]):
+            raise HTTPException(409, "请选择这次识图给出的藏品和部位。")
+        visit.selected = key
+        visit.parts = {key: part}
+        visit.confirmed = (key, part)
+    elif visit.confirmed != (key, part):
+        raise HTTPException(409, "这次识图已有结果，请重新识别。")
+    return {"id": token, "artifact_id": key, "part_id": part}
 
 
 def _views(visit, artifact, region):

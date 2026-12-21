@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 from hashlib import sha256
 from io import BytesIO
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -14,6 +15,7 @@ from PIL import Image
 from starlette.datastructures import State
 
 from backend import CATALOG_VERSION, MUSEUM, catalog, cloud, index, main
+from backend.local import LocalResult
 
 
 pytestmark = pytest.mark.anyio
@@ -200,11 +202,25 @@ async def test_resume_build_and_reopen_without_duplicate_vectors(models, tmp_pat
         assert idx.ready(index.IMAGES) and idx.ready(index.TEXTS)
 
 
+async def test_weak_qwen_retrieval_rechecks_local_without_lowering_match_thresholds(client, models, monkeypatch):
+    state = main.app.state
+    monkeypatch.setattr(state.local, "recognize", lambda _: LocalResult("matched", ["b"], {"b": "b-detail"}))
+    result = (await recognize(client, "black")).json()
+    assert result["engine"] == "local" and result["status"] == "matched"
+    assert result["candidates"][0]["part"]["id"] == "b-detail"
+    assert "本机" in result["notice"] and not models.comparisons
+
+    monkeypatch.setattr(state.local, "recognize", lambda _: LocalResult("matched", ["nmc-250872"], {}))
+    rejected = (await recognize(client, "black")).json()
+    assert rejected["adjudicated"] and rejected["status"] == "unmatched"
+    assert not rejected["candidates"] and len(models.comparisons) == 1
+
+
 async def test_no_match_is_distinct_from_outage(client, models, monkeypatch):
     response = await recognize(client, "black")
     assert response.status_code == 200
-    assert response.json() == {"status": "unmatched", "id": None, "candidates": [], "engine": "qwen",
-                               "notice": None, "adjudicated": False}
+    assert response.json() == {"status": "unmatched", "id": None, "candidates": [], "engine": "local",
+                               "notice": "Qwen 未找到可靠候选，已用本机特征复查。", "adjudicated": False}
     assert not main.app.state.visits.items
 
     async def down(**kwargs):
@@ -229,8 +245,7 @@ async def test_close_candidates_are_compared_together_and_only_winner_is_bound(c
     winner, = case["candidates"]
     assert winner["name"] == refs[1][0]["名称"] and winner["part"] is None
     loser = "b" if winner["id"] == "a" else "a"
-    # With the static site mounted, an unknown POST returns 405 instead of 404.
-    assert (await client.post(f"/api/recognitions/{token}/confirm", json={"artifact_id": loser})).status_code in (404, 405)
+    assert (await client.post(f"/api/recognitions/{token}/confirm", json={"artifact_id": loser})).status_code == 409
     assert (await ask(client, token, loser)).status_code == 409
     assert not models.messages
     assert events(await ask(client, token, winner["id"]))[-1][0] == "done"
@@ -272,11 +287,46 @@ async def test_ambiguous_single_candidate_can_be_rejected_without_creating_a_vis
     assert not models.messages and not main.app.state.visits.items
 
 
+@pytest.mark.parametrize("source", ["qwen", "sift", "semantic"])
+async def test_visual_vote_cannot_auto_open_protected_or_semantic_only_hits(client, models, monkeypatch, source):
+    state = main.app.state
+    models.choice = (1, False)
+    key = "a" if source == "semantic" else "nmc-250872"
+    if source != "qwen":
+        monkeypatch.setattr(state.index, "ready", lambda _: False)
+    if source == "sift":
+        monkeypatch.setattr(state.local, "_duplicate", lambda _: (key, key + "-detail"))
+    if source == "semantic":
+        # Real local fallback on textured pixels, with just the optional model stubbed.
+        def suggest(photo, *, retry_center):
+            return "confirm", ["a", "b"], {"a": "a-detail", "b": None}
+
+        monkeypatch.setattr(state.local, "semantic", SimpleNamespace(suggest=suggest))
+        picture = Image.new("RGB", (100, 90), "black")
+        picture.paste("white", (0, 0, 50, 90))
+        buf = BytesIO()
+        picture.save(buf, "PNG")
+        result = await client.post("/api/recognitions", files={"file": ("scan.png", buf.getvalue())})
+    else:
+        result = await recognize(client, "blue")
+    body = result.raise_for_status().json()
+    assert body["adjudicated"] and body["status"] == "confirm"
+    assert [c["id"] for c in body["candidates"]] == [key]
+    if source == "sift":
+        assert body["candidates"][0]["part"]["id"] == key + "-detail"
+    assert "展签" in body["notice"]
+    token = body["id"]
+    assert (await ask_local(client, token, key)).status_code == 409
+    url = f"/api/recognitions/{token}/confirm"
+    assert (await client.post(url, json={"artifact_id": "b"})).status_code == 409
+    assert (await client.post(url, json={"artifact_id": key})).status_code == 200
+
+
 async def test_local_shortlist_can_be_resolved_by_vision_with_part_focus(client, monkeypatch, models):
     state = main.app.state
     monkeypatch.setattr(state.index, "ready", lambda _: False)
     models.choice = (1, True)
-    monkeypatch.setattr(state.local, "recognize", lambda _: ("confirm", ["a"], {"a": "a-detail"}))
+    monkeypatch.setattr(state.local, "recognize", lambda _: LocalResult("confirm", ["a"], {"a": "a-detail"}))
     response = (await recognize(client, "red")).json()
     assert response["status"] == "matched" and response["adjudicated"] and not models.inputs
     metadata, whole, detail = models.comparisons[0][1][0]
@@ -292,9 +342,9 @@ async def test_local_shortlist_can_be_resolved_by_vision_with_part_focus(client,
 
 
 @pytest.mark.parametrize("mode", ["no_key", "offline", "timeout"])
-async def test_unresolved_photos_never_require_manual_selection(client, monkeypatch, models, mode):
+async def test_unavailable_review_keeps_candidates_until_explicit_choice(client, monkeypatch, models, mode):
     state = main.app.state
-    monkeypatch.setattr(state.local, "recognize", lambda _: ("confirm", ["a", "b"], {}))
+    monkeypatch.setattr(state.local, "recognize", lambda _: LocalResult("confirm", ["a", "b"], {"a": "a-detail"}))
     if mode == "no_key":
         monkeypatch.delenv("DASHSCOPE_API_KEY")
     elif mode == "timeout":
@@ -304,11 +354,31 @@ async def test_unresolved_photos_never_require_manual_selection(client, monkeypa
     result = await client.post("/api/recognitions", data={"allow_cloud": str(mode != "offline")},
                                files={"file": ("upload.png", photo("yellow"))})
     value = result.json()
-    assert value["status"] == "unmatched" and not value["id"] and not value["candidates"]
-    assert "补拍" in value["notice"] and not state.visits.items
+    assert value["status"] == "confirm" and value["id"]
+    assert [c["id"] for c in value["candidates"]] == ["a", "b"]
+    if mode == "timeout":
+        assert "超时" in value["notice"]
+    else:
+        assert value["candidates"][0]["part"]["id"] == "a-detail"
     assert value["adjudicated"] == (mode == "timeout")
     if mode != "timeout":
         assert not models.inputs and not models.comparisons
+    token = value["id"]
+    assert (await ask_local(client, token, "a")).status_code == 409
+    confirm = partial(client.post, f"/api/recognitions/{token}/confirm")
+    assert (await confirm(json={"artifact_id":"nmc-250872"})).status_code == 409
+    assert (await confirm(json={"artifact_id":"b", "part_id":"a-detail"})).status_code == 409
+    assert (await confirm(json={"artifact_id":"b", "part_id":"b-detail"})).status_code == 409
+    choice = {"artifact_id":"a", "part_id":None if mode == "timeout" else "a-detail"}
+    first = await confirm(json=choice)
+    assert first.status_code == 200 and first.json() == {"id":token, **choice}
+    assert (await confirm(json=choice)).json() == first.json()
+    assert (await confirm(json={"artifact_id":"b"})).status_code == 409
+    assert (await ask_local(client, token, "b")).status_code == 409
+    reply = events(await ask_local(client, token, "a", "介绍一下"))[0][1]["text"]
+    assert ("甲器概览" if mode == "timeout" else "甲器口沿外撇") in reply
+    await client.delete("/api/visits/"+token)
+    assert (await confirm(json=choice)).status_code == 410
 
 
 async def test_local_followup_and_detail_scope(client, models, monkeypatch):
@@ -510,7 +580,7 @@ async def test_qwen_used_before_local_and_only_with_permission(client, models, m
 
     def local(_):
         calls.append(1)
-        return "matched", ["b"], {"b": "b-detail"}
+        return LocalResult("matched", ["b"], {"b": "b-detail"})
 
     monkeypatch.setattr(main.app.state.local, "recognize", local)
     result = (await recognize(client, "red")).json()
