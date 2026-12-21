@@ -77,7 +77,7 @@ npm.cmd run test:e2e
 | POST /api/visits | 从档案进入时以 artifact_id 和可选 part_id 创建会话 |
 | POST /api/comparisons | 对比两至三件不同的藏品 |
 | POST /api/tour-intent、POST /api/souvenir | 解析偏好、润色纪念文字 |
-| POST /api/chat | 提交 id、artifact_id、question。省略 part_id 保留焦点，传 null 回到整件，可选 style、region、rewrite_of，返回 SSE |
+| POST /api/chat | 提交 id、artifact_id、question。chat_mode 默认为 local（仅本机），deepseek 允许在线讲解，deepseek_with_search 还允许百炼文本检索。首轮提问后会话模式固定，切换时请刷新页面并重新打开档案或识别照片。省略 part_id 保留焦点，传 null 回到整件，可选 style、region、rewrite_of，返回 SSE |
 | DELETE /api/visits/{token} | 释放该会话 |
 
 当前版本沿用 40 件版图录和本地数据目录。上游的[第一版国博资料与实拍署名](data/nmc/README.md)、[规划与对比需求](docs/中国国家博物馆多模态智能导览需求文档.md)和[原版验收记录](docs/国博版验收记录.md)保留供对照。旧版 12 件图录的资料校验和恢复工具为 scripts/check_commons.py 与 scripts/restore_commons.py。独立实拍清单仍可运行 scripts/nmc_cases.py 核验。

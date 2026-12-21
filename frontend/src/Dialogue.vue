@@ -36,8 +36,11 @@ const restoring=computed(()=>!!recovery.value&&!recovery.value.nextQuestion&&que
 const needsBox=computed(()=>!!recovery.value?.imageId&&recovery.value.imageId!==props.selection?.region.image_id)
 const canSubmit=computed(()=>!sending.value&&!!question.value.trim()&&
   (restoring.value?!needsBox.value:!!retryDraft.value||!blank.value))
-const online=computed(()=>!!gallery.status?.configured.chat)
-const provider=computed(()=>gallery.status?.configured.embedding&&gallery.status.passages&&!comparing?'百炼与 DeepSeek':'DeepSeek')
+// Keep the disclosure and every request in this conversation on the same providers.
+const online=!!gallery.status?.configured.chat
+const withSearch=online&&!comparing&&gallery.status?.configured.embedding&&gallery.status.passages
+const chatMode=!online?'local':withSearch?'deepseek_with_search':'deepseek'
+const provider=withSearch?'百炼与 DeepSeek':'DeepSeek'
 function bottom(){nextTick(()=>{if(transcript.value)transcript.value.scrollTop=transcript.value.scrollHeight})}
 
 function start(q:string,automatic=false,draft?:PhotoDraft){
@@ -88,7 +91,7 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
         await checked('visits',post({artifact_id:item.id,part_id:turn.part?.id??null},signal))
       token.value=(await r.json()).id
     }
-    await ask({id:token.value,artifact_id:item.id,part_id:turn.part?.id??null,question:q,style,region:turn.selection?.region,
+    await ask({id:token.value,chat_mode:chatMode,artifact_id:item.id,part_id:turn.part?.id??null,question:q,style,region:turn.selection?.region,
                rewrite_of:rewrite?turn.serverTurn:undefined},answer,signal,bottom)
     if(signal.aborted)return
     turn.serverTurn=answer.turn_id

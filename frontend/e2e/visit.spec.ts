@@ -114,6 +114,7 @@ test('same-region followup, style history, retry and private offline card',async
   await expect(p.locator('.bubble').last()).toContainText('四角')
   await byName(p,'重试改讲').click()
   await expect(byName(p,'儿童')).toBeVisible()
+  expect(sent.map(body=>body.chat_mode)).toEqual(['deepseek','deepseek','deepseek'])
   expect(sent[2].region).toEqual(sent[0].region)
   expect(sent[2].rewrite_of).toBe('turn-1')
   await p.locator('.angles button').nth(1).click()

@@ -105,13 +105,13 @@ test('offline whole photo recognition and subsequent part-specific chat',async({
   await expect(page.locator('.facts dl')).toContainText(item.museum)
   await expect(page.locator('.angles [aria-pressed=true]')).toHaveText('整体')
   const whole=await ask(page,'它的材质是什么？')
-  expect(whole).toMatchObject({artifact_id:item.id,part_id:null})
+  expect(whole).toMatchObject({artifact_id:item.id,part_id:null,chat_mode:'local'})
   await expect(page.locator('.turn .bubble')).toContainText(item.material)
   const part=item.parts[0]
   await page.locator('[data-part]').first().click()
   await expect(page.locator('.part-detail')).toContainText(part.text)
   const closeup=await ask(page,'请讲讲这处细节')
-  expect(closeup).toMatchObject({id:whole.id,artifact_id:item.id,part_id:part.id})
+  expect(closeup).toMatchObject({id:whole.id,artifact_id:item.id,part_id:part.id,chat_mode:'local'})
   await expect(page.locator('.turn .bubble').last()).toContainText(part.text)
 })
 

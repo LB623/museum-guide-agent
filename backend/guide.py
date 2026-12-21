@@ -16,6 +16,8 @@ from .catalog import Artifact, Passage, Section
 from .index import TEXTS
 from .photos import Region, side_by_side
 
+ChatMode = Literal["local", "deepseek", "deepseek_with_search"]
+
 
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
@@ -23,6 +25,7 @@ class Question(BaseModel):
     artifact_id: str
     part_id: str | None = None
     question: str = Field(min_length=1, max_length=500)
+    chat_mode: ChatMode = "local"
     style: Literal["普通游客", "儿童", "历史爱好者", "专业", "快速浏览", "英文"] = "普通游客"
     region: Region | None = None
     rewrite_of: str | None = Field(default=None, min_length=1, max_length=64)
@@ -56,6 +59,7 @@ class Visit:
     photo: bytes | None
     parts: dict[str, str | None] = field(default_factory=dict)
     comparison: tuple[str, ...] = ()
+    chat_mode: ChatMode | None = None
     history: list[dict] = field(default_factory=list)
     turns: dict[str, Turn] = field(default_factory=dict)
     touched: float = field(default_factory=monotonic)
@@ -309,23 +313,22 @@ def _format_answer(text: str, style: str, records: list[Artifact]) -> str:
 async def guide(visit: Visit, body: Question, records: list[Artifact], index,
                 original: Turn | None, images: list[bytes]):
     try:
-        history = original.history if original else visit.history
         part_id = original.part_id if original else visit.parts.get(visit.selected)
         focus = records[0].part(part_id)
-        if not cloud.configured()["chat"]:
+        if body.chat_mode == "local":
             answer, evidence = local_answer(records[0], focus, body.question)
             yield packet("delta", text=answer)
-            visit.history = [*history, {"role": "user", "content": body.question},
-                             {"role": "assistant", "content": answer}][-12:]
             yield packet("done", **_references([(records[0], evidence)]))
             return
+        history = original.history if original else visit.history
         if original:
             groups = original.evidence
         elif visit.comparison:
             # Complete archives per object; no cross-object nearest-neighbour filtering.
             groups = [(a, a.passages) for a in records]
         else:
-            groups = [(records[0], await evidence_for(records[0], visit, body.question, index))]
+            search = index if body.chat_mode == "deepseek_with_search" else None
+            groups = [(records[0], await evidence_for(records[0], visit, body.question, search))]
         if any(not excerpts for _, excerpts in groups):
             yield packet("error", code="missing", message="未能读取文物的资料，请检查本地档案。")
             return

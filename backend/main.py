@@ -326,15 +326,22 @@ async def chat(body: Question):
         check_part(item.selected, body.part_id)
         if item.comparison and body.part_id:
             raise HTTPException(422, "请在单件文物的详情页选择部位。")
-    if (item.comparison or original or body.region) and not cloud.configured()["chat"]:
-        raise HTTPException(503, "对比问答、圈选与换讲法需要配置 DeepSeek。单件档案可用本地问答。")
+    # Another tab can change the available providers while this visit is open.
+    if item.chat_mode is not None and body.chat_mode != item.chat_mode:
+        raise HTTPException(409, "问答方式已变化，请重新打开档案或重新识别照片。")
+    local = body.chat_mode == "local"
+    if local and (item.comparison or original or body.region):
+        raise HTTPException(503, "对比问答、圈选与换讲法需要 DeepSeek，请配置后重新打开档案。")
+    if not local and not cloud.configured()["chat"]:
+        raise HTTPException(503, "DeepSeek 已停用，请刷新页面后重新提问。")
     item.busy = True
     try:
         region = original.region if original else body.region
-        images = await asyncio.to_thread(_views, item, records[0], region)
+        images = [] if local else await asyncio.to_thread(_views, item, records[0], region)
     except (Exception, asyncio.CancelledError):
         item.busy = False
         raise
+    item.chat_mode = body.chat_mode
     if not original and "part_id" in body.model_fields_set:
         item.parts[item.selected] = body.part_id
     return StreamingResponse(guide(item, body, records, app.state.index, original, images),

@@ -138,8 +138,12 @@ def recognize(client, color):
     return client.post("/api/recognitions", files={"file": ("upload.png", photo(color), "image/png")})
 
 
-def ask(client, token, key, question="它有多高？", **options):
-    return client.post("/api/chat", json={"id": token, "artifact_id": key, "question": question, **options})
+def ask(client, token, key, question="它有多高？", *, chat_mode="deepseek", **options):
+    return client.post("/api/chat", json={"id": token, "artifact_id": key, "question": question,
+                                          "chat_mode": chat_mode, **options})
+
+
+ask_local = partial(ask, chat_mode="local")
 
 
 def events(response):
@@ -312,13 +316,13 @@ async def test_local_followup_and_detail_scope(client, models, monkeypatch):
     invalid = {"artifact_id": "a", "part_id": "b-detail"}
     assert (await client.post("/api/visits", json=invalid)).status_code == 422
     token = (await client.post("/api/visits", json={"artifact_id": "a", "part_id": "a-detail"})).json()["id"]
-    packets = events(await ask(client, token, "a", "这处细节有什么特点？"))
+    packets = events(await ask_local(client, token, "a", "这处细节有什么特点？"))
     assert "甲器口沿外撇" in packets[0][1]["text"]
     assert packets[-1][1]["sources"][0]["url"] == "https://example.org/a"
-    assert "盛水" in events(await ask(client, token, "a", "它的用途呢？"))[0][1]["text"]
-    assert "甲器概览" in events(await ask(client, token, "a", "请介绍整件文物"))[0][1]["text"]
-    assert "没有提供市场估价" in events(await ask(client, token, "a", "这件文物值多少钱？"))[0][1]["text"]
-    assert "甲器口沿外撇" in events(await ask(client, token, "a", "再讲讲这处细节"))[0][1]["text"]
+    assert "盛水" in events(await ask_local(client, token, "a", "它的用途呢？"))[0][1]["text"]
+    assert "甲器概览" in events(await ask_local(client, token, "a", "请介绍整件文物"))[0][1]["text"]
+    assert "没有提供市场估价" in events(await ask_local(client, token, "a", "这件文物值多少钱？"))[0][1]["text"]
+    assert "甲器口沿外撇" in events(await ask_local(client, token, "a", "再讲讲这处细节"))[0][1]["text"]
     body = {**invalid, "id": token, "question": "介绍一下"}
     assert (await client.post("/api/chat", json=body)).status_code == 422
     answer = events(await client.post("/api/chat", json={**body, "part_id": None}))
@@ -326,7 +330,24 @@ async def test_local_followup_and_detail_scope(client, models, monkeypatch):
     assert not models.inputs and not models.messages
 
 
-@pytest.mark.parametrize("mode", ["absent", "unready", "timeout", "broken_index", "top3"])
+async def test_local_photo_chat_stays_local_when_another_tab_enables_models(client, models, monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY")
+    token = (await recognize(client, "red")).json()["id"]
+    models.inputs.clear()
+    assert "甲器概览" in events(await ask_local(client, token, "a", "介绍一下"))[0][1]["text"]
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-only")
+    assert "盛水" in events(await ask_local(client, token, "a", "用途呢？"))[0][1]["text"]
+    assert (await ask(client, token, "a")).status_code == 409
+    region = {"image_id": "visitor", "x": 0, "y": 0, "w": .5, "h": .5}
+    assert (await ask_local(client, token, "a", region=region)).status_code == 503
+    # Older pages omit the mode altogether, even on their first request.
+    other = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    body = {"id": other, "artifact_id": "a", "question": "它的用途呢？"}
+    assert "盛水" in events(await client.post("/api/chat", json=body))[0][1]["text"]
+    assert not models.messages and not models.inputs
+
+
+@pytest.mark.parametrize("mode", ["deepseek_only", "absent", "unready", "timeout", "broken_index", "top3"])
 async def test_evidence_is_local_complete_and_scoped(client, models, mode, monkeypatch):
     state = main.app.state
     a = state.records["a"]
@@ -352,7 +373,8 @@ async def test_evidence_is_local_complete_and_scoped(client, models, mode, monke
         monkeypatch.setattr(state.index, "passages", lambda key, vector: a.passages[:3])
 
     token = (await client.post("/api/visits", json={"artifact_id": a.id})).json()["id"]
-    done = events(await ask(client, token, a.id, "它有多重？"))[-1]
+    chat_mode = "deepseek" if mode == "deepseek_only" else "deepseek_with_search"
+    done = events(await ask(client, token, a.id, "它有多重？", chat_mode=chat_mode))[-1]
     assert done[0] == "done"
     assert bool(models.inputs) == (mode in ("timeout", "broken_index", "top3"))
     assert {s["url"] for s in done[1]["sources"]} == {p.url for p in [*a.passages, *a.parts]}
@@ -756,9 +778,10 @@ async def test_region_and_rewrite_use_original_part_without_overwriting_current_
 async def test_offline_chat_rejects_unsupported_image_and_comparison_questions(client, monkeypatch, models):
     monkeypatch.delenv("DEEPSEEK_API_KEY")
     pair = (await client.post("/api/comparisons", json={"artifact_ids": ["a", "b"]})).json()["id"]
-    assert (await ask(client, pair, "a")).status_code == 503
+    assert (await ask_local(client, pair, "a")).status_code == 503
     token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
     region = {"image_id": "a-detail", "x": 0, "y": 0, "w": .5, "h": .5}
-    assert (await ask(client, token, "a", region=region)).status_code == 503
-    assert events(await ask(client, token, "a"))[-1][0] == "done"
+    assert (await ask_local(client, token, "a", region=region)).status_code == 503
+    assert (await ask(client, token, "a")).status_code == 503
+    assert events(await ask_local(client, token, "a"))[-1][0] == "done"
     assert not models.inputs and not models.messages
