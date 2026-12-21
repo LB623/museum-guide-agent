@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import {computed,nextTick,onUnmounted,ref,shallowRef} from 'vue'
 import {ArrowUp,ExternalLink,ImagePlus,LoaderCircle,MessagesSquare,Sparkles} from 'lucide-vue-next'
-import {checked,post,ask,ApiError,useGallery,type Answer,type Detail,type Selection} from './store'
+import {checked,post,ask,ApiError,useGallery,type Answer,type Detail,type Part,type Selection} from './store'
 import {useVisit,styles,promptFor,type Style} from './visit'
 
 type Version=Answer & {style:Style,previousPhoto?:boolean}
 type Turn={
-  question:string,selection?:Selection,versions:Version[],active:number,automatic:boolean,
+  question:string,selection?:Selection,part?:Part|null,versions:Version[],active:number,automatic:boolean,
   serverTurn?:string,failed?:{message:string,style:Style}
 }
 type Attempt={turn:Turn,style:Style,rewrite:boolean}
 // Only the open guide holds this draft. Never carry a visitor image, preview or box across uploads.
 export type PhotoDraft={
-  artifactId:string,question:string,style:Style,automatic:boolean,imageId?:string,
+  artifactId:string,question:string,style:Style,automatic:boolean,imageId?:string,part?:Part|null,
   versions:Version[],active:number,nextQuestion:string
 }
-const props=defineProps<{items:Detail[],photo?:string,visitId?:string,selection?:Selection,drawing?:boolean,draft?:PhotoDraft}>()
-const emit=defineEmits<{expired:[draft:PhotoDraft],busy:[value:boolean]}>()
+const props=defineProps<{items:Detail[],photo?:string,visitId?:string,selection?:Selection,part?:Part|null,drawing?:boolean,draft?:PhotoDraft}>()
+const emit=defineEmits<{expired:[draft:PhotoDraft],busy:[value:boolean],back:[]}>()
 const current=(a:Turn)=>a.versions[a.active]
 const gallery=useGallery(),visit=useVisit(),s=visit.state
 const comparing=props.items.length>1
@@ -28,21 +28,26 @@ const expired=shallowRef<Attempt>(),retryDraft=shallowRef<Turn>()
 const recovery=shallowRef(props.draft)
 const question=ref(props.draft?.nextQuestion||props.draft?.question||'')
 const controller=new AbortController(),signal=controller.signal
-const prompts=computed(()=>comparing?['总结异同','它们的造型有什么不同？','哪件更高？']:[
+const prompts=computed(()=>comparing?['总结异同','它们的造型有什么不同？','哪件更高？']:
+  props.part?['这处细节有什么特点？','这件文物用了什么工艺？','它有什么用途？']:[
   promptFor(item),props.photo?'照片里有哪些细节？':'它有多大？','讲讲它的来历'])
 const blank=computed(()=>props.drawing&&!props.selection)
 const restoring=computed(()=>!!recovery.value&&!recovery.value.nextQuestion&&question.value.trim()===recovery.value.question)
 const needsBox=computed(()=>!!recovery.value?.imageId&&recovery.value.imageId!==props.selection?.region.image_id)
 const canSubmit=computed(()=>!sending.value&&!!question.value.trim()&&
   (restoring.value?!needsBox.value:!!retryDraft.value||!blank.value))
-const provider=computed(()=>gallery.status?.configured.embedding&&gallery.status.passages&&item.passages.length>3&&!comparing?'百炼与 DeepSeek':'DeepSeek')
+// Keep the disclosure and every request in this conversation on the same providers.
+const online=!!gallery.status?.configured.chat
+const withSearch=online&&!comparing&&gallery.status?.configured.embedding&&gallery.status.passages
+const chatMode=!online?'local':withSearch?'deepseek_with_search':'deepseek'
+const provider=withSearch?'百炼与 DeepSeek':'DeepSeek'
 function bottom(){nextTick(()=>{if(transcript.value)transcript.value.scrollTop=transcript.value.scrollHeight})}
 
 function start(q:string,automatic=false,draft?:PhotoDraft){
   q=q.trim()
   if(!q||expired.value||sending.value||(draft?needsBox.value:blank.value))return
   const selection=draft&&!draft.imageId?undefined:props.selection
-  turns.value.push({question:q,selection,versions:draft?.versions||[],active:draft?.active||0,automatic})
+  turns.value.push({question:q,selection,part:draft?draft.part:props.part,versions:draft?.versions||[],active:draft?.active||0,automatic})
   const turn=turns.value[turns.value.length-1]
   void send(turn,draft?.style||s.style,!!draft?.versions.length)
 }
@@ -83,10 +88,10 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
     if(!token.value){
       if(props.photo)throw new ApiError(410,'请重新识别照片。')
       const r=comparing?await checked('comparisons',post({artifact_ids:props.items.map(i=>i.id)},signal)):
-        await checked('visits',post({artifact_id:item.id},signal))
+        await checked('visits',post({artifact_id:item.id,part_id:turn.part?.id??null},signal))
       token.value=(await r.json()).id
     }
-    await ask({id:token.value,artifact_id:item.id,question:q,style,region:turn.selection?.region,
+    await ask({id:token.value,chat_mode:chatMode,artifact_id:item.id,part_id:turn.part?.id??null,question:q,style,region:turn.selection?.region,
                rewrite_of:rewrite?turn.serverTurn:undefined},answer,signal,bottom)
     if(signal.aborted)return
     turn.serverTurn=answer.turn_id
@@ -113,7 +118,7 @@ function retryExpired(){
   if(!expired.value)return
   const {turn,style,rewrite}=expired.value
   if(props.photo){
-    emit('expired',{artifactId:item.id,question:turn.question,style,automatic:turn.automatic,
+    emit('expired',{artifactId:item.id,question:turn.question,style,automatic:turn.automatic,part:turn.part,
       imageId:turn.selection?.region.image_id,nextQuestion:question.value,active:turn.active,
       versions:rewrite?turn.versions.map(v=>({...v,previousPhoto:true})):[]})
     return
@@ -129,13 +134,14 @@ onUnmounted(()=>{
 <template>
 <section class="conversation">
   <div class="talk-title flex items-center justify-between gap-2">
-    <span class="flex items-center gap-2"><Sparkles :size="18"/>{{comparing?'对比讲解':'智能讲解员'}}</span>
-    <label class="muted flex items-center gap-2">讲解风格<select class="field" v-model="s.style" :disabled="sending||!!expired" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></select></label>
+    <span class="flex items-center gap-2"><Sparkles :size="18"/>{{comparing?'对比讲解':online?'智能讲解员':'馆藏问答'}}</span>
+    <label v-if="online" class="muted flex items-center gap-2">讲解风格<select class="field" v-model="s.style" :disabled="sending||!!expired" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></select></label>
+    <button v-if="!comparing" class="link jump" @click="emit('back')">返回档案 <ArrowUp :size="14"/></button>
   </div>
   <div class="transcript" ref="transcript" aria-live="polite">
-    <div v-if="photo&&!expired&&(!selection||selection.region.image_id==='visitor')" class="photo-context flex gap-3 items-center"><img :src="photo" alt="本次导览照片">本次讲解将结合你的照片</div>
-    <p class="muted mb-3" v-if="!gallery.status?.configured.chat">未配置 DeepSeek，可先查阅馆方资料，或在首页设置密钥。</p>
-    <div class="bubble">{{comparing?'只对比当前所选文物，可逐件核对依据。':'想了解'+item.name+'的哪些细节？'}}</div>
+    <div v-if="photo&&!expired&&(!selection||selection.region.image_id==='visitor')" class="photo-context flex gap-3 items-center"><img :src="photo" alt="本次导览照片">{{online?'本次讲解将结合你的照片':'本次匹配 · '+item.name}}</div>
+    <p class="muted mb-3" v-if="!online&&(comparing||selection)">圈选和对比问答需先在设置中配置 DeepSeek。</p>
+    <div class="bubble">{{comparing?'只对比当前所选文物，可逐件核对依据。':'想了解'+(part?.name||item.name)+'的哪些细节？'}}</div>
     <div class="prompts" v-if="!turns.length&&!expired&&!recovery">
       <button v-for="p in prompts" :key="p" @click="start(p,comparing&&p==='总结异同')" :disabled="blank">{{p}} <ArrowUp :size="14"/></button>
     </div>
@@ -146,12 +152,13 @@ onUnmounted(()=>{
           <small class="block">{{a.selection.caption}} · 圈选</small>
           <img :src="a.selection.preview" :alt="a.selection.caption+'局部'" class="mb-1 rounded max-h-18">
         </template>
+        <small v-else-if="a.part">{{a.part.name}}</small>
         {{a.question}}
       </div>
       <div v-if="current(a).text" class="bubble">{{current(a).text}}</div>
       <div v-else-if="!current(a).error&&!expired" class="working"><LoaderCircle class="animate-spin" :size="16"/>正在查阅馆藏资料…</div>
       <div v-if="current(a).error" class="error">{{current(a).error}} <button v-if="!sending&&!expired" class="link" @click="retry(a)">重试</button></div>
-      <div v-if="current(a).turn_id" class="flex items-center flex-wrap gap-2 mt-2">
+      <div v-if="current(a).turn_id&&online" class="flex items-center flex-wrap gap-2 mt-2">
         <button v-for="(v,j) in a.versions" :key="j" :disabled="sending" :aria-pressed="a.active===j" class="version" @click="a.active=j">{{j===0?'原答 · ':''}}{{v.style}}</button>
         <label v-if="!expired" class="link">换个讲法<select class="version" aria-label="换个讲法" :disabled="sending" :value="''" @change="e=>{const el=e.target as HTMLSelectElement;s.style=el.value as Style;el.value='';send(a,s.style,true)}">
           <option disabled value="">选择风格</option><option v-for="k in styles" :key="k">{{k}}</option>
@@ -183,11 +190,13 @@ onUnmounted(()=>{
       <img :src="selection.preview" alt="局部预览" class="rounded max-w-18 max-h-14">
       <button type="button" class="small-btn" :disabled="sending" @click="restoring&&question.trim()==='讲讲这里'?resumePhoto():start('讲讲这里')">讲讲这里</button>
     </div>
+    <div v-if="!comparing" class="talk-focus">正在询问 · {{selection?.caption||part?.name||item.name}}</div>
     <div class="composer flex items-center gap-3">
       <MessagesSquare :size="19"/><input maxlength="500" :placeholder="blank?'请先框选或取消圈选':comparing?'想比较什么？':'关于这件文物，问点什么…'" v-model="question" @input="retryDraft=undefined" aria-label="向讲解员提问" class="flex-1 min-w-0">
       <button :disabled="!canSubmit" aria-label="发送"><ArrowUp :size="18"/></button>
     </div>
-    <p>提问及相关资料{{selection?'、整图与选区':photo?'及实拍图':''}}将发往 {{provider}} · AI 讲解仅供参考</p>
+    <p v-if="online">提问及相关资料{{selection?'、整图与选区':photo?'及实拍图':''}}将发往 {{provider}} · AI 讲解仅供参考</p>
+    <p v-else>{{comparing||selection?'圈选和对比问答需要 DeepSeek':'本机检索 · 回答来自本件文物的档案和部位讲解'}}</p>
   </form>
 </section>
 </template>
@@ -195,5 +204,6 @@ onUnmounted(()=>{
 .version{font-size:12px;border-radius:5px;border:1px solid #c8d2c9;background:#ffffffa1;color:#37574c;padding:3px 6px}
 .version[aria-pressed=true]{color:white;background:var(--pine)}
 .talk-title .field{min-height:32px;padding:0 5px;max-width:112px}
+.talk-title{flex-wrap:wrap}
 @media(max-width:470px){.talk-title{font-size:14px}.talk-title .muted{font-size:12px}}
 </style>

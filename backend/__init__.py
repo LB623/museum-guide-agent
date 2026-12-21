@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 MUSEUM = "中国国家博物馆"
-CATALOG_VERSION = "nmc-v1"
-DATA = ROOT / "data" / "nmc"
+CATALOG_VERSION = "nmc-v2"
+DATA = ROOT / "data"
 RUNTIME = ROOT / "runtime"
 
 
@@ -17,5 +17,5 @@ def is_demo() -> bool:
 
 def catalog_runtime(root: Path | None = None) -> Path:
     """Only catalog and vector storage vary by mode. Credentials remain shared."""
-    root = root if root is not None else RUNTIME
-    return root / CATALOG_VERSION / ("demo" if is_demo() else "full")
+    root = (root if root is not None else RUNTIME) / "nmc"
+    return root / "demo" if is_demo() else root

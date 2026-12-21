@@ -12,16 +12,20 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import MUSEUM, cloud
-from .catalog import Artifact, Passage
+from .catalog import Artifact, Passage, Section
 from .index import TEXTS
 from .photos import Region, side_by_side
+
+ChatMode = Literal["local", "deepseek", "deepseek_with_search"]
 
 
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     id: str
     artifact_id: str
+    part_id: str | None = None
     question: str = Field(min_length=1, max_length=500)
+    chat_mode: ChatMode = "local"
     style: Literal["普通游客", "儿童", "历史爱好者", "专业", "快速浏览", "英文"] = "普通游客"
     region: Region | None = None
     rewrite_of: str | None = Field(default=None, min_length=1, max_length=64)
@@ -45,15 +49,17 @@ class Turn:
     answer: str
     region: Region | None
     history: list[dict]
-    evidence: list[tuple[Artifact, list[Passage]]]
+    evidence: list[tuple[Artifact, list[Passage | Section]]]
+    part_id: str | None
 
 
 @dataclass
 class Visit:
-    choices: list[str]
-    selected: str | None
+    selected: str
     photo: bytes | None
+    parts: dict[str, str | None] = field(default_factory=dict)
     comparison: tuple[str, ...] = ()
+    chat_mode: ChatMode | None = None
     history: list[dict] = field(default_factory=list)
     turns: dict[str, Turn] = field(default_factory=dict)
     touched: float = field(default_factory=monotonic)
@@ -79,7 +85,7 @@ class Visits:
             if not item.busy and monotonic() - item.touched > 1800:
                 del self.items[token]
 
-    def add(self, choices, selected=None, photo=None, *, comparison=()):
+    def add(self, selected, photo=None, parts=None, *, comparison=()):
         self.expire()
         if len(self.items) >= 48:
             oldest = min((k for k, v in self.items.items() if not v.busy),
@@ -88,7 +94,7 @@ class Visits:
                 raise HTTPException(429, "当前导览繁忙，请稍后再试。")
             del self.items[oldest]
         token = secrets.token_urlsafe(24)
-        self.items[token] = Visit(choices, selected, photo, tuple(comparison))
+        self.items[token] = Visit(selected, photo, parts or {}, tuple(comparison))
         return token
 
     def get(self, token):
@@ -106,11 +112,12 @@ def packet(event, **payload):
 
 async def evidence_for(artifact, visit, question, index):
     """All excerpts are short. Ranking can change their order, never remove a source."""
-    local = artifact.passages
+    local = [*artifact.passages, *artifact.parts]
     if len(local) <= 3 or index is None or not cloud.configured()["embedding"]:
         return local
     previous = [m["content"] for m in visit.history[-4:] if m["role"] == "user"]
-    query = "\n".join([artifact.name, *previous, question])
+    selected = artifact.part(visit.parts.get(artifact.id))
+    query = "\n".join([artifact.name, selected.name if selected else "", *previous, question])
     try:
         if not index.ready(TEXTS):
             return local
@@ -124,11 +131,66 @@ async def evidence_for(artifact, visit, question, index):
     return sorted(local, key=lambda p: positions.get(p.id, len(ranked)))
 
 
-def _archive(a: Artifact, passages: list[Passage]) -> str:
+def local_answer(a, focus, question):
+    """Retrieve authored passages and fields; never infer unrecorded facts."""
+    def mentions(*terms):
+        return any(term in question for term in terms)
+
+    named = [p for p in a.parts if p.name in question]
+    if not named:
+        named = [p for p in a.parts if any(len(t) >= 2 and t in question for t in p.tags)]
+    whole = mentions("这件文物", "整体", "整件", "全貌", "整器")
+    targeted = named or ([focus] if focus and not whole else [])
+    if mentions("多少钱", "价格", "值钱", "估价", "售价", "市值", "怎么卖"):
+        return "馆藏档案没有提供市场估价。可以查看这件文物的出土信息、制作工艺或可见细节。", a.passages
+    if mentions("哪些部位", "有哪些细节", "各个部位", "哪些部分", "哪些地方", "整体结构") or (
+            not targeted and mentions("结构")):
+        return f"{a.name}可从{'、'.join(p.name for p in a.parts)}这几处观察。", a.parts
+    fields = [
+        (("多大", "多高", "多长", "多宽", "多重", "重量", "尺寸", "厘米", "规格", "直径"), "尺寸与规格", a.dimensions),
+        (("出土", "发现", "来历", "哪里来", "来源", "入藏"), "出土与来源", a.origin),
+        (("哪朝", "哪个朝", "朝代", "时代", "什么时期", "什么年代", "什么时候", "多少年"), "年代", a.period),
+        (("材质", "材料", "什么做", "原料", "质地"), "材质", a.material),
+        (("工艺", "制作", "怎么做", "制造", "怎么造"), "工艺", a.craft),
+        (("用途", "干什么", "用来", "功能", "作用", "怎么用", "做什么"), "用途", a.usage),
+        (("纹饰", "图案", "花纹", "装饰"), "纹饰", a.decoration),
+        (("形状", "器形", "器型", "造型"), "器型", a.form),
+        (("收藏", "哪个馆", "在哪里藏", "馆藏单位"), "收藏单位", a.museum),
+        (("别称", "别名", "又叫"), "别名", "、".join(a.aliases) or "档案未列别名"),
+    ]
+    answers = [f"{a.name}的{label}为{value.rstrip('。')}。" for terms, label, value in fields if mentions(*terms)]
+    details = [f"{p.name}。{p.text}" for p in targeted]
+    if answers:
+        if a.warning:
+            answers.append(a.warning)
+        if details and not whole:
+            answers.extend(details)
+        return "\n".join(answers), [*targeted, *a.passages]
+    intro = mentions("介绍", "特点", "特别", "讲讲", "概述", "是什么", "看点", "名字", "如何看", "亮点")
+    if whole and intro:
+        return f"{a.name}，{a.period}。{a.summary}", a.passages
+    if details and (named or intro or mentions("细节", "位置", "哪里", "结构", "哪里看", "寓意", "为什么", "意义", "部位", "特征")):
+        return "\n".join(details), targeted
+    if intro:
+        return f"{a.name}，{a.period}。{a.summary}", a.passages
+    # Require at least a two-character phrase shared with the local record.
+    phrases = {question[i:i+2] for i in range(len(question)-1)} - {"这件", "文物", "什么", "怎么", "它的", "这个", "哪些", "如何"}
+    texts = [*targeted, *a.passages, *a.parts]
+    scores = [sum(token in p.text for token in phrases) for p in texts]
+    if sum(token in a.summary for token in phrases) > max(scores):
+        return a.summary, a.passages
+    if max(scores) > 0:
+        p = texts[scores.index(max(scores))]
+        return "档案中相关的记载是" + p.text, [p]
+    return "本地档案没有找到这个问题的明确记载。可以追问年代、材质、用途，或点选部位阅读细节。", a.passages
+
+
+def _archive(a: Artifact, passages: list[Passage | Section]) -> str:
     return "\n".join([
         f"【{a.name}】别名 {'、'.join(a.aliases)}，{a.period}，{a.category}。",
         f"规格 {a.dimensions or '资料未载'}。出土或来源 {a.origin or '资料未载'}。",
-        f"用途 {a.usage or '资料未载'}。造型 {a.shape or '资料未载'}。概述 {a.summary}",
+        f"用途 {a.usage or '资料未载'}。造型 {a.form or '资料未载'}。概述 {a.summary}",
+        f"材质 {a.material}。工艺 {a.craft}。纹饰 {a.decoration}。",
         f"资料差异或易混提示 {a.warning or '无'}",
         *(f"《{p.title}》{p.text}" for p in passages)
     ])
@@ -251,6 +313,13 @@ def _format_answer(text: str, style: str, records: list[Artifact]) -> str:
 async def guide(visit: Visit, body: Question, records: list[Artifact], index,
                 original: Turn | None, images: list[bytes]):
     try:
+        part_id = original.part_id if original else visit.parts.get(visit.selected)
+        focus = records[0].part(part_id)
+        if body.chat_mode == "local":
+            answer, evidence = local_answer(records[0], focus, body.question)
+            yield packet("delta", text=answer)
+            yield packet("done", **_references([(records[0], evidence)]))
+            return
         history = original.history if original else visit.history
         if original:
             groups = original.evidence
@@ -258,12 +327,16 @@ async def guide(visit: Visit, body: Question, records: list[Artifact], index,
             # Complete archives per object; no cross-object nearest-neighbour filtering.
             groups = [(a, a.passages) for a in records]
         else:
-            groups = [(records[0], await evidence_for(records[0], visit, body.question, index))]
+            search = index if body.chat_mode == "deepseek_with_search" else None
+            groups = [(records[0], await evidence_for(records[0], visit, body.question, search))]
         if any(not excerpts for _, excerpts in groups):
             yield packet("error", code="missing", message="未能读取文物的资料，请检查本地档案。")
             return
         region = original.region if original else body.region
         instruction = _instruction(body.style, groups, region, bool(images))
+        if focus:
+            instruction += (f"\n当前关注：{focus.name}。{focus.text}。"
+                            "优先回答选框或明确提出的问题，未指明时围绕此部位讲解。")
         question = body.question
         if original:
             instruction += "\n请换一种讲法，沿用原问题、事实、证据和不确定性。既有回答仅作改写参考，不是新资料。"
@@ -281,7 +354,7 @@ async def guide(visit: Visit, body: Question, records: list[Artifact], index,
             yield packet("delta", text=text)
         turn_id = body.rewrite_of or secrets.token_urlsafe(12)
         if original is None:
-            visit.turns[turn_id] = Turn(body.question, text, region, history, groups)
+            visit.turns[turn_id] = Turn(body.question, text, region, history, groups, part_id)
             visit.history = [*history, {"role": "user", "content": body.question},
                              {"role": "assistant", "content": text}][-12:]
         yield packet("done", turn_id=turn_id, **_references(groups))

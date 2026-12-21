@@ -43,6 +43,8 @@ jobs:
         run: |
           .\.venv\Scripts\python.exe scripts\collect_catalog.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe scripts\check_commons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe scripts\nmc_cases.py
 
       - name: 后端测试与 Windows 本机密钥存取
@@ -53,7 +55,7 @@ jobs:
         run: |
           foreach ($case in @(
             @{ script = '启动精简导览.cmd'; mode = 'demo'; count = 8 },
-            @{ script = '启动导览.cmd'; mode = 'full'; count = 12 }
+            @{ script = '启动导览.cmd'; mode = 'full'; count = 40 }
           )) {
             $script = Join-Path $PWD $case.script
             $server = Start-Process -FilePath $env:ComSpec -WorkingDirectory $env:RUNNER_TEMP `
@@ -61,7 +63,7 @@ jobs:
             try {
               $url = 'http://127.0.0.1:8765'
               $status = $null
-              $deadline = (Get-Date).AddSeconds(60)
+              $deadline = (Get-Date).AddSeconds(120)
               while ((Get-Date) -lt $deadline) {
                 if ($server.HasExited) { throw "$script 已提前退出" }
                 try {
@@ -75,8 +77,8 @@ jobs:
                 throw "$script 启动失败或加载了错误的馆藏版本"
               }
               $guidePage = Invoke-WebRequest "$url/" -NoProxy
-              $item = Invoke-RestMethod "$url/api/artifacts/nmc-siyang" -NoProxy
-              if ($guidePage.Content -notmatch '中国国家博物馆' -or $item.id -ne 'nmc-siyang') {
+              $item = Invoke-RestMethod "$url/api/artifacts/nmc-250991" -NoProxy
+              if ($guidePage.Content -notmatch '中国国家博物馆' -or $item.id -ne 'nmc-250991') {
                 throw "$script 无法正确读取首页或四羊方尊档案"
               }
               Write-Host "$script 验证通过，共 $($status.count) 件藏品"

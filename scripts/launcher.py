@@ -31,7 +31,8 @@ def is_gallery(demo: bool = False) -> bool:
             and {"embedding", "chat"} <= data["configured"].keys()
         )
         from backend import CATALOG_VERSION
-        if valid and (data.get("version") != CATALOG_VERSION or data.get("mode") != ("demo" if demo else "full")):
+        if valid and (data.get("version") != CATALOG_VERSION or data.get("museum") != "中国国家博物馆"
+                      or data.get("mode") != ("demo" if demo else "full")):
             raise SystemExit("当前运行的是另一模式或旧版导览，请先在原窗口按 Ctrl+C 停止服务。")
         return valid
     except (OSError, HTTPException, ValueError):
@@ -51,13 +52,29 @@ def show_url(open_browser: bool) -> None:
         print("未能自动打开浏览器，请手动访问上面的导览地址。")
 
 
+def check_gallery(demo: bool) -> None:
+    data = ROOT / "data"
+    if not (data / "catalog.json").is_file():
+        raise SystemExit("缺少 data/catalog.json，请检查馆藏档案。")
+    if not (data / "nmc/SHA256SUMS").is_file():
+        raise SystemExit("缺少 data/nmc/SHA256SUMS，请先恢复仓库中的校验清单。")
+    try:
+        rows = json.loads((data / "catalog.json").read_bytes())
+        if demo:
+            rows = rows[:8]
+        missing = sum(not (data / image["file"]).is_file() for row in rows
+                      for image in [*row["images"], *(p["image"] for p in row["parts"])])
+    except (OSError, KeyError, ValueError, TypeError):
+        raise SystemExit("无法读取 data/catalog.json，请检查馆藏档案。") from None
+    if missing:
+        raise SystemExit(f"缺少 {missing} 张国博图片。请先运行「恢复馆藏图片.cmd」，"
+                         "从备份恢复或在获得许可后从官网下载。")
+
+
 def serve(sock: socket.socket, open_browser: bool, demo: bool = False) -> int:
     if not (ROOT / "frontend/dist/index.html").is_file():
         raise SystemExit("未找到网页构建结果。请先运行「安装环境.cmd」。")
-    if not (ROOT / "data/nmc/catalog.json").is_file():
-        raise SystemExit("缺少 data/nmc/catalog.json，请检查馆藏档案。")
-    if not (ROOT / "data/nmc/images").is_dir():
-        raise SystemExit("缺少国博图库，请用 scripts/restore_images.py 恢复获准使用的图片。")
+    check_gallery(demo)
     try:
         import uvicorn
         from backend.main import app
@@ -95,7 +112,6 @@ def main() -> int:
     # 先占用回环端口再读取 Qdrant，防止双击两次或在建库时启动第二个进程。
     with socket.socket() as sock:
         if os.name != "nt":
-            # Allow a quick mode switch after the previous process closed its listener.
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((HOST, PORT))
@@ -108,7 +124,8 @@ def main() -> int:
             show_url(not args.no_browser)
             return 0
         if args.action == "index":
-            print("正在更新本地索引。新增或变更的图片和段落将发往百炼，可能产生 API 费用。", flush=True)
+            check_gallery(demo)
+            print("正在更新本地索引。若已配置百炼密钥，新增或变更的图片和段落将发往百炼，可能产生 API 费用。", flush=True)
             command = [sys.executable, "-m", "backend.index"]
             if demo:
                 command.append("--demo")

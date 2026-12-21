@@ -1,4 +1,6 @@
-# 国博导览的馆藏资料与照片
+# 国博导览的馆藏资料与照片（第一版）
+
+此处保留最初的 12 件记录、实拍照片及署名。现行 40 件图录与 247 张参考图请见[新版资料说明](../README.md)。下文的参考图校验清单现为 [commons.sha256](commons.sha256)，原版校验和恢复命令分别改用 scripts/check_commons.py 和 scripts/restore_commons.py。
 
 这份非官方课设以中国国家博物馆的馆藏档案和专题文章为文字依据。收录范围取决于本地清单，实际展陈请查馆方安排。馆藏实拍由不同摄影者在 Wikimedia Commons 发布，拍摄角度、灯光和展柜会随展览变化。
 
@@ -78,15 +80,15 @@
 在项目根目录激活虚拟环境后运行以下命令。第一条检查馆藏字段、来源、实拍文件、解码、哈希值与重复项，第二条核对评测分组。
 
 ```sh
-python scripts/collect_catalog.py
+python scripts/check_commons.py
 python scripts/nmc_cases.py
 ```
 
 校对原文可在第一条命令后加 `--pages 目录`。该目录应包含所有 16 个国博页面的 UTF-8 快照，各文件按 URL 最后一段命名，忽略查询参数。以斜杠结尾的大盂鼎专题保存为 `202106dayuding`。本项目只附短摘，网页快照不随项目分发。
 
-若本地图片缺失，可将两条命令中的 `--download` 分别换成 `--from-dir 参考图备份目录` 和 `--from-dir 独立实拍备份目录` 做离线恢复。联网恢复时按 [参考图校验清单](SHA256SUMS)和[实拍校验清单](eval/SHA256SUMS)核对内容，已有文件若不一致会保留原件并报错。
+若本地图片缺失，可将两条命令中的 `--download` 分别换成 `--from-dir 参考图备份目录` 和 `--from-dir 独立实拍备份目录` 做离线恢复。联网恢复时按 [参考图校验清单](commons.sha256)和[实拍校验清单](eval/SHA256SUMS)核对内容，已有文件若不一致会保留原件并报错。
 
 ```sh
-python scripts/restore_images.py --download
-python scripts/restore_images.py --eval --download
+python scripts/restore_commons.py --download
+python scripts/restore_commons.py --eval --download
 ```

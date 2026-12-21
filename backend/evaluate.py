@@ -1,19 +1,63 @@
-"""Evaluate independent photos without adding them to the gallery."""
+"""Report transformed-reference checks separately from independent-photo tests."""
 import argparse
 import asyncio
 from hashlib import sha256
+from io import BytesIO
 import json
 from time import perf_counter
 from pathlib import Path
 
-from . import DATA, RUNTIME as ROOT_RUNTIME, CATALOG_VERSION, cloud, is_demo
+from PIL import Image, ImageEnhance
 
+from . import DATA, catalog_runtime, cloud, is_demo
 from .catalog import read_catalog
 from .index import Index, decide, IMAGES
+from .local import LocalIndex
 from .photos import normalize
 
-EVAL = DATA / "eval"
-RUNTIME = ROOT_RUNTIME / CATALOG_VERSION
+EVAL = DATA / "nmc/eval"
+RUNTIME = catalog_runtime()
+
+
+def transformed(image):
+    """Simulate a shifted crop, 4° rotation, contrast change and JPEG recompression."""
+    frame = image.convert("RGB")
+    frame.thumbnail((720, 720))
+    frame = frame.rotate(4, resample=Image.Resampling.BICUBIC)
+    w, h = frame.size
+    frame = frame.crop((int(.09*w), int(.05*h), int(.95*w), int(.94*h)))
+    buffer = BytesIO()
+    ImageEnhance.Contrast(frame).enhance(.9).save(buffer, "JPEG", quality=78)
+    return normalize(buffer.getvalue())
+
+
+def local_report(records, idx=None):
+    if idx is None:
+        idx = LocalIndex(records)
+    results = []
+    for ref in idx.refs:
+        expected = ref.id if hasattr(ref, "crop") else None
+        with Image.open(DATA / ref.file) as im:
+            query = transformed(im)
+        start = perf_counter()
+        status, choices, parts = idx.recognize(query)
+        first = choices[0] if choices else None
+        results.append(dict(file=ref.file, expected=ref.artifact_id, expected_part=expected,
+                            status=status, candidate=first, candidate_part=parts.get(first),
+                            correct=first == ref.artifact_id and expected == parts.get(first),
+                            seconds=round(perf_counter()-start, 3)))
+    summary = {}
+    for group, detail in (("whole", False), ("detail", True)):
+        cases = [r for r in results if bool(r["expected_part"]) == detail]
+        summary[group] = dict(total=len(cases), top1=sum(r["correct"] for r in cases),
+                              direct_correct=sum(r["status"] == "matched" and r["correct"] for r in cases),
+                              direct_wrong=sum(r["status"] == "matched" and not r["correct"] for r in cases),
+                              confirm=sum(r["status"] == "confirm" for r in cases),
+                              unmatched=sum(r["status"] == "unmatched" for r in cases))
+    report = dict(method="参考图变换自测，非独立实拍。命中需藏品及部位均一致。", summary=summary, cases=results)
+    path = catalog_runtime() / "local.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf8")
+    print(report["method"], summary, path)
 
 
 def positive_metrics(rows):
@@ -62,6 +106,8 @@ def summarize(results, records, split):
 
 
 async def evaluate(split, pilot):
+    if split == "local":
+        return local_report(read_catalog())
     if (is_demo() or pilot) and split == "blind":
         raise SystemExit("盲测请使用完整库。")
     records = read_catalog()
@@ -76,6 +122,12 @@ async def evaluate(split, pilot):
             raise SystemExit("没有该分组的国博独立评测清单。")
         cases = [c for c in json.loads((folder / "cases.json").read_bytes()) if c["split"] == split]
         names = {a.name for a in records.values()}
+        # Keep the historical 12-object labels in the manifest. The triplet
+        # vessel and painted stork jar are outside the new 40-object set.
+        if not is_demo() and not pilot and split != "blind":
+            for case in cases:
+                if case["expected"] in {"“妇好”青铜三联甗", "鹳鱼石斧图彩绘陶缸"} - names:
+                    case["expected"] = ""
         if is_demo() or pilot:
             cases = [c for c in cases if not c["expected"] or c["expected"] in names]
         if any(c["expected"] and c["expected"] not in names for c in cases):
@@ -86,7 +138,7 @@ async def evaluate(split, pilot):
         cache.mkdir(parents=True, exist_ok=True)
         path = RUNTIME / f"{'pilot' if pilot else 'demo' if is_demo() else 'full'}-{split}.json"
         reference = {sha256((DATA / i.file).read_bytes()).hexdigest()
-                     for a in records.values() for i in a.images}
+                     for a in records.values() for i in [*a.images, *a.parts]}
         results = []
         for case in cases:
             file = case["file"]
@@ -94,7 +146,7 @@ async def evaluate(split, pilot):
                 raise ValueError("无效的评测文件名")
             photo = folder / file
             if split != "blind" and not photo.is_file():
-                photo = DATA.parent / "eval" / file
+                photo = DATA / "eval" / file
             raw = photo.read_bytes()
             if sha256(raw).hexdigest() in reference:
                 raise ValueError(f"重复图片 {file}")
@@ -134,11 +186,13 @@ async def evaluate(split, pilot):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("split", choices=["calibration", "test", "blind"])
+    parser.add_argument("split", choices=["local", "calibration", "test", "blind"])
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--pilot", action="store_true")
     options = parser.parse_args()
     if options.demo:
         import os
         os.environ["NMC_DEMO"] = "1"
+    if options.pilot and options.split == "local":
+        parser.error("local 使用当前图集，不支持 --pilot")
     asyncio.run(evaluate(options.split, options.pilot))

@@ -17,9 +17,9 @@ function edges(c:Card):Edge[]{
   }
   add('门类','所属门类',c.category,'门类 · '+c.category)
   add('时代','所属朝代',c.dynasty,'时代 · '+c.period)
-  if(c.id==='nmc-dayu')add('人物','作器者','盂','内壁铭文记载周康王对盂的训诰和赏赐，盂铸造此鼎。','https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/')
-  if(c.id==='nmc-siyang')add('地点','出土地','湖南宁乡','出土记录 · 湖南宁乡','https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30')
-  if(c.id==='nmc-siyang'||c.id==='nmc-owl')add('用途','用于','盛酒','用途 · 尊是盛酒器')
+  if(c.id==='nmc-247375')add('人物','作器者','盂','内壁铭文记载周康王对盂的训诰和赏赐，盂铸造此鼎。','https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/')
+  if(c.id==='nmc-250991')add('地点','出土地','湖南宁乡','出土记录 · 湖南宁乡','https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30')
+  if(c.id==='nmc-250991'||c.id==='nmc-250872')add('用途','用于','盛酒','用途 · 尊是盛酒器')
   return result
 }
 const key=(e:Edge)=>e.type+'-'+e.value

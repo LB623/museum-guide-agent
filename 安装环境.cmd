@@ -33,11 +33,11 @@ if errorlevel 1 goto build_failed
 call npm.cmd run build
 if errorlevel 1 goto build_failed
 popd
-echo 安装完成。双击「启动精简导览.cmd」可直接浏览 8 件藏品。
-echo 要使用完整国博图库，请双击「启动导览.cmd」。
-echo 如需建库或更新索引，请先配置百炼密钥并停止导览，然后在项目根目录打开 PowerShell。
-echo 精简导览请运行 .\更新索引.cmd --demo
-echo 完整导览请运行 .\更新索引.cmd
+echo 安装完成。若图库尚未备齐，请先运行「恢复馆藏图片.cmd」，从本地备份或在获得许可后从官网恢复。
+echo 双击「启动导览.cmd」使用国博全库，首次启动自动建立本地识别索引。
+echo 双击「启动精简导览.cmd」使用前 8 件。两种模式均支持离线识别和资料问答。
+echo 如需用 Qwen 计算图像向量，在设置中保存百炼密钥并点击「计算图像向量」，可能产生 API 费用。
+echo 如需同时更新文本向量，请停服后运行 .\更新索引.cmd，精简版用 .\更新索引.cmd --demo。
 pause
 popd
 exit /b 0

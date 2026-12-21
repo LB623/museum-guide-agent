@@ -1,12 +1,26 @@
 import {defineStore} from 'pinia'
-import {computed, ref} from 'vue'
+import {computed, ref, watch} from 'vue'
 
-export type Card = {id:string, name:string, period:string, category:string, dynasty:string, summary:string, cover:string, museum:string, aliases:string[], tags:string[], source:string, usage:string, shape:string, credit:string}
+export type Card = {
+  id:string, name:string, period:string, category:string, dynasty:string, summary:string, cover:string,
+  museum:string, material:string, form:string, usage:string, craft:string, decoration:string,
+  source:string, shape:string, credit:string, tags:string[], aliases:string[], part_count:number
+}
 export type Source = {url:string, title:string, text?:string, artifact_name?:string, artifact_id?:string}
-export type Detail = Card & {origin:string, dimensions:string, warning:string, images:{id:string, url:string, source:string, caption:string, credit:string, license:string}[], passages:Source[], sources:Source[]}
-export type Result = {status:'matched'|'confirm'|'unmatched', id:string|null, candidates:(Card & {dimensions:string, origin:string, museum:string, warning:string})[]}
-export type Status = {museum:string,version:string,mode:'demo'|'full', images:boolean, passages:boolean, configured:{embedding:boolean,chat:boolean}}
-export type Answer = {question:string, text:string, sources:Source[], passages:Source[], error:string,turn_id?:string}
+export type Photo = {url:string, source:string, caption:string}
+export type Part = {
+  id:string, name:string, text:string, tags:string[], url:string,
+  image:Photo & {original:string, crop:[number,number,number,number]|null}
+}
+export type Detail = Card & {origin:string, dimensions:string, warning:string, images:(Photo & {id:string, credit:string, license:string})[], parts:Part[], passages:Source[], sources:Source[]}
+export type Result = {
+  engine:'qwen'|'local', adjudicated:boolean, notice:string|null
+} & (
+  {status:'matched', id:string, candidates:[Card & {part:Part|null}]} |
+  {status:'unmatched', id:null, candidates:[]}
+)
+export type Status = {museum:string,version:string,mode:'demo'|'full', images:boolean, passages:boolean, local:boolean, configured:{embedding:boolean,chat:boolean}}
+export type Answer = {question:string, turn_id?:string, text:string, sources:Source[], passages:Source[], error:string}
 
 export class ApiError extends Error {
   readonly status:number
@@ -62,41 +76,67 @@ export async function ask(body:unknown, answer:Answer, signal:AbortSignal, onPro
   } finally { reader.releaseLock() }
 }
 
+const savedKey='nmc-collection'
 function getSaved():string[]{
-  try{ const ids=JSON.parse(localStorage.getItem('nmc-collection')||'[]');return Array.isArray(ids)?ids:[] }
+  try{ const ids=JSON.parse(localStorage.getItem(savedKey)||'[]');return Array.isArray(ids)?ids:[] }
   catch{ return [] }
 }
 export const useGallery=defineStore('gallery',()=>{
   const cards=ref<Card[]>([]), saved=ref<string[]>(getSaved()), status=ref<Status>()
-  const loadError=ref(''), waiting=ref(true), favOnly=ref(false), query=ref(''), category=ref(''), dynasty=ref('')
+  const loadError=ref(''), waiting=ref(true), favOnly=ref(false), query=ref(''), category=ref(''), dynasty=ref(''), material=ref('')
   const categories=computed(()=>[...new Set(cards.value.map(c=>c.category))])
-  const chronology=['旧石器时代','新石器时代','夏','商','西周','春秋','战国','秦','汉','三国','晋','南北朝','北魏','隋','唐','五代','宋','金','元','明','清','近现代']
+  const materials=computed(()=>[...new Set(cards.value.flatMap(c=>c.material.split('、')))])
+  const chronology=['旧石器时代','新石器时代','夏','商','西周','春秋','战国','秦','汉','西汉','东汉','三国','晋','西晋','东晋','南北朝','北朝','北魏','隋','唐','五代','辽','宋','北宋','金','南宋','元','明','清','近现代']
   const dynasties=computed(()=>[...new Set(cards.value.map(c=>c.dynasty))].sort((a,b)=>
     (chronology.indexOf(a)+1||100)-(chronology.indexOf(b)+1||100)))
   const favoriteCards=computed(()=>cards.value.filter(a=>saved.value.includes(a.id)))
-  const shown=computed(()=>(favOnly.value?favoriteCards.value:cards.value).filter(a=>
-      (!category.value||category.value===a.category)
-      &&(!dynasty.value||dynasty.value===a.dynasty)
-      &&[a.name,a.period,a.category,a.dynasty,...a.aliases].some(field=>field.includes(query.value.trim()))))
-  function reset(){query.value='';category.value='';dynasty.value=''}
+  const matches=ref<Card[]>([])
+  const shown=computed(()=>favOnly.value?matches.value.filter(a=>saved.value.includes(a.id)):matches.value)
+  const filtering=computed(()=>!!(query.value.trim()||category.value||dynasty.value||material.value))
+  let request:AbortController|undefined
+  // Share the API's matching rules, including aliases, part names and part tags.
+  async function search(){
+    request?.abort()
+    loadError.value=''
+    if(!filtering.value){
+      matches.value=cards.value
+      waiting.value=false
+      return
+    }
+    request=new AbortController()
+    const {signal}=request
+    const params=new URLSearchParams({q:query.value.trim(),category:category.value,dynasty:dynasty.value,material:material.value})
+    waiting.value=true
+    try{
+      const items=await (await checked('artifacts?'+params,{signal})).json()
+      if(!signal.aborted) matches.value=items
+    }catch(e){if(!signal.aborted)loadError.value=(e as Error).message}
+    finally{if(!signal.aborted)waiting.value=false}
+  }
+  watch([query,category,dynasty,material],()=>{if(cards.value.length)void search()})
+  function reset(){query.value='';category.value='';dynasty.value='';material.value=''}
   function toggle(id:string){
     saved.value=saved.value.includes(id)?saved.value.filter(x=>x!==id):[...saved.value,id]
-    try{localStorage.setItem('nmc-collection',JSON.stringify(saved.value))}catch{/* current visit only */}
+    try{localStorage.setItem(savedKey,JSON.stringify(saved.value))}catch{/* current visit only */}
   }
   async function load(){
     waiting.value=true
     loadError.value=''
     try{
-      const items:Card[]=await (await checked('artifacts')).json()
-      const state:Status=await (await checked('status')).json()
-      if(state.museum!=='中国国家博物馆'||items.some(a=>a.museum!==state.museum)) throw Error('本地服务和国博图录不匹配，请重启新版导览。')
-      const lead=['nmc-siyang','nmc-dayu','nmc-houmuwu','nmc-owl','nmc-basin','nmc-dragon','nmc-drum','nmc-camel']
-      const order=(a:Card)=>lead.indexOf(a.id)+1||100
-      cards.value=items.sort((a,b)=>order(a)-order(b))
+      const [items,info]=await Promise.all([checked('artifacts'),checked('status')])
+      const rows:Card[]=await items.json(),state:Status=await info.json()
+      if(state.museum!=='中国国家博物馆'||rows.some(a=>a.museum!==state.museum)) throw Error('本地服务和国博图录不匹配，请重启新版导览。')
+      cards.value=rows
       status.value=state
+      await search()
     }catch(e){loadError.value=(e as Error).message}finally{waiting.value=false}
   }
-  return {cards,shown,saved,favoriteCards,query,category,dynasty,categories,dynasties,favOnly,status,loadError,waiting,reset,toggle,load}
+  async function refreshStatus(signal:AbortSignal){
+    const info:Status=await (await checked('status',{cache:'no-store',signal})).json()
+    if(!signal.aborted)status.value=info
+    return info
+  }
+  return {cards,shown,saved,favoriteCards,query,category,dynasty,material,categories,dynasties,materials,filtering,favOnly,status,loadError,waiting,reset,toggle,load,search,refreshStatus}
 })
 
 export type Selection = {region:{image_id:string,x:number,y:number,w:number,h:number}, preview:string, caption:string}

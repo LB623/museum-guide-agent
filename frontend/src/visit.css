@@ -33,7 +33,7 @@ nav button small{padding:0 6px;background:#e1ebe3;color:var(--pine);font:14px/20
  .hero-actions{gap:9px}.hero-actions .btn{padding-inline:16px}
 }
 @media(max-width:890px){
- .see{display:none}
+ .see{font-size:13px;gap:3px;margin-left:0}
  nav{gap:15px}.brand small{font-size:8px}.brand b{font-size:18px}
  .page-tools{gap:9px}.settings-link{padding-left:9px}
 }
@@ -45,6 +45,8 @@ nav button small{padding:0 6px;background:#e1ebe3;color:var(--pine);font:14px/20
  .hero-actions .btn{padding-inline:10px}
  .hero-actions .glass svg{display:none}
  .hero-actions{gap:6px}
+ .hero-actions{flex-wrap:wrap}
+ .see{font-size:12px;min-height:24px}
  .examples{font-size:11px}.examples .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .brand small{letter-spacing:.09em}
 }

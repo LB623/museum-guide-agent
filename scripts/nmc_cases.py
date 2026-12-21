@@ -35,6 +35,7 @@ def hashes(folder):
 def generate():
     records = {c["id"]: c["name"] for c in read(DATA, "catalog.json")}
     seen = set(hashes(DATA).values())
+    seen.update(line.split("  ", 1)[0] for line in (DATA / "commons.sha256").read_text("ascii").splitlines())
     photos = read(EVAL, "photos.json")
     earlier = [r for r in read(ARCHIVE, "cases.json") if r["file"] in REUSED]
     assert {r["file"] for r in earlier} == REUSED

@@ -1,0 +1,495 @@
+{
+  "total": 40,
+  "photos": 247,
+  "semantic": true,
+  "note": "部分照片参与候选阈值调整。这里统计文物命中，不计部位准确率。",
+  "summary": {
+    "in_gallery": 13,
+    "correct_direct": 0,
+    "correct_suggestions": 11,
+    "unsupported": 2,
+    "outside": 27,
+    "false_direct": 0,
+    "outside_suggestions": 5,
+    "outside_rejected": 22,
+    "blank": "unmatched"
+  },
+  "cases": [
+    {
+      "file": "c1.jpg",
+      "url": "https://www.chnmuseum.cn/zx/gbxw/202603/W020260311521536212733.jpg",
+      "sha256": "e05b263a6a175c095a671d4535adc2f5bad79a194740f405c9207ec3d8638c53",
+      "group": "未入库官网同组图",
+      "expected": "nmc-252409",
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      }
+    },
+    {
+      "file": "c6.jpg",
+      "url": "https://www.chnmuseum.cn/zx/gbxw/202603/W020260311521536503379.jpg",
+      "sha256": "868e85e9c03f22009497dd4ef44fbb69ce2b5c0881e7402fb5ea75051935284d",
+      "group": "未入库官网同组图",
+      "expected": "nmc-252409",
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      }
+    },
+    {
+      "file": "c7.jpg",
+      "url": "https://www.chnmuseum.cn/zx/gbxw/202603/W020260311521536523642.jpg",
+      "sha256": "63e47419accf6c4e2e74547bc085d3c8aaa7ef78a9fea8e4b6522929401926c2",
+      "group": "未入库官网同组图",
+      "expected": "nmc-252409",
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      }
+    },
+    {
+      "file": "c11.jpg",
+      "url": "https://www.chnmuseum.cn/zx/gbxw/202603/W020260311521536597239.jpg",
+      "sha256": "9e6c225ec0b1c6c65669a1a9a33392f72739cfd298f60ba1fd1559eebbe35f2f",
+      "group": "未入库官网同组图",
+      "expected": "nmc-252409",
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      }
+    },
+    {
+      "file": "news3.jpg",
+      "url": "https://www.news.cn/ci/20261110/85c12fafd0724fa28de8e9363889d6ce/2026111085c12fafd0724fa28de8e9363889d6ce_20261110894b0df4e4ea4195a7a80f11b3c86065.jpg",
+      "sha256": "0c7066b84c14c200b4b1625abd3fff12da44ca84cc44fe050df0da51e50ecdf2",
+      "group": "新华网展厅实拍",
+      "expected": "nmc-252409",
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      }
+    },
+    {
+      "file": "news4.jpg",
+      "url": "https://www.news.cn/ci/20261110/85c12fafd0724fa28de8e9363889d6ce/2026111085c12fafd0724fa28de8e9363889d6ce_20261110ded85d98fbb84f03a5e6f6cc03525a0b.jpg",
+      "sha256": "77b9eb85588723104f66b33a2bd42674df652d81f95feff822f7e1010361094f",
+      "group": "新华网展厅实拍",
+      "expected": "nmc-252409",
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      }
+    },
+    {
+      "file": "news13.jpg",
+      "url": "https://www.news.cn/ci/20250627/939e90f8fc9346efa7732d85270b164b/20250627939e90f8fc9346efa7732d85270b164b_20250627a69697aa42ad40388885e0703bc2fcc0.jpg",
+      "sha256": "0066b739bea7342b66e6fe89acdb72ce2d89437e9332260b6b067bc13c182a3e",
+      "group": "新华网展厅实拍",
+      "expected": "nmc-252409",
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "b1.jpg",
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/img/b1.jpg",
+      "sha256": "f63c9507a4cca79d3158954846ca5b36e0731287df71b3e5ca5420196312954e",
+      "group": "额外官网异角度",
+      "expected": "nmc-250793",
+      "status": "confirm",
+      "choices": [
+        "nmc-250793"
+      ],
+      "parts": {
+        "nmc-250793": null
+      }
+    },
+    {
+      "file": "c2.jpg",
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/img/c2.jpg",
+      "sha256": "71100aeb48fbd7b04cafc626c607280a859d42890f5befdb405823bb6dc28d37",
+      "group": "额外官网异角度",
+      "expected": "nmc-247255",
+      "status": "confirm",
+      "choices": [
+        "nmc-247255"
+      ],
+      "parts": {
+        "nmc-247255": null
+      }
+    },
+    {
+      "file": "e2.jpg",
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/img/e2.jpg",
+      "sha256": "46606cc8ffde4943e94a66e614dc805f51e2484c6d62fbbb98f5ec62e8cf9432",
+      "group": "额外官网异角度",
+      "expected": "nmc-247219",
+      "status": "confirm",
+      "choices": [
+        "nmc-247219"
+      ],
+      "parts": {
+        "nmc-247219": null
+      }
+    },
+    {
+      "file": "wenwu21-1.jpg",
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/img/wenwu21-1.jpg",
+      "sha256": "b61eb29443fe6e76757638a3f040cd9592b30d42df12236f64f2290a17c4d6f8",
+      "group": "额外官网异角度",
+      "expected": "nmc-247253",
+      "status": "confirm",
+      "choices": [
+        "nmc-247253",
+        "nmc-247864"
+      ],
+      "parts": {
+        "nmc-247253": null,
+        "nmc-247864": null
+      }
+    },
+    {
+      "file": "i2.jpg",
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/img/i2.jpg",
+      "sha256": "6f13b2a21492fef8039ad3e12c7ef1b164aed026e24ca4b7737912e2c426d3e3",
+      "group": "额外官网异角度",
+      "expected": "nmc-247230",
+      "status": "confirm",
+      "choices": [
+        "nmc-247230"
+      ],
+      "parts": {
+        "nmc-247230": null
+      }
+    },
+    {
+      "file": "henan-pot-2009.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%B2%B3%E5%8D%97%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F%E8%8E%B2%E9%B9%A4%E6%96%B9%E5%A3%B6.jpg",
+      "sha256": "21aa30debf49bdb3aa0fe6a13eeb93678339d3bc3ab39154bac8b2788863b1ed",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-owl-2008.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Fuhao_Owl-shaped_bronze_Zun.jpg",
+      "sha256": "453211c6f45d331e398ed3ce98e023e8002c6bba57bcc5f23e499e6e53a1c82d",
+      "group": "库外实物",
+      "expected": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250872"
+      ],
+      "parts": {
+        "nmc-250872": null
+      }
+    },
+    {
+      "file": "henan-flute-2025.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20250527_Bone_flute_in_the_Henan_Museum.jpg",
+      "sha256": "9aeecd40f3c0f607a9b4918f1118f8455e3594a8d1476e3ab5b7e4094751b13e",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "cam-bell.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bronze_bell,_Eastern_Zhou,_Wangcheng_site,_Luoyang,_Henan.jpg",
+      "sha256": "738ad5e24a4e4730ee4f565b12dc2db001cc12132f1a11c55a1650528d1e9d25",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "pot-01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260408_Rectangular_Pot_with_Lotus_Petal_Cover_and_Crane_Decoration_01.jpg",
+      "sha256": "a6dd9e8dd2ad6a430ded9bfda308934e251328a77e83228bd5d1180cc228b0d3",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-owl-2021.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20210220_Bronze_owl-shaped_Zun_with_inscriptions_of_Fu_Hao,_Henan_Museum.jpg",
+      "sha256": "90b19f7feef1747509b128c591e01cdb8c1a402d156ba92a480254a041ad9048",
+      "group": "库外实物",
+      "expected": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250872"
+      ],
+      "parts": {
+        "nmc-250872": null
+      }
+    },
+    {
+      "file": "henan-flute-2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Bone_flute_from_Jiahu.jpg",
+      "sha256": "5c49a235886ff0bd17a42fbc358c01153f928c2ce14fe36295ce235dda89d6d1",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "nmc-owl.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260408_Bronze_Owl-Shaped_Zun_with_Inscriptions_of_Fu_Hao,_National_Museum_of_China.jpg",
+      "sha256": "7cc185c81b4a289193e0be6fb2bcd657b8786e2bcef63e88615ba6fe13e05d4a",
+      "group": "馆内实拍",
+      "expected": "nmc-250872",
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "cam-owl.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Owl-shaped_bronze_you_(wine_vessel),_Shang_dynasty,_Dasikong_site,_Anyang,_Henan.jpg",
+      "sha256": "ff277fcf158dd6443b8a8bc25a730085219a4c7c714ffa70fda295fc73ba5ac0",
+      "group": "库外实物",
+      "expected": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250872",
+        "nmc-250965"
+      ],
+      "parts": {
+        "nmc-250872": null,
+        "nmc-250965": null
+      }
+    },
+    {
+      "file": "henan-jin-todd.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Spring_&_Autumn_Bronze_Jin.jpg",
+      "sha256": "87be750360248320a6f3fdbfa63638060a55bae4d07a20a8dcf4786cfcc46145",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "white-cup.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:White_Ceramic_Cup_(28217866307).jpg",
+      "sha256": "5d7870f78a72b0757b4e2400b1dbbce7ad754ea2c1cab7c5c3982b0a2cc03600",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "met-cup.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Coffee_Cup_-_MET_39.18.3.jpg",
+      "sha256": "9424c6705e9b6dac468d32213e6a40ee444ecb1a932be83bab980d85fa03aec7",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-jin-2026.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260515_Bronze_Jin_with_Cloud_Design.jpg",
+      "sha256": "9358d21f1132a3095b379a8bb509a532eab650d27e6e042c3efbc071a0cfedfe",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-sword.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Iron_Sword_with_Jade_Handle.jpg",
+      "sha256": "b88dfba72a5cb0716ce707ecd279b4e76283af49a0459f54b0c8eb04343f915d",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-vase.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20210220_Sky_blue_glazed_porcelain_vase,_Ru_Kiln,_Henan_Museum.jpg",
+      "sha256": "a7eaada8b2e62b6d804fad65376ae928aad239667db023060feb8b59d90b5675",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-gold.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Wu_Zetian_Gold_Strip.jpg",
+      "sha256": "3de181aad134c0e20dc3dfd7fbceaf6be4a4b27f6d93c1c58b01b785b7baf8ea",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-ding.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Nipple-Nailed_Square_Ding_with_Beast_Face_Patterns_01.jpg",
+      "sha256": "09e586afed1aef02c130d1d9f146e00df83a37008a58b457d258c5dfb6cdf43e",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "henan-mural.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Four_Deities_in_Clouds,_Western_Han_Tomb_Mural_Painting.jpg",
+      "sha256": "b76a28b06b21a1f2265474942d1468a96a15b380ddc409dae345fff0814ec9b8",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "nmc-ding.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Ding_(9830203045).jpg",
+      "sha256": "b141133efa7cd728b929c0092124e0e2bd7840a3d25eb0968f49660353d82799",
+      "group": "库外实物",
+      "expected": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247255"
+      ],
+      "parts": {
+        "nmc-247255": null
+      }
+    },
+    {
+      "file": "ningxia-horse.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Small_Stone_Horse.jpg",
+      "sha256": "f868fb3fa96551b1e3085e379d4ea27c6e63113a90b9752b073e974c0c129f9d",
+      "group": "库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "lotus-pillow.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260515_Tri-Color_Glazed_Pottery_Pillow_in_Shape_of_Child.jpg",
+      "sha256": "58d2514c1f7aec2cfba74e4610741a7f35de726fc8be4f675ff8f5c57e49791d",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "kehuang-ding.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260515_%22Ke_Huang%22_Sheng-Ding.jpg",
+      "sha256": "3759f7d6f706b3818090952cf7d6ee892d9b9322329db7e34e8aaf85992ec166",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247375"
+      ],
+      "parts": {
+        "nmc-247375": null
+      }
+    },
+    {
+      "file": "puppet-pillow.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260515_Tri-Color_Glazed_Pottery_Pillow_Portraying_the_Scene_of_Three_Kids_Playing_the_Marionette.jpg",
+      "sha256": "b0527b61d7013db1c123c2218cc621e502cc82b11d84fe00df50e7cf0cf7c2b0",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "dragon-inkstone.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Inkstone_Engraved_with_the_Openwork_Design_of_Dragons.jpg",
+      "sha256": "80e5446412f3d32d587e380cfdef7c18f54cac08f96c26643e8e0d952671e49f",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "silver-pot.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260520_Silver_Loop-Handled_Jar.jpg",
+      "sha256": "18179482f09ece78b067a0f125cdeeed815d34317fc643bf680f812687ebc3df",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "jiahu-shell.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%E6%B2%B3%E5%8D%97%E8%88%9E%E9%98%B3%E8%B4%BE%E6%B9%96%E9%81%97%E5%9D%80-%E5%88%BB%E7%AC%A6%E9%BE%9F%E7%94%B2-%E8%A3%B4%E6%9D%8E%E5%B2%97%E6%96%87%E5%8C%96-%E6%B2%B3%E5%8D%97%E5%8D%9A%E7%89%A9%E9%99%A2.jpg",
+      "sha256": "00bc6b806014add943925910d7cf4d69a68d1f32a4d45c6205bfc98dc375c61c",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "eleven-faces.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260515_Stone_Sculpture_of_Eleven-Faced_Avalokitesvara.jpg",
+      "sha256": "05373be0a24f401274423358254f830fd0666d9b9d4b925a90f12be433b28fdc",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "bronze-beast.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:20260515_Bronze_Mythical_Beast.jpg",
+      "sha256": "bb8685b5dffd3b5a7f17f246d5ee6742b330ca4be11622129d383b5d1ab68021",
+      "group": "额外库外实物",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    },
+    {
+      "file": "blank.png",
+      "group": "纯白图",
+      "expected": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {}
+    }
+  ]
+}

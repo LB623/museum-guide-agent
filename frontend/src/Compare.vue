@@ -38,7 +38,7 @@ const rows=computed(()=>fields.filter(([f])=>!different.value||new Set(details.v
 const bars=computed(()=>{
   if(details.value.length<2)return []
   const parse=(a:Detail)=>{
-    if(['nmc-siyang','nmc-dayu'].includes(a.id)||/[约至～~—]|残高/.test(a.dimensions))return []
+    if(['nmc-250991','nmc-247375'].includes(a.id)||/[约至～~—]|残高/.test(a.dimensions))return []
     return [...a.dimensions.matchAll(/(?:^|[，,、；;。\s])(通高|器身高|高|口径|器身长)\s*(\d+(?:\.\d+)?)\s*(厘米|毫米|米)/g)].map(m=>({
       type:m[1],label:m[2]+m[3],cm:Number(m[2])*(m[3]==='米'?100:m[3]==='毫米'?.1:1)
     }))
@@ -96,13 +96,13 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
           <td v-for="a in details" :key="a.id">
             {{a[field]||'资料未载'}}
             <template v-if="field==='dimensions'">
-              <template v-if="a.id==='nmc-dayu'">
+              <template v-if="a.id==='nmc-247375'">
                 <a href="https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/" target="_blank" rel="noreferrer">国博专题 · 通高 101.9 厘米 <ExternalLink :size="13"/></a>
                 <a href="https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23" target="_blank" rel="noreferrer">百年国博 · 高 102 厘米 <ExternalLink :size="13"/></a>
                 <small>测量口径与取整方式未核准，不计算高度差。</small>
               </template>
-              <a v-if="a.id==='nmc-siyang'" :href="a.source" target="_blank" rel="noreferrer">国博馆藏 · 高 58.6 厘米 <ExternalLink :size="13"/></a>
-              <a v-if="a.id==='nmc-siyang'" href="https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30" target="_blank" rel="noreferrer">国博导览 · 器身高 58.3 厘米 <ExternalLink :size="13"/></a>
+              <a v-if="a.id==='nmc-250991'" :href="a.source" target="_blank" rel="noreferrer">国博馆藏 · 高 58.6 厘米 <ExternalLink :size="13"/></a>
+              <a v-if="a.id==='nmc-250991'" href="https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30" target="_blank" rel="noreferrer">国博导览 · 器身高 58.3 厘米 <ExternalLink :size="13"/></a>
             </template>
           </td>
         </tr>

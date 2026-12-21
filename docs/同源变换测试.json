@@ -1,0 +1,2493 @@
+{
+  "method": "参考图变换自测，非独立实拍。命中需藏品及部位均一致。",
+  "summary": {
+    "whole": {
+      "total": 40,
+      "top1": 40,
+      "direct_correct": 40,
+      "direct_wrong": 0,
+      "confirm": 0,
+      "unmatched": 0
+    },
+    "detail": {
+      "total": 207,
+      "top1": 207,
+      "direct_correct": 207,
+      "direct_wrong": 0,
+      "confirm": 0,
+      "unmatched": 0
+    }
+  },
+  "cases": [
+    {
+      "file": "nmc/nmc-247255.jpg",
+      "expected": "nmc-247255",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247255",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.196
+    },
+    {
+      "file": "nmc/nmc-247255-01.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-01",
+      "status": "matched",
+      "candidate": "nmc-247255",
+      "candidate_part": "nmc-247255-01",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-247255-02.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-02",
+      "status": "matched",
+      "candidate": "nmc-247255",
+      "candidate_part": "nmc-247255-02",
+      "correct": true,
+      "seconds": 0.084
+    },
+    {
+      "file": "nmc/nmc-247255-03.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-03",
+      "status": "matched",
+      "candidate": "nmc-247255",
+      "candidate_part": "nmc-247255-03",
+      "correct": true,
+      "seconds": 0.102
+    },
+    {
+      "file": "nmc/nmc-247255-04.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-04",
+      "status": "matched",
+      "candidate": "nmc-247255",
+      "candidate_part": "nmc-247255-04",
+      "correct": true,
+      "seconds": 0.09
+    },
+    {
+      "file": "nmc/nmc-247255-05.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-05",
+      "status": "matched",
+      "candidate": "nmc-247255",
+      "candidate_part": "nmc-247255-05",
+      "correct": true,
+      "seconds": 0.1
+    },
+    {
+      "file": "nmc/nmc-247248.jpg",
+      "expected": "nmc-247248",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247248",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.154
+    },
+    {
+      "file": "nmc/nmc-247248-01.jpg",
+      "expected": "nmc-247248",
+      "expected_part": "nmc-247248-01",
+      "status": "matched",
+      "candidate": "nmc-247248",
+      "candidate_part": "nmc-247248-01",
+      "correct": true,
+      "seconds": 0.095
+    },
+    {
+      "file": "nmc/nmc-247248-02.jpg",
+      "expected": "nmc-247248",
+      "expected_part": "nmc-247248-02",
+      "status": "matched",
+      "candidate": "nmc-247248",
+      "candidate_part": "nmc-247248-02",
+      "correct": true,
+      "seconds": 0.06
+    },
+    {
+      "file": "nmc/nmc-247248-03.jpg",
+      "expected": "nmc-247248",
+      "expected_part": "nmc-247248-03",
+      "status": "matched",
+      "candidate": "nmc-247248",
+      "candidate_part": "nmc-247248-03",
+      "correct": true,
+      "seconds": 0.107
+    },
+    {
+      "file": "nmc/nmc-247248-04.jpg",
+      "expected": "nmc-247248",
+      "expected_part": "nmc-247248-04",
+      "status": "matched",
+      "candidate": "nmc-247248",
+      "candidate_part": "nmc-247248-04",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-247248-05.jpg",
+      "expected": "nmc-247248",
+      "expected_part": "nmc-247248-05",
+      "status": "matched",
+      "candidate": "nmc-247248",
+      "candidate_part": "nmc-247248-05",
+      "correct": true,
+      "seconds": 0.077
+    },
+    {
+      "file": "nmc/nmc-247230.jpg",
+      "expected": "nmc-247230",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.152
+    },
+    {
+      "file": "nmc/nmc-247230-01.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-01",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-01",
+      "correct": true,
+      "seconds": 0.082
+    },
+    {
+      "file": "nmc/nmc-247230-02.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-02",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-02",
+      "correct": true,
+      "seconds": 0.088
+    },
+    {
+      "file": "nmc/nmc-247230-03.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-03",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-03",
+      "correct": true,
+      "seconds": 0.083
+    },
+    {
+      "file": "nmc/nmc-247230-04.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-04",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-04",
+      "correct": true,
+      "seconds": 0.107
+    },
+    {
+      "file": "nmc/nmc-247230-05.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-05",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-05",
+      "correct": true,
+      "seconds": 0.113
+    },
+    {
+      "file": "nmc/nmc-247230-06.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-06",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-06",
+      "correct": true,
+      "seconds": 0.135
+    },
+    {
+      "file": "nmc/nmc-247230-07.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-07",
+      "status": "matched",
+      "candidate": "nmc-247230",
+      "candidate_part": "nmc-247230-07",
+      "correct": true,
+      "seconds": 0.107
+    },
+    {
+      "file": "nmc/nmc-250991.jpg",
+      "expected": "nmc-250991",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.168
+    },
+    {
+      "file": "nmc/nmc-250991-01.jpg",
+      "expected": "nmc-250991",
+      "expected_part": "nmc-250991-01",
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": "nmc-250991-01",
+      "correct": true,
+      "seconds": 0.071
+    },
+    {
+      "file": "nmc/nmc-250991-02.jpg",
+      "expected": "nmc-250991",
+      "expected_part": "nmc-250991-02",
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": "nmc-250991-02",
+      "correct": true,
+      "seconds": 0.096
+    },
+    {
+      "file": "nmc/nmc-250991-03.jpg",
+      "expected": "nmc-250991",
+      "expected_part": "nmc-250991-03",
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": "nmc-250991-03",
+      "correct": true,
+      "seconds": 0.077
+    },
+    {
+      "file": "nmc/nmc-250991-04.jpg",
+      "expected": "nmc-250991",
+      "expected_part": "nmc-250991-04",
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": "nmc-250991-04",
+      "correct": true,
+      "seconds": 0.077
+    },
+    {
+      "file": "nmc/nmc-250991-05.jpg",
+      "expected": "nmc-250991",
+      "expected_part": "nmc-250991-05",
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": "nmc-250991-05",
+      "correct": true,
+      "seconds": 0.082
+    },
+    {
+      "file": "nmc/nmc-250991-06.jpg",
+      "expected": "nmc-250991",
+      "expected_part": "nmc-250991-06",
+      "status": "matched",
+      "candidate": "nmc-250991",
+      "candidate_part": "nmc-250991-06",
+      "correct": true,
+      "seconds": 0.096
+    },
+    {
+      "file": "nmc/nmc-247253.jpg",
+      "expected": "nmc-247253",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.18
+    },
+    {
+      "file": "nmc/nmc-247253-01.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-01",
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": "nmc-247253-01",
+      "correct": true,
+      "seconds": 0.073
+    },
+    {
+      "file": "nmc/nmc-247253-02.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-02",
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": "nmc-247253-02",
+      "correct": true,
+      "seconds": 0.046
+    },
+    {
+      "file": "nmc/nmc-247253-03.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-03",
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": "nmc-247253-03",
+      "correct": true,
+      "seconds": 0.081
+    },
+    {
+      "file": "nmc/nmc-247253-04.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-04",
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": "nmc-247253-04",
+      "correct": true,
+      "seconds": 0.097
+    },
+    {
+      "file": "nmc/nmc-247253-05.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-05",
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": "nmc-247253-05",
+      "correct": true,
+      "seconds": 0.066
+    },
+    {
+      "file": "nmc/nmc-247253-06.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-06",
+      "status": "matched",
+      "candidate": "nmc-247253",
+      "candidate_part": "nmc-247253-06",
+      "correct": true,
+      "seconds": 0.089
+    },
+    {
+      "file": "nmc/nmc-252409.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.199
+    },
+    {
+      "file": "nmc/nmc-252409-01.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-01",
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": "nmc-252409-01",
+      "correct": true,
+      "seconds": 0.09
+    },
+    {
+      "file": "nmc/nmc-252409-02.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-02",
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": "nmc-252409-02",
+      "correct": true,
+      "seconds": 0.1
+    },
+    {
+      "file": "nmc/nmc-252409-03.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-03",
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": "nmc-252409-03",
+      "correct": true,
+      "seconds": 0.099
+    },
+    {
+      "file": "nmc/nmc-252409-04.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-04",
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": "nmc-252409-04",
+      "correct": true,
+      "seconds": 0.102
+    },
+    {
+      "file": "nmc/nmc-252409-05.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-05",
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": "nmc-252409-05",
+      "correct": true,
+      "seconds": 0.1
+    },
+    {
+      "file": "nmc/nmc-252409-06.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-06",
+      "status": "matched",
+      "candidate": "nmc-252409",
+      "candidate_part": "nmc-252409-06",
+      "correct": true,
+      "seconds": 0.115
+    },
+    {
+      "file": "nmc/nmc-250793.jpg",
+      "expected": "nmc-250793",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-250793",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.198
+    },
+    {
+      "file": "nmc/nmc-250793-01.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-01",
+      "status": "matched",
+      "candidate": "nmc-250793",
+      "candidate_part": "nmc-250793-01",
+      "correct": true,
+      "seconds": 0.077
+    },
+    {
+      "file": "nmc/nmc-250793-02.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-02",
+      "status": "matched",
+      "candidate": "nmc-250793",
+      "candidate_part": "nmc-250793-02",
+      "correct": true,
+      "seconds": 0.096
+    },
+    {
+      "file": "nmc/nmc-250793-03.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-03",
+      "status": "matched",
+      "candidate": "nmc-250793",
+      "candidate_part": "nmc-250793-03",
+      "correct": true,
+      "seconds": 0.059
+    },
+    {
+      "file": "nmc/nmc-250793-04.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-04",
+      "status": "matched",
+      "candidate": "nmc-250793",
+      "candidate_part": "nmc-250793-04",
+      "correct": true,
+      "seconds": 0.128
+    },
+    {
+      "file": "nmc/nmc-250793-05.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-05",
+      "status": "matched",
+      "candidate": "nmc-250793",
+      "candidate_part": "nmc-250793-05",
+      "correct": true,
+      "seconds": 0.1
+    },
+    {
+      "file": "nmc/nmc-247218.jpg",
+      "expected": "nmc-247218",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247218",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.134
+    },
+    {
+      "file": "nmc/nmc-247218-01.jpg",
+      "expected": "nmc-247218",
+      "expected_part": "nmc-247218-01",
+      "status": "matched",
+      "candidate": "nmc-247218",
+      "candidate_part": "nmc-247218-01",
+      "correct": true,
+      "seconds": 0.055
+    },
+    {
+      "file": "nmc/nmc-247218-02.jpg",
+      "expected": "nmc-247218",
+      "expected_part": "nmc-247218-02",
+      "status": "matched",
+      "candidate": "nmc-247218",
+      "candidate_part": "nmc-247218-02",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-247218-03.jpg",
+      "expected": "nmc-247218",
+      "expected_part": "nmc-247218-03",
+      "status": "matched",
+      "candidate": "nmc-247218",
+      "candidate_part": "nmc-247218-03",
+      "correct": true,
+      "seconds": 0.078
+    },
+    {
+      "file": "nmc/nmc-247218-04.jpg",
+      "expected": "nmc-247218",
+      "expected_part": "nmc-247218-04",
+      "status": "matched",
+      "candidate": "nmc-247218",
+      "candidate_part": "nmc-247218-04",
+      "correct": true,
+      "seconds": 0.052
+    },
+    {
+      "file": "nmc/nmc-247218-05.jpg",
+      "expected": "nmc-247218",
+      "expected_part": "nmc-247218-05",
+      "status": "matched",
+      "candidate": "nmc-247218",
+      "candidate_part": "nmc-247218-05",
+      "correct": true,
+      "seconds": 0.069
+    },
+    {
+      "file": "nmc/nmc-247219.jpg",
+      "expected": "nmc-247219",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247219",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.177
+    },
+    {
+      "file": "nmc/nmc-247219-01.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-01",
+      "status": "matched",
+      "candidate": "nmc-247219",
+      "candidate_part": "nmc-247219-01",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-247219-02.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-02",
+      "status": "matched",
+      "candidate": "nmc-247219",
+      "candidate_part": "nmc-247219-02",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-247219-03.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-03",
+      "status": "matched",
+      "candidate": "nmc-247219",
+      "candidate_part": "nmc-247219-03",
+      "correct": true,
+      "seconds": 0.092
+    },
+    {
+      "file": "nmc/nmc-247219-04.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-04",
+      "status": "matched",
+      "candidate": "nmc-247219",
+      "candidate_part": "nmc-247219-04",
+      "correct": true,
+      "seconds": 0.064
+    },
+    {
+      "file": "nmc/nmc-247219-05.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-05",
+      "status": "matched",
+      "candidate": "nmc-247219",
+      "candidate_part": "nmc-247219-05",
+      "correct": true,
+      "seconds": 0.044
+    },
+    {
+      "file": "nmc/nmc-247864.jpg",
+      "expected": "nmc-247864",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247864",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.125
+    },
+    {
+      "file": "nmc/nmc-247864-01.jpg",
+      "expected": "nmc-247864",
+      "expected_part": "nmc-247864-01",
+      "status": "matched",
+      "candidate": "nmc-247864",
+      "candidate_part": "nmc-247864-01",
+      "correct": true,
+      "seconds": 0.113
+    },
+    {
+      "file": "nmc/nmc-247864-02.jpg",
+      "expected": "nmc-247864",
+      "expected_part": "nmc-247864-02",
+      "status": "matched",
+      "candidate": "nmc-247864",
+      "candidate_part": "nmc-247864-02",
+      "correct": true,
+      "seconds": 0.142
+    },
+    {
+      "file": "nmc/nmc-247864-03.jpg",
+      "expected": "nmc-247864",
+      "expected_part": "nmc-247864-03",
+      "status": "matched",
+      "candidate": "nmc-247864",
+      "candidate_part": "nmc-247864-03",
+      "correct": true,
+      "seconds": 0.109
+    },
+    {
+      "file": "nmc/nmc-247864-04.jpg",
+      "expected": "nmc-247864",
+      "expected_part": "nmc-247864-04",
+      "status": "matched",
+      "candidate": "nmc-247864",
+      "candidate_part": "nmc-247864-04",
+      "correct": true,
+      "seconds": 0.111
+    },
+    {
+      "file": "nmc/nmc-247864-05.jpg",
+      "expected": "nmc-247864",
+      "expected_part": "nmc-247864-05",
+      "status": "matched",
+      "candidate": "nmc-247864",
+      "candidate_part": "nmc-247864-05",
+      "correct": true,
+      "seconds": 0.108
+    },
+    {
+      "file": "nmc/nmc-247863.jpg",
+      "expected": "nmc-247863",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247863",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.127
+    },
+    {
+      "file": "nmc/nmc-247863-01.jpg",
+      "expected": "nmc-247863",
+      "expected_part": "nmc-247863-01",
+      "status": "matched",
+      "candidate": "nmc-247863",
+      "candidate_part": "nmc-247863-01",
+      "correct": true,
+      "seconds": 0.076
+    },
+    {
+      "file": "nmc/nmc-247863-02.jpg",
+      "expected": "nmc-247863",
+      "expected_part": "nmc-247863-02",
+      "status": "matched",
+      "candidate": "nmc-247863",
+      "candidate_part": "nmc-247863-02",
+      "correct": true,
+      "seconds": 0.098
+    },
+    {
+      "file": "nmc/nmc-247863-03.jpg",
+      "expected": "nmc-247863",
+      "expected_part": "nmc-247863-03",
+      "status": "matched",
+      "candidate": "nmc-247863",
+      "candidate_part": "nmc-247863-03",
+      "correct": true,
+      "seconds": 0.089
+    },
+    {
+      "file": "nmc/nmc-247863-04.jpg",
+      "expected": "nmc-247863",
+      "expected_part": "nmc-247863-04",
+      "status": "matched",
+      "candidate": "nmc-247863",
+      "candidate_part": "nmc-247863-04",
+      "correct": true,
+      "seconds": 0.107
+    },
+    {
+      "file": "nmc/nmc-247258.jpg",
+      "expected": "nmc-247258",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247258",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.116
+    },
+    {
+      "file": "nmc/nmc-247258-01.jpg",
+      "expected": "nmc-247258",
+      "expected_part": "nmc-247258-01",
+      "status": "matched",
+      "candidate": "nmc-247258",
+      "candidate_part": "nmc-247258-01",
+      "correct": true,
+      "seconds": 0.178
+    },
+    {
+      "file": "nmc/nmc-247258-02.jpg",
+      "expected": "nmc-247258",
+      "expected_part": "nmc-247258-02",
+      "status": "matched",
+      "candidate": "nmc-247258",
+      "candidate_part": "nmc-247258-02",
+      "correct": true,
+      "seconds": 0.116
+    },
+    {
+      "file": "nmc/nmc-247258-03.jpg",
+      "expected": "nmc-247258",
+      "expected_part": "nmc-247258-03",
+      "status": "matched",
+      "candidate": "nmc-247258",
+      "candidate_part": "nmc-247258-03",
+      "correct": true,
+      "seconds": 0.106
+    },
+    {
+      "file": "nmc/nmc-247258-04.jpg",
+      "expected": "nmc-247258",
+      "expected_part": "nmc-247258-04",
+      "status": "matched",
+      "candidate": "nmc-247258",
+      "candidate_part": "nmc-247258-04",
+      "correct": true,
+      "seconds": 0.071
+    },
+    {
+      "file": "nmc/nmc-247258-05.jpg",
+      "expected": "nmc-247258",
+      "expected_part": "nmc-247258-05",
+      "status": "matched",
+      "candidate": "nmc-247258",
+      "candidate_part": "nmc-247258-05",
+      "correct": true,
+      "seconds": 0.112
+    },
+    {
+      "file": "nmc/nmc-250872.jpg",
+      "expected": "nmc-250872",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.199
+    },
+    {
+      "file": "nmc/nmc-250872-01.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-01",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-01",
+      "correct": true,
+      "seconds": 0.086
+    },
+    {
+      "file": "nmc/nmc-250872-02.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-02",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-02",
+      "correct": true,
+      "seconds": 0.077
+    },
+    {
+      "file": "nmc/nmc-250872-03.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-03",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-03",
+      "correct": true,
+      "seconds": 0.077
+    },
+    {
+      "file": "nmc/nmc-250872-04.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-04",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-04",
+      "correct": true,
+      "seconds": 0.072
+    },
+    {
+      "file": "nmc/nmc-250872-05.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-05",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-05",
+      "correct": true,
+      "seconds": 0.098
+    },
+    {
+      "file": "nmc/nmc-250872-06.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-06",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-06",
+      "correct": true,
+      "seconds": 0.082
+    },
+    {
+      "file": "nmc/nmc-250872-07.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-07",
+      "status": "matched",
+      "candidate": "nmc-250872",
+      "candidate_part": "nmc-250872-07",
+      "correct": true,
+      "seconds": 0.067
+    },
+    {
+      "file": "nmc/nmc-247375.jpg",
+      "expected": "nmc-247375",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247375",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.14
+    },
+    {
+      "file": "nmc/nmc-247375-01.jpg",
+      "expected": "nmc-247375",
+      "expected_part": "nmc-247375-01",
+      "status": "matched",
+      "candidate": "nmc-247375",
+      "candidate_part": "nmc-247375-01",
+      "correct": true,
+      "seconds": 0.034
+    },
+    {
+      "file": "nmc/nmc-247375-02.jpg",
+      "expected": "nmc-247375",
+      "expected_part": "nmc-247375-02",
+      "status": "matched",
+      "candidate": "nmc-247375",
+      "candidate_part": "nmc-247375-02",
+      "correct": true,
+      "seconds": 0.07
+    },
+    {
+      "file": "nmc/nmc-247375-03.jpg",
+      "expected": "nmc-247375",
+      "expected_part": "nmc-247375-03",
+      "status": "matched",
+      "candidate": "nmc-247375",
+      "candidate_part": "nmc-247375-03",
+      "correct": true,
+      "seconds": 0.078
+    },
+    {
+      "file": "nmc/nmc-247375-04.jpg",
+      "expected": "nmc-247375",
+      "expected_part": "nmc-247375-04",
+      "status": "matched",
+      "candidate": "nmc-247375",
+      "candidate_part": "nmc-247375-04",
+      "correct": true,
+      "seconds": 0.081
+    },
+    {
+      "file": "nmc/nmc-247375-05.jpg",
+      "expected": "nmc-247375",
+      "expected_part": "nmc-247375-05",
+      "status": "matched",
+      "candidate": "nmc-247375",
+      "candidate_part": "nmc-247375-05",
+      "correct": true,
+      "seconds": 0.068
+    },
+    {
+      "file": "nmc/nmc-27723.jpg",
+      "expected": "nmc-27723",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-27723",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.141
+    },
+    {
+      "file": "nmc/nmc-27723-01.jpg",
+      "expected": "nmc-27723",
+      "expected_part": "nmc-27723-01",
+      "status": "matched",
+      "candidate": "nmc-27723",
+      "candidate_part": "nmc-27723-01",
+      "correct": true,
+      "seconds": 0.072
+    },
+    {
+      "file": "nmc/nmc-27723-02.jpg",
+      "expected": "nmc-27723",
+      "expected_part": "nmc-27723-02",
+      "status": "matched",
+      "candidate": "nmc-27723",
+      "candidate_part": "nmc-27723-02",
+      "correct": true,
+      "seconds": 0.065
+    },
+    {
+      "file": "nmc/nmc-27723-03.jpg",
+      "expected": "nmc-27723",
+      "expected_part": "nmc-27723-03",
+      "status": "matched",
+      "candidate": "nmc-27723",
+      "candidate_part": "nmc-27723-03",
+      "correct": true,
+      "seconds": 0.066
+    },
+    {
+      "file": "nmc/nmc-27723-04.jpg",
+      "expected": "nmc-27723",
+      "expected_part": "nmc-27723-04",
+      "status": "matched",
+      "candidate": "nmc-27723",
+      "candidate_part": "nmc-27723-04",
+      "correct": true,
+      "seconds": 0.071
+    },
+    {
+      "file": "nmc/nmc-27723-05.jpg",
+      "expected": "nmc-27723",
+      "expected_part": "nmc-27723-05",
+      "status": "matched",
+      "candidate": "nmc-27723",
+      "candidate_part": "nmc-27723-05",
+      "correct": true,
+      "seconds": 0.097
+    },
+    {
+      "file": "nmc/nmc-254466.jpg",
+      "expected": "nmc-254466",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-254466",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.105
+    },
+    {
+      "file": "nmc/nmc-254466-01.jpg",
+      "expected": "nmc-254466",
+      "expected_part": "nmc-254466-01",
+      "status": "matched",
+      "candidate": "nmc-254466",
+      "candidate_part": "nmc-254466-01",
+      "correct": true,
+      "seconds": 0.078
+    },
+    {
+      "file": "nmc/nmc-254466-02.jpg",
+      "expected": "nmc-254466",
+      "expected_part": "nmc-254466-02",
+      "status": "matched",
+      "candidate": "nmc-254466",
+      "candidate_part": "nmc-254466-02",
+      "correct": true,
+      "seconds": 0.108
+    },
+    {
+      "file": "nmc/nmc-254466-03.jpg",
+      "expected": "nmc-254466",
+      "expected_part": "nmc-254466-03",
+      "status": "matched",
+      "candidate": "nmc-254466",
+      "candidate_part": "nmc-254466-03",
+      "correct": true,
+      "seconds": 0.093
+    },
+    {
+      "file": "nmc/nmc-254466-04.jpg",
+      "expected": "nmc-254466",
+      "expected_part": "nmc-254466-04",
+      "status": "matched",
+      "candidate": "nmc-254466",
+      "candidate_part": "nmc-254466-04",
+      "correct": true,
+      "seconds": 0.054
+    },
+    {
+      "file": "nmc/nmc-252308.jpg",
+      "expected": "nmc-252308",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-252308",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.12
+    },
+    {
+      "file": "nmc/nmc-252308-01.jpg",
+      "expected": "nmc-252308",
+      "expected_part": "nmc-252308-01",
+      "status": "matched",
+      "candidate": "nmc-252308",
+      "candidate_part": "nmc-252308-01",
+      "correct": true,
+      "seconds": 0.063
+    },
+    {
+      "file": "nmc/nmc-252308-02.jpg",
+      "expected": "nmc-252308",
+      "expected_part": "nmc-252308-02",
+      "status": "matched",
+      "candidate": "nmc-252308",
+      "candidate_part": "nmc-252308-02",
+      "correct": true,
+      "seconds": 0.054
+    },
+    {
+      "file": "nmc/nmc-252308-03.jpg",
+      "expected": "nmc-252308",
+      "expected_part": "nmc-252308-03",
+      "status": "matched",
+      "candidate": "nmc-252308",
+      "candidate_part": "nmc-252308-03",
+      "correct": true,
+      "seconds": 0.073
+    },
+    {
+      "file": "nmc/nmc-252308-04.jpg",
+      "expected": "nmc-252308",
+      "expected_part": "nmc-252308-04",
+      "status": "matched",
+      "candidate": "nmc-252308",
+      "candidate_part": "nmc-252308-04",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-252308-05.jpg",
+      "expected": "nmc-252308",
+      "expected_part": "nmc-252308-05",
+      "status": "matched",
+      "candidate": "nmc-252308",
+      "candidate_part": "nmc-252308-05",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-24680.jpg",
+      "expected": "nmc-24680",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-24680",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.12
+    },
+    {
+      "file": "nmc/nmc-24680-01.jpg",
+      "expected": "nmc-24680",
+      "expected_part": "nmc-24680-01",
+      "status": "matched",
+      "candidate": "nmc-24680",
+      "candidate_part": "nmc-24680-01",
+      "correct": true,
+      "seconds": 0.051
+    },
+    {
+      "file": "nmc/nmc-24680-02.jpg",
+      "expected": "nmc-24680",
+      "expected_part": "nmc-24680-02",
+      "status": "matched",
+      "candidate": "nmc-24680",
+      "candidate_part": "nmc-24680-02",
+      "correct": true,
+      "seconds": 0.038
+    },
+    {
+      "file": "nmc/nmc-24680-03.jpg",
+      "expected": "nmc-24680",
+      "expected_part": "nmc-24680-03",
+      "status": "matched",
+      "candidate": "nmc-24680",
+      "candidate_part": "nmc-24680-03",
+      "correct": true,
+      "seconds": 0.051
+    },
+    {
+      "file": "nmc/nmc-24680-04.jpg",
+      "expected": "nmc-24680",
+      "expected_part": "nmc-24680-04",
+      "status": "matched",
+      "candidate": "nmc-24680",
+      "candidate_part": "nmc-24680-04",
+      "correct": true,
+      "seconds": 0.038
+    },
+    {
+      "file": "nmc/nmc-257497.jpg",
+      "expected": "nmc-257497",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-257497",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.124
+    },
+    {
+      "file": "nmc/nmc-257497-01.jpg",
+      "expected": "nmc-257497",
+      "expected_part": "nmc-257497-01",
+      "status": "matched",
+      "candidate": "nmc-257497",
+      "candidate_part": "nmc-257497-01",
+      "correct": true,
+      "seconds": 0.1
+    },
+    {
+      "file": "nmc/nmc-257497-02.jpg",
+      "expected": "nmc-257497",
+      "expected_part": "nmc-257497-02",
+      "status": "matched",
+      "candidate": "nmc-257497",
+      "candidate_part": "nmc-257497-02",
+      "correct": true,
+      "seconds": 0.111
+    },
+    {
+      "file": "nmc/nmc-257497-03.jpg",
+      "expected": "nmc-257497",
+      "expected_part": "nmc-257497-03",
+      "status": "matched",
+      "candidate": "nmc-257497",
+      "candidate_part": "nmc-257497-03",
+      "correct": true,
+      "seconds": 0.103
+    },
+    {
+      "file": "nmc/nmc-257497-04.jpg",
+      "expected": "nmc-257497",
+      "expected_part": "nmc-257497-04",
+      "status": "matched",
+      "candidate": "nmc-257497",
+      "candidate_part": "nmc-257497-04",
+      "correct": true,
+      "seconds": 0.109
+    },
+    {
+      "file": "nmc/nmc-257497-05.jpg",
+      "expected": "nmc-257497",
+      "expected_part": "nmc-257497-05",
+      "status": "matched",
+      "candidate": "nmc-257497",
+      "candidate_part": "nmc-257497-05",
+      "correct": true,
+      "seconds": 0.118
+    },
+    {
+      "file": "nmc/nmc-257496.jpg",
+      "expected": "nmc-257496",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-257496",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.125
+    },
+    {
+      "file": "nmc/nmc-257496-01.jpg",
+      "expected": "nmc-257496",
+      "expected_part": "nmc-257496-01",
+      "status": "matched",
+      "candidate": "nmc-257496",
+      "candidate_part": "nmc-257496-01",
+      "correct": true,
+      "seconds": 0.126
+    },
+    {
+      "file": "nmc/nmc-257496-02.jpg",
+      "expected": "nmc-257496",
+      "expected_part": "nmc-257496-02",
+      "status": "matched",
+      "candidate": "nmc-257496",
+      "candidate_part": "nmc-257496-02",
+      "correct": true,
+      "seconds": 0.089
+    },
+    {
+      "file": "nmc/nmc-257496-03.jpg",
+      "expected": "nmc-257496",
+      "expected_part": "nmc-257496-03",
+      "status": "matched",
+      "candidate": "nmc-257496",
+      "candidate_part": "nmc-257496-03",
+      "correct": true,
+      "seconds": 0.104
+    },
+    {
+      "file": "nmc/nmc-257496-04.jpg",
+      "expected": "nmc-257496",
+      "expected_part": "nmc-257496-04",
+      "status": "matched",
+      "candidate": "nmc-257496",
+      "candidate_part": "nmc-257496-04",
+      "correct": true,
+      "seconds": 0.089
+    },
+    {
+      "file": "nmc/nmc-257496-05.jpg",
+      "expected": "nmc-257496",
+      "expected_part": "nmc-257496-05",
+      "status": "matched",
+      "candidate": "nmc-257496",
+      "candidate_part": "nmc-257496-05",
+      "correct": true,
+      "seconds": 0.092
+    },
+    {
+      "file": "nmc/nmc-251852.jpg",
+      "expected": "nmc-251852",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-251852",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.172
+    },
+    {
+      "file": "nmc/nmc-251852-01.jpg",
+      "expected": "nmc-251852",
+      "expected_part": "nmc-251852-01",
+      "status": "matched",
+      "candidate": "nmc-251852",
+      "candidate_part": "nmc-251852-01",
+      "correct": true,
+      "seconds": 0.073
+    },
+    {
+      "file": "nmc/nmc-251852-02.jpg",
+      "expected": "nmc-251852",
+      "expected_part": "nmc-251852-02",
+      "status": "matched",
+      "candidate": "nmc-251852",
+      "candidate_part": "nmc-251852-02",
+      "correct": true,
+      "seconds": 0.068
+    },
+    {
+      "file": "nmc/nmc-251852-03.jpg",
+      "expected": "nmc-251852",
+      "expected_part": "nmc-251852-03",
+      "status": "matched",
+      "candidate": "nmc-251852",
+      "candidate_part": "nmc-251852-03",
+      "correct": true,
+      "seconds": 0.038
+    },
+    {
+      "file": "nmc/nmc-251852-04.jpg",
+      "expected": "nmc-251852",
+      "expected_part": "nmc-251852-04",
+      "status": "matched",
+      "candidate": "nmc-251852",
+      "candidate_part": "nmc-251852-04",
+      "correct": true,
+      "seconds": 0.065
+    },
+    {
+      "file": "nmc/nmc-250965.jpg",
+      "expected": "nmc-250965",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.163
+    },
+    {
+      "file": "nmc/nmc-250965-01.jpg",
+      "expected": "nmc-250965",
+      "expected_part": "nmc-250965-01",
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": "nmc-250965-01",
+      "correct": true,
+      "seconds": 0.067
+    },
+    {
+      "file": "nmc/nmc-250965-02.jpg",
+      "expected": "nmc-250965",
+      "expected_part": "nmc-250965-02",
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": "nmc-250965-02",
+      "correct": true,
+      "seconds": 0.055
+    },
+    {
+      "file": "nmc/nmc-250965-03.jpg",
+      "expected": "nmc-250965",
+      "expected_part": "nmc-250965-03",
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": "nmc-250965-03",
+      "correct": true,
+      "seconds": 0.073
+    },
+    {
+      "file": "nmc/nmc-250965-04.jpg",
+      "expected": "nmc-250965",
+      "expected_part": "nmc-250965-04",
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": "nmc-250965-04",
+      "correct": true,
+      "seconds": 0.088
+    },
+    {
+      "file": "nmc/nmc-250965-05.jpg",
+      "expected": "nmc-250965",
+      "expected_part": "nmc-250965-05",
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": "nmc-250965-05",
+      "correct": true,
+      "seconds": 0.055
+    },
+    {
+      "file": "nmc/nmc-250965-06.jpg",
+      "expected": "nmc-250965",
+      "expected_part": "nmc-250965-06",
+      "status": "matched",
+      "candidate": "nmc-250965",
+      "candidate_part": "nmc-250965-06",
+      "correct": true,
+      "seconds": 0.085
+    },
+    {
+      "file": "nmc/nmc-247861.jpg",
+      "expected": "nmc-247861",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247861",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.126
+    },
+    {
+      "file": "nmc/nmc-247861-01.jpg",
+      "expected": "nmc-247861",
+      "expected_part": "nmc-247861-01",
+      "status": "matched",
+      "candidate": "nmc-247861",
+      "candidate_part": "nmc-247861-01",
+      "correct": true,
+      "seconds": 0.067
+    },
+    {
+      "file": "nmc/nmc-247861-02.jpg",
+      "expected": "nmc-247861",
+      "expected_part": "nmc-247861-02",
+      "status": "matched",
+      "candidate": "nmc-247861",
+      "candidate_part": "nmc-247861-02",
+      "correct": true,
+      "seconds": 0.064
+    },
+    {
+      "file": "nmc/nmc-247861-03.jpg",
+      "expected": "nmc-247861",
+      "expected_part": "nmc-247861-03",
+      "status": "matched",
+      "candidate": "nmc-247861",
+      "candidate_part": "nmc-247861-03",
+      "correct": true,
+      "seconds": 0.059
+    },
+    {
+      "file": "nmc/nmc-247861-04.jpg",
+      "expected": "nmc-247861",
+      "expected_part": "nmc-247861-04",
+      "status": "matched",
+      "candidate": "nmc-247861",
+      "candidate_part": "nmc-247861-04",
+      "correct": true,
+      "seconds": 0.031
+    },
+    {
+      "file": "nmc/nmc-247861-05.jpg",
+      "expected": "nmc-247861",
+      "expected_part": "nmc-247861-05",
+      "status": "matched",
+      "candidate": "nmc-247861",
+      "candidate_part": "nmc-247861-05",
+      "correct": true,
+      "seconds": 0.044
+    },
+    {
+      "file": "nmc/nmc-249763.jpg",
+      "expected": "nmc-249763",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249763",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.144
+    },
+    {
+      "file": "nmc/nmc-249763-01.jpg",
+      "expected": "nmc-249763",
+      "expected_part": "nmc-249763-01",
+      "status": "matched",
+      "candidate": "nmc-249763",
+      "candidate_part": "nmc-249763-01",
+      "correct": true,
+      "seconds": 0.078
+    },
+    {
+      "file": "nmc/nmc-249763-02.jpg",
+      "expected": "nmc-249763",
+      "expected_part": "nmc-249763-02",
+      "status": "matched",
+      "candidate": "nmc-249763",
+      "candidate_part": "nmc-249763-02",
+      "correct": true,
+      "seconds": 0.084
+    },
+    {
+      "file": "nmc/nmc-249763-03.jpg",
+      "expected": "nmc-249763",
+      "expected_part": "nmc-249763-03",
+      "status": "matched",
+      "candidate": "nmc-249763",
+      "candidate_part": "nmc-249763-03",
+      "correct": true,
+      "seconds": 0.088
+    },
+    {
+      "file": "nmc/nmc-249763-04.jpg",
+      "expected": "nmc-249763",
+      "expected_part": "nmc-249763-04",
+      "status": "matched",
+      "candidate": "nmc-249763",
+      "candidate_part": "nmc-249763-04",
+      "correct": true,
+      "seconds": 0.101
+    },
+    {
+      "file": "nmc/nmc-249763-05.jpg",
+      "expected": "nmc-249763",
+      "expected_part": "nmc-249763-05",
+      "status": "matched",
+      "candidate": "nmc-249763",
+      "candidate_part": "nmc-249763-05",
+      "correct": true,
+      "seconds": 0.065
+    },
+    {
+      "file": "nmc/nmc-252333.jpg",
+      "expected": "nmc-252333",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.162
+    },
+    {
+      "file": "nmc/nmc-252333-01.jpg",
+      "expected": "nmc-252333",
+      "expected_part": "nmc-252333-01",
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": "nmc-252333-01",
+      "correct": true,
+      "seconds": 0.082
+    },
+    {
+      "file": "nmc/nmc-252333-02.jpg",
+      "expected": "nmc-252333",
+      "expected_part": "nmc-252333-02",
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": "nmc-252333-02",
+      "correct": true,
+      "seconds": 0.073
+    },
+    {
+      "file": "nmc/nmc-252333-03.jpg",
+      "expected": "nmc-252333",
+      "expected_part": "nmc-252333-03",
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": "nmc-252333-03",
+      "correct": true,
+      "seconds": 0.058
+    },
+    {
+      "file": "nmc/nmc-252333-04.jpg",
+      "expected": "nmc-252333",
+      "expected_part": "nmc-252333-04",
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": "nmc-252333-04",
+      "correct": true,
+      "seconds": 0.086
+    },
+    {
+      "file": "nmc/nmc-252333-05.jpg",
+      "expected": "nmc-252333",
+      "expected_part": "nmc-252333-05",
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": "nmc-252333-05",
+      "correct": true,
+      "seconds": 0.087
+    },
+    {
+      "file": "nmc/nmc-252333-06.jpg",
+      "expected": "nmc-252333",
+      "expected_part": "nmc-252333-06",
+      "status": "matched",
+      "candidate": "nmc-252333",
+      "candidate_part": "nmc-252333-06",
+      "correct": true,
+      "seconds": 0.058
+    },
+    {
+      "file": "nmc/nmc-252323.jpg",
+      "expected": "nmc-252323",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-252323",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.126
+    },
+    {
+      "file": "nmc/nmc-252323-01.jpg",
+      "expected": "nmc-252323",
+      "expected_part": "nmc-252323-01",
+      "status": "matched",
+      "candidate": "nmc-252323",
+      "candidate_part": "nmc-252323-01",
+      "correct": true,
+      "seconds": 0.102
+    },
+    {
+      "file": "nmc/nmc-252323-02.jpg",
+      "expected": "nmc-252323",
+      "expected_part": "nmc-252323-02",
+      "status": "matched",
+      "candidate": "nmc-252323",
+      "candidate_part": "nmc-252323-02",
+      "correct": true,
+      "seconds": 0.101
+    },
+    {
+      "file": "nmc/nmc-252323-03.jpg",
+      "expected": "nmc-252323",
+      "expected_part": "nmc-252323-03",
+      "status": "matched",
+      "candidate": "nmc-252323",
+      "candidate_part": "nmc-252323-03",
+      "correct": true,
+      "seconds": 0.084
+    },
+    {
+      "file": "nmc/nmc-252323-04.jpg",
+      "expected": "nmc-252323",
+      "expected_part": "nmc-252323-04",
+      "status": "matched",
+      "candidate": "nmc-252323",
+      "candidate_part": "nmc-252323-04",
+      "correct": true,
+      "seconds": 0.089
+    },
+    {
+      "file": "nmc/nmc-252323-05.jpg",
+      "expected": "nmc-252323",
+      "expected_part": "nmc-252323-05",
+      "status": "matched",
+      "candidate": "nmc-252323",
+      "candidate_part": "nmc-252323-05",
+      "correct": true,
+      "seconds": 0.067
+    },
+    {
+      "file": "nmc/nmc-252195.jpg",
+      "expected": "nmc-252195",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-252195",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.17
+    },
+    {
+      "file": "nmc/nmc-252195-01.jpg",
+      "expected": "nmc-252195",
+      "expected_part": "nmc-252195-01",
+      "status": "matched",
+      "candidate": "nmc-252195",
+      "candidate_part": "nmc-252195-01",
+      "correct": true,
+      "seconds": 0.102
+    },
+    {
+      "file": "nmc/nmc-252195-02.jpg",
+      "expected": "nmc-252195",
+      "expected_part": "nmc-252195-02",
+      "status": "matched",
+      "candidate": "nmc-252195",
+      "candidate_part": "nmc-252195-02",
+      "correct": true,
+      "seconds": 0.083
+    },
+    {
+      "file": "nmc/nmc-252195-03.jpg",
+      "expected": "nmc-252195",
+      "expected_part": "nmc-252195-03",
+      "status": "matched",
+      "candidate": "nmc-252195",
+      "candidate_part": "nmc-252195-03",
+      "correct": true,
+      "seconds": 0.083
+    },
+    {
+      "file": "nmc/nmc-252195-04.jpg",
+      "expected": "nmc-252195",
+      "expected_part": "nmc-252195-04",
+      "status": "matched",
+      "candidate": "nmc-252195",
+      "candidate_part": "nmc-252195-04",
+      "correct": true,
+      "seconds": 0.121
+    },
+    {
+      "file": "nmc/nmc-252195-05.jpg",
+      "expected": "nmc-252195",
+      "expected_part": "nmc-252195-05",
+      "status": "matched",
+      "candidate": "nmc-252195",
+      "candidate_part": "nmc-252195-05",
+      "correct": true,
+      "seconds": 0.1
+    },
+    {
+      "file": "nmc/nmc-251987.jpg",
+      "expected": "nmc-251987",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-251987",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-251987-01.jpg",
+      "expected": "nmc-251987",
+      "expected_part": "nmc-251987-01",
+      "status": "matched",
+      "candidate": "nmc-251987",
+      "candidate_part": "nmc-251987-01",
+      "correct": true,
+      "seconds": 0.085
+    },
+    {
+      "file": "nmc/nmc-251987-02.jpg",
+      "expected": "nmc-251987",
+      "expected_part": "nmc-251987-02",
+      "status": "matched",
+      "candidate": "nmc-251987",
+      "candidate_part": "nmc-251987-02",
+      "correct": true,
+      "seconds": 0.083
+    },
+    {
+      "file": "nmc/nmc-251987-03.jpg",
+      "expected": "nmc-251987",
+      "expected_part": "nmc-251987-03",
+      "status": "matched",
+      "candidate": "nmc-251987",
+      "candidate_part": "nmc-251987-03",
+      "correct": true,
+      "seconds": 0.07
+    },
+    {
+      "file": "nmc/nmc-251987-04.jpg",
+      "expected": "nmc-251987",
+      "expected_part": "nmc-251987-04",
+      "status": "matched",
+      "candidate": "nmc-251987",
+      "candidate_part": "nmc-251987-04",
+      "correct": true,
+      "seconds": 0.091
+    },
+    {
+      "file": "nmc/nmc-251987-05.jpg",
+      "expected": "nmc-251987",
+      "expected_part": "nmc-251987-05",
+      "status": "matched",
+      "candidate": "nmc-251987",
+      "candidate_part": "nmc-251987-05",
+      "correct": true,
+      "seconds": 0.092
+    },
+    {
+      "file": "nmc/nmc-251979.jpg",
+      "expected": "nmc-251979",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.103
+    },
+    {
+      "file": "nmc/nmc-251979-01.jpg",
+      "expected": "nmc-251979",
+      "expected_part": "nmc-251979-01",
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": "nmc-251979-01",
+      "correct": true,
+      "seconds": 0.074
+    },
+    {
+      "file": "nmc/nmc-251979-02.jpg",
+      "expected": "nmc-251979",
+      "expected_part": "nmc-251979-02",
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": "nmc-251979-02",
+      "correct": true,
+      "seconds": 0.081
+    },
+    {
+      "file": "nmc/nmc-251979-03.jpg",
+      "expected": "nmc-251979",
+      "expected_part": "nmc-251979-03",
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": "nmc-251979-03",
+      "correct": true,
+      "seconds": 0.096
+    },
+    {
+      "file": "nmc/nmc-251979-04.jpg",
+      "expected": "nmc-251979",
+      "expected_part": "nmc-251979-04",
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": "nmc-251979-04",
+      "correct": true,
+      "seconds": 0.07
+    },
+    {
+      "file": "nmc/nmc-251979-05.jpg",
+      "expected": "nmc-251979",
+      "expected_part": "nmc-251979-05",
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": "nmc-251979-05",
+      "correct": true,
+      "seconds": 0.082
+    },
+    {
+      "file": "nmc/nmc-251979-06.jpg",
+      "expected": "nmc-251979",
+      "expected_part": "nmc-251979-06",
+      "status": "matched",
+      "candidate": "nmc-251979",
+      "candidate_part": "nmc-251979-06",
+      "correct": true,
+      "seconds": 0.103
+    },
+    {
+      "file": "nmc/nmc-251843.jpg",
+      "expected": "nmc-251843",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-251843",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.128
+    },
+    {
+      "file": "nmc/nmc-251843-01.jpg",
+      "expected": "nmc-251843",
+      "expected_part": "nmc-251843-01",
+      "status": "matched",
+      "candidate": "nmc-251843",
+      "candidate_part": "nmc-251843-01",
+      "correct": true,
+      "seconds": 0.102
+    },
+    {
+      "file": "nmc/nmc-251843-02.jpg",
+      "expected": "nmc-251843",
+      "expected_part": "nmc-251843-02",
+      "status": "matched",
+      "candidate": "nmc-251843",
+      "candidate_part": "nmc-251843-02",
+      "correct": true,
+      "seconds": 0.118
+    },
+    {
+      "file": "nmc/nmc-251843-03.jpg",
+      "expected": "nmc-251843",
+      "expected_part": "nmc-251843-03",
+      "status": "matched",
+      "candidate": "nmc-251843",
+      "candidate_part": "nmc-251843-03",
+      "correct": true,
+      "seconds": 0.115
+    },
+    {
+      "file": "nmc/nmc-251843-04.jpg",
+      "expected": "nmc-251843",
+      "expected_part": "nmc-251843-04",
+      "status": "matched",
+      "candidate": "nmc-251843",
+      "candidate_part": "nmc-251843-04",
+      "correct": true,
+      "seconds": 0.095
+    },
+    {
+      "file": "nmc/nmc-251843-05.jpg",
+      "expected": "nmc-251843",
+      "expected_part": "nmc-251843-05",
+      "status": "matched",
+      "candidate": "nmc-251843",
+      "candidate_part": "nmc-251843-05",
+      "correct": true,
+      "seconds": 0.101
+    },
+    {
+      "file": "nmc/nmc-247862.jpg",
+      "expected": "nmc-247862",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.132
+    },
+    {
+      "file": "nmc/nmc-247862-01.jpg",
+      "expected": "nmc-247862",
+      "expected_part": "nmc-247862-01",
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": "nmc-247862-01",
+      "correct": true,
+      "seconds": 0.086
+    },
+    {
+      "file": "nmc/nmc-247862-02.jpg",
+      "expected": "nmc-247862",
+      "expected_part": "nmc-247862-02",
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": "nmc-247862-02",
+      "correct": true,
+      "seconds": 0.105
+    },
+    {
+      "file": "nmc/nmc-247862-03.jpg",
+      "expected": "nmc-247862",
+      "expected_part": "nmc-247862-03",
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": "nmc-247862-03",
+      "correct": true,
+      "seconds": 0.079
+    },
+    {
+      "file": "nmc/nmc-247862-04.jpg",
+      "expected": "nmc-247862",
+      "expected_part": "nmc-247862-04",
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": "nmc-247862-04",
+      "correct": true,
+      "seconds": 0.076
+    },
+    {
+      "file": "nmc/nmc-247862-05.jpg",
+      "expected": "nmc-247862",
+      "expected_part": "nmc-247862-05",
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": "nmc-247862-05",
+      "correct": true,
+      "seconds": 0.087
+    },
+    {
+      "file": "nmc/nmc-247862-06.jpg",
+      "expected": "nmc-247862",
+      "expected_part": "nmc-247862-06",
+      "status": "matched",
+      "candidate": "nmc-247862",
+      "candidate_part": "nmc-247862-06",
+      "correct": true,
+      "seconds": 0.065
+    },
+    {
+      "file": "nmc/nmc-247238.jpg",
+      "expected": "nmc-247238",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247238",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.152
+    },
+    {
+      "file": "nmc/nmc-247238-01.jpg",
+      "expected": "nmc-247238",
+      "expected_part": "nmc-247238-01",
+      "status": "matched",
+      "candidate": "nmc-247238",
+      "candidate_part": "nmc-247238-01",
+      "correct": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "nmc/nmc-247238-02.jpg",
+      "expected": "nmc-247238",
+      "expected_part": "nmc-247238-02",
+      "status": "matched",
+      "candidate": "nmc-247238",
+      "candidate_part": "nmc-247238-02",
+      "correct": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "nmc/nmc-247238-03.jpg",
+      "expected": "nmc-247238",
+      "expected_part": "nmc-247238-03",
+      "status": "matched",
+      "candidate": "nmc-247238",
+      "candidate_part": "nmc-247238-03",
+      "correct": true,
+      "seconds": 0.139
+    },
+    {
+      "file": "nmc/nmc-247238-04.jpg",
+      "expected": "nmc-247238",
+      "expected_part": "nmc-247238-04",
+      "status": "matched",
+      "candidate": "nmc-247238",
+      "candidate_part": "nmc-247238-04",
+      "correct": true,
+      "seconds": 0.073
+    },
+    {
+      "file": "nmc/nmc-247238-05.jpg",
+      "expected": "nmc-247238",
+      "expected_part": "nmc-247238-05",
+      "status": "matched",
+      "candidate": "nmc-247238",
+      "candidate_part": "nmc-247238-05",
+      "correct": true,
+      "seconds": 0.085
+    },
+    {
+      "file": "nmc/nmc-247236.jpg",
+      "expected": "nmc-247236",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247236",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.13
+    },
+    {
+      "file": "nmc/nmc-247236-01.jpg",
+      "expected": "nmc-247236",
+      "expected_part": "nmc-247236-01",
+      "status": "matched",
+      "candidate": "nmc-247236",
+      "candidate_part": "nmc-247236-01",
+      "correct": true,
+      "seconds": 0.03
+    },
+    {
+      "file": "nmc/nmc-247236-02.jpg",
+      "expected": "nmc-247236",
+      "expected_part": "nmc-247236-02",
+      "status": "matched",
+      "candidate": "nmc-247236",
+      "candidate_part": "nmc-247236-02",
+      "correct": true,
+      "seconds": 0.041
+    },
+    {
+      "file": "nmc/nmc-247236-03.jpg",
+      "expected": "nmc-247236",
+      "expected_part": "nmc-247236-03",
+      "status": "matched",
+      "candidate": "nmc-247236",
+      "candidate_part": "nmc-247236-03",
+      "correct": true,
+      "seconds": 0.035
+    },
+    {
+      "file": "nmc/nmc-247236-04.jpg",
+      "expected": "nmc-247236",
+      "expected_part": "nmc-247236-04",
+      "status": "matched",
+      "candidate": "nmc-247236",
+      "candidate_part": "nmc-247236-04",
+      "correct": true,
+      "seconds": 0.025
+    },
+    {
+      "file": "nmc/nmc-247236-05.jpg",
+      "expected": "nmc-247236",
+      "expected_part": "nmc-247236-05",
+      "status": "matched",
+      "candidate": "nmc-247236",
+      "candidate_part": "nmc-247236-05",
+      "correct": true,
+      "seconds": 0.053
+    },
+    {
+      "file": "nmc/nmc-247242.jpg",
+      "expected": "nmc-247242",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-247242",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.144
+    },
+    {
+      "file": "nmc/nmc-247242-01.jpg",
+      "expected": "nmc-247242",
+      "expected_part": "nmc-247242-01",
+      "status": "matched",
+      "candidate": "nmc-247242",
+      "candidate_part": "nmc-247242-01",
+      "correct": true,
+      "seconds": 0.105
+    },
+    {
+      "file": "nmc/nmc-247242-02.jpg",
+      "expected": "nmc-247242",
+      "expected_part": "nmc-247242-02",
+      "status": "matched",
+      "candidate": "nmc-247242",
+      "candidate_part": "nmc-247242-02",
+      "correct": true,
+      "seconds": 0.11
+    },
+    {
+      "file": "nmc/nmc-247242-03.jpg",
+      "expected": "nmc-247242",
+      "expected_part": "nmc-247242-03",
+      "status": "matched",
+      "candidate": "nmc-247242",
+      "candidate_part": "nmc-247242-03",
+      "correct": true,
+      "seconds": 0.081
+    },
+    {
+      "file": "nmc/nmc-247242-04.jpg",
+      "expected": "nmc-247242",
+      "expected_part": "nmc-247242-04",
+      "status": "matched",
+      "candidate": "nmc-247242",
+      "candidate_part": "nmc-247242-04",
+      "correct": true,
+      "seconds": 0.079
+    },
+    {
+      "file": "nmc/nmc-247242-05.jpg",
+      "expected": "nmc-247242",
+      "expected_part": "nmc-247242-05",
+      "status": "matched",
+      "candidate": "nmc-247242",
+      "candidate_part": "nmc-247242-05",
+      "correct": true,
+      "seconds": 0.103
+    },
+    {
+      "file": "nmc/nmc-249724.jpg",
+      "expected": "nmc-249724",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.164
+    },
+    {
+      "file": "nmc/nmc-249724-01.jpg",
+      "expected": "nmc-249724",
+      "expected_part": "nmc-249724-01",
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": "nmc-249724-01",
+      "correct": true,
+      "seconds": 0.123
+    },
+    {
+      "file": "nmc/nmc-249724-02.jpg",
+      "expected": "nmc-249724",
+      "expected_part": "nmc-249724-02",
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": "nmc-249724-02",
+      "correct": true,
+      "seconds": 0.105
+    },
+    {
+      "file": "nmc/nmc-249724-03.jpg",
+      "expected": "nmc-249724",
+      "expected_part": "nmc-249724-03",
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": "nmc-249724-03",
+      "correct": true,
+      "seconds": 0.093
+    },
+    {
+      "file": "nmc/nmc-249724-04.jpg",
+      "expected": "nmc-249724",
+      "expected_part": "nmc-249724-04",
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": "nmc-249724-04",
+      "correct": true,
+      "seconds": 0.114
+    },
+    {
+      "file": "nmc/nmc-249724-05.jpg",
+      "expected": "nmc-249724",
+      "expected_part": "nmc-249724-05",
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": "nmc-249724-05",
+      "correct": true,
+      "seconds": 0.146
+    },
+    {
+      "file": "nmc/nmc-249724-06.jpg",
+      "expected": "nmc-249724",
+      "expected_part": "nmc-249724-06",
+      "status": "matched",
+      "candidate": "nmc-249724",
+      "candidate_part": "nmc-249724-06",
+      "correct": true,
+      "seconds": 0.106
+    },
+    {
+      "file": "nmc/nmc-249729.jpg",
+      "expected": "nmc-249729",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249729",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.103
+    },
+    {
+      "file": "nmc/nmc-249729-01.jpg",
+      "expected": "nmc-249729",
+      "expected_part": "nmc-249729-01",
+      "status": "matched",
+      "candidate": "nmc-249729",
+      "candidate_part": "nmc-249729-01",
+      "correct": true,
+      "seconds": 0.065
+    },
+    {
+      "file": "nmc/nmc-249729-02.jpg",
+      "expected": "nmc-249729",
+      "expected_part": "nmc-249729-02",
+      "status": "matched",
+      "candidate": "nmc-249729",
+      "candidate_part": "nmc-249729-02",
+      "correct": true,
+      "seconds": 0.042
+    },
+    {
+      "file": "nmc/nmc-249729-03.jpg",
+      "expected": "nmc-249729",
+      "expected_part": "nmc-249729-03",
+      "status": "matched",
+      "candidate": "nmc-249729",
+      "candidate_part": "nmc-249729-03",
+      "correct": true,
+      "seconds": 0.046
+    },
+    {
+      "file": "nmc/nmc-249729-04.jpg",
+      "expected": "nmc-249729",
+      "expected_part": "nmc-249729-04",
+      "status": "matched",
+      "candidate": "nmc-249729",
+      "candidate_part": "nmc-249729-04",
+      "correct": true,
+      "seconds": 0.076
+    },
+    {
+      "file": "nmc/nmc-249730.jpg",
+      "expected": "nmc-249730",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249730",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.112
+    },
+    {
+      "file": "nmc/nmc-249730-01.jpg",
+      "expected": "nmc-249730",
+      "expected_part": "nmc-249730-01",
+      "status": "matched",
+      "candidate": "nmc-249730",
+      "candidate_part": "nmc-249730-01",
+      "correct": true,
+      "seconds": 0.054
+    },
+    {
+      "file": "nmc/nmc-249730-02.jpg",
+      "expected": "nmc-249730",
+      "expected_part": "nmc-249730-02",
+      "status": "matched",
+      "candidate": "nmc-249730",
+      "candidate_part": "nmc-249730-02",
+      "correct": true,
+      "seconds": 0.056
+    },
+    {
+      "file": "nmc/nmc-249730-03.jpg",
+      "expected": "nmc-249730",
+      "expected_part": "nmc-249730-03",
+      "status": "matched",
+      "candidate": "nmc-249730",
+      "candidate_part": "nmc-249730-03",
+      "correct": true,
+      "seconds": 0.055
+    },
+    {
+      "file": "nmc/nmc-249730-04.jpg",
+      "expected": "nmc-249730",
+      "expected_part": "nmc-249730-04",
+      "status": "matched",
+      "candidate": "nmc-249730",
+      "candidate_part": "nmc-249730-04",
+      "correct": true,
+      "seconds": 0.027
+    },
+    {
+      "file": "nmc/nmc-249730-05.jpg",
+      "expected": "nmc-249730",
+      "expected_part": "nmc-249730-05",
+      "status": "matched",
+      "candidate": "nmc-249730",
+      "candidate_part": "nmc-249730-05",
+      "correct": true,
+      "seconds": 0.076
+    },
+    {
+      "file": "nmc/nmc-249731.jpg",
+      "expected": "nmc-249731",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249731",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.116
+    },
+    {
+      "file": "nmc/nmc-249731-01.jpg",
+      "expected": "nmc-249731",
+      "expected_part": "nmc-249731-01",
+      "status": "matched",
+      "candidate": "nmc-249731",
+      "candidate_part": "nmc-249731-01",
+      "correct": true,
+      "seconds": 0.069
+    },
+    {
+      "file": "nmc/nmc-249731-02.jpg",
+      "expected": "nmc-249731",
+      "expected_part": "nmc-249731-02",
+      "status": "matched",
+      "candidate": "nmc-249731",
+      "candidate_part": "nmc-249731-02",
+      "correct": true,
+      "seconds": 0.076
+    },
+    {
+      "file": "nmc/nmc-249731-03.jpg",
+      "expected": "nmc-249731",
+      "expected_part": "nmc-249731-03",
+      "status": "matched",
+      "candidate": "nmc-249731",
+      "candidate_part": "nmc-249731-03",
+      "correct": true,
+      "seconds": 0.066
+    },
+    {
+      "file": "nmc/nmc-249731-04.jpg",
+      "expected": "nmc-249731",
+      "expected_part": "nmc-249731-04",
+      "status": "matched",
+      "candidate": "nmc-249731",
+      "candidate_part": "nmc-249731-04",
+      "correct": true,
+      "seconds": 0.058
+    },
+    {
+      "file": "nmc/nmc-249731-05.jpg",
+      "expected": "nmc-249731",
+      "expected_part": "nmc-249731-05",
+      "status": "matched",
+      "candidate": "nmc-249731",
+      "candidate_part": "nmc-249731-05",
+      "correct": true,
+      "seconds": 0.064
+    },
+    {
+      "file": "nmc/nmc-249871.jpg",
+      "expected": "nmc-249871",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.105
+    },
+    {
+      "file": "nmc/nmc-249871-01.jpg",
+      "expected": "nmc-249871",
+      "expected_part": "nmc-249871-01",
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": "nmc-249871-01",
+      "correct": true,
+      "seconds": 0.086
+    },
+    {
+      "file": "nmc/nmc-249871-02.jpg",
+      "expected": "nmc-249871",
+      "expected_part": "nmc-249871-02",
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": "nmc-249871-02",
+      "correct": true,
+      "seconds": 0.064
+    },
+    {
+      "file": "nmc/nmc-249871-03.jpg",
+      "expected": "nmc-249871",
+      "expected_part": "nmc-249871-03",
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": "nmc-249871-03",
+      "correct": true,
+      "seconds": 0.098
+    },
+    {
+      "file": "nmc/nmc-249871-04.jpg",
+      "expected": "nmc-249871",
+      "expected_part": "nmc-249871-04",
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": "nmc-249871-04",
+      "correct": true,
+      "seconds": 0.09
+    },
+    {
+      "file": "nmc/nmc-249871-05.jpg",
+      "expected": "nmc-249871",
+      "expected_part": "nmc-249871-05",
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": "nmc-249871-05",
+      "correct": true,
+      "seconds": 0.084
+    },
+    {
+      "file": "nmc/nmc-249871-06.jpg",
+      "expected": "nmc-249871",
+      "expected_part": "nmc-249871-06",
+      "status": "matched",
+      "candidate": "nmc-249871",
+      "candidate_part": "nmc-249871-06",
+      "correct": true,
+      "seconds": 0.081
+    },
+    {
+      "file": "nmc/nmc-249870.jpg",
+      "expected": "nmc-249870",
+      "expected_part": null,
+      "status": "matched",
+      "candidate": "nmc-249870",
+      "candidate_part": null,
+      "correct": true,
+      "seconds": 0.149
+    },
+    {
+      "file": "nmc/nmc-249870-01.jpg",
+      "expected": "nmc-249870",
+      "expected_part": "nmc-249870-01",
+      "status": "matched",
+      "candidate": "nmc-249870",
+      "candidate_part": "nmc-249870-01",
+      "correct": true,
+      "seconds": 0.113
+    },
+    {
+      "file": "nmc/nmc-249870-02.jpg",
+      "expected": "nmc-249870",
+      "expected_part": "nmc-249870-02",
+      "status": "matched",
+      "candidate": "nmc-249870",
+      "candidate_part": "nmc-249870-02",
+      "correct": true,
+      "seconds": 0.113
+    },
+    {
+      "file": "nmc/nmc-249870-03.jpg",
+      "expected": "nmc-249870",
+      "expected_part": "nmc-249870-03",
+      "status": "matched",
+      "candidate": "nmc-249870",
+      "candidate_part": "nmc-249870-03",
+      "correct": true,
+      "seconds": 0.134
+    },
+    {
+      "file": "nmc/nmc-249870-04.jpg",
+      "expected": "nmc-249870",
+      "expected_part": "nmc-249870-04",
+      "status": "matched",
+      "candidate": "nmc-249870",
+      "candidate_part": "nmc-249870-04",
+      "correct": true,
+      "seconds": 0.09
+    }
+  ]
+}

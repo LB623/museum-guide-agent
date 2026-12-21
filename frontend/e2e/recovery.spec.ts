@@ -1,10 +1,12 @@
 import {test,expect,type Page} from '@playwright/test'
 import {resolve} from 'node:path'
+import {count,enableMockChat,ids} from './catalog'
 
 const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true})
 const input=(p:Page)=>p.getByLabel('向讲解员提问')
 const change=(p:Page)=>p.getByLabel('换个讲法')
-const archive=(p:Page)=>p.locator('[data-artifact="nmc-siyang"] .card-link').click()
+const archive=(p:Page)=>p.locator('[data-artifact="'+ids.siyang+'"] .card-link').click()
+const hotspot=(p:Page,name:string)=>p.locator('.photo-study .small-btn').filter({hasText:name})
 const ledger=(p:Page)=>p.locator('.ledger b').last()
 const ready=(p:Page)=>p.locator('.photo-bounds img').evaluate((el:HTMLImageElement)=>el.decode())
 async function submit(p:Page,text:string){
@@ -24,18 +26,19 @@ async function mockChat(p:Page,results:(number|Promise<number>)[]){
   })
   return bodies
 }
-async function openUpload(p:Page,ids:string[]){
+async function openUpload(p:Page,objects:string[]){
   let n=0
   await p.route('**/api/recognitions',async route=>{
-    const card=await (await p.request.get('/api/artifacts/nmc-'+ids[n++])).json()
-    return route.fulfill({json:{status:'matched',id:'photo-'+n,candidates:[card]}})
+    const card=await (await p.request.get('/api/artifacts/'+objects[n++])).json()
+    return route.fulfill({json:{status:'matched',id:'photo-'+n,engine:'local',adjudicated:false,notice:null,candidates:[card]}})
   })
   await button(p,'拍照识宝').click()
 }
-async function upload(p:Page,name='siyang-example'){
-  await p.locator('input[type=file]').setInputFiles(resolve('../data/nmc/eval',name+'.jpg'))
+async function upload(p:Page,name='eval/siyang-example'){
+  await p.locator('input[type=file]').setInputFiles(resolve('../data/nmc',name+'.jpg'))
   await button(p,'开始识别').click()
   await expect(input(p)).toBeVisible()
+  await button(p,'我的照片').click()
   await ready(p)
 }
 async function draw(p:Page,x:number){
@@ -50,8 +53,9 @@ async function draw(p:Page,x:number){
   await expect(p.getByAltText('局部预览')).toBeVisible()
 }
 test.beforeEach(async({page})=>{
+  await enableMockChat(page)
   await page.goto('/')
-  await expect(page.locator('article')).toHaveCount(8)
+  await expect(page.locator('article')).toHaveCount(count)
 })
 
 test('repeated questions retain the right region, answers and session after expiry',async({page:p})=>{
@@ -59,7 +63,7 @@ test('repeated questions retain the right region, answers and session after expi
   await archive(p)
   await ready(p)
   for(const label of ['卷角羊头','肩部盘龙']){
-    await button(p,label).click()
+    await hotspot(p,label).click()
     await submit(p,'这里是什么？')
     await expect(change(p).last()).toBeEnabled()
   }
@@ -88,13 +92,13 @@ test('repeated questions retain the right region, answers and session after expi
 
 test('a fresh photo needs a fresh crop and recovered rewrites retain the original answer',async({page:p})=>{
   const sent=await mockChat(p,[200,410,200,200])
-  await openUpload(p,['siyang','siyang'])
+  await openUpload(p,[ids.siyang,ids.siyang])
   await upload(p)
   await draw(p,0.1)
   await submit(p,'圈中有什么？')
   await change(p).selectOption('儿童')
   await button(p,'重新选择照片').click()
-  await upload(p,'siyang-2008')
+  await upload(p,'eval/siyang-2008')
   await expect(input(p)).toHaveValue('圈中有什么？')
   await expect(p.getByAltText('局部预览')).toHaveCount(0)
   await expect(button(p,'发送')).toBeDisabled()
@@ -117,7 +121,7 @@ test('a fresh photo needs a fresh crop and recovered rewrites retain the origina
 
 test('first photo question counts once after recovery, changing objects discards a pending question',async({page:p})=>{
   await mockChat(p,[410,503,200,410])
-  await openUpload(p,['siyang','siyang','dayu'])
+  await openUpload(p,[ids.siyang,ids.siyang,ids.houmuwu])
   await upload(p)
   await submit(p,'羊角在哪里？')
   await button(p,'重新选择照片').click()
@@ -131,7 +135,7 @@ test('first photo question counts once after recovery, changing objects discards
   await expect(p.locator('.turn .bubble')).toHaveText('回答3')
   await submit(p,'这有几只羊？')
   await button(p,'重新选择照片').click()
-  await upload(p,'dayu-2011')
+  await upload(p,ids.houmuwu)
   await expect(input(p)).toHaveValue('')
   await expect(p.locator('.conversation')).not.toContainText('羊')
   await button(p,'本次参观').click()
@@ -143,7 +147,7 @@ test('a late failure or successful retry never replaces the next draft',async({p
   const sent=await mockChat(p,[new Promise<number>(resolve=>{fail=resolve}),200])
   await archive(p)
   await ready(p)
-  await button(p,'卷角羊头').click()
+  await hotspot(p,'卷角羊头').click()
   const started=p.waitForRequest(r=>r.url().endsWith('/api/chat'))
   await submit(p,'问题甲')
   await started
@@ -151,7 +155,7 @@ test('a late failure or successful retry never replaces the next draft',async({p
   fail(503)
   await expect(button(p,'重试')).toBeVisible()
   await expect(input(p)).toHaveValue('问题乙')
-  await button(p,'肩部盘龙').click()
+  await hotspot(p,'肩部盘龙').click()
   await p.getByLabel('讲解风格').selectOption('专业')
   await button(p,'重试').click()
   await expect(change(p)).toBeVisible()
@@ -163,7 +167,7 @@ test('a late failure or successful retry never replaces the next draft',async({p
 
 test('automatic comparison retries and rewrites stay out of the question total',async({page:p})=>{
   await mockChat(p,[410,200,200,200])
-  for(const id of ['siyang','dayu'])await p.locator('[data-artifact="nmc-'+id+'"] .card-compare').click()
+  for(const id of [ids.siyang,ids.houmuwu])await p.locator('[data-artifact="'+id+'"] .card-compare').click()
   await p.locator('.tray .small-btn').click()
   await button(p,'总结异同').click()
   await button(p,'新建会话并重试').click()

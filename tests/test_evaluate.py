@@ -23,13 +23,13 @@ def test_one_timeout_does_not_abort_or_change_metric_denominators(tmp_path, monk
     (cases_dir / "cases.json").write_text(json.dumps(cases))
     for i, case in enumerate(cases):
         (cases_dir / case["file"]).write_bytes(str(i).encode())
-    image = SimpleNamespace(file="images/a.jpg")
-    supplement = SimpleNamespace(file="eval/supplement/b.jpg")
+    image = SimpleNamespace(file="nmc/a.jpg")
+    supplement = SimpleNamespace(file="nmc/b.jpg")
     for row in [image, supplement]:
         (tmp_path / row.file).parent.mkdir(exist_ok=True, parents=True)
         (tmp_path / row.file).write_bytes(b"reference")
-    records = {"a": SimpleNamespace(images=[image], name="甲"),
-               "b": SimpleNamespace(images=[image, supplement], name="乙")}
+    records = {"a": SimpleNamespace(images=[image], parts=[], name="甲"),
+               "b": SimpleNamespace(images=[image, supplement], parts=[], name="乙")}
     closed = []
 
     async def embed(*, image):

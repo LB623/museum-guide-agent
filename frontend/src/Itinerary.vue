@@ -10,7 +10,8 @@ const keep=ref(true)
 const edit=computed(()=>t.surface==='plan')
 const text=ref(''), budget=ref(s.plan.budget),theme=ref(s.plan.theme),first=ref('')
 const error=ref(''),info=ref(''),preview=ref<Plan>(),resetting=ref(false),pending=ref(false)
-const themes=computed(()=>[...new Set([...g.categories,...g.dynasties,...g.cards.flatMap(c=>c.tags)])])
+const themes=computed(()=>[...new Set([...g.categories,...g.dynasties,...g.cards.flatMap(c=>c.tags),
+  ...(g.materials.includes('金')?['黄金']:[])])])
 const displayed=computed(()=>preview.value||s.plan)
 const left=computed(()=>displayed.value.stops.filter(p=>!s.done.includes(p.id)))
 const total=computed(()=>left.value.reduce((n,v)=>n+v.minutes,0))
@@ -48,7 +49,7 @@ async function generate(){
   const q=text.value.trim()
   const intent=planIntent(q,g.cards,themes.value)
   if(intent.theme!==undefined&&!corrected.has('theme')){
-    if(intent.theme!==theme.value&&!corrected.has('first'))first.value=''
+    if(!corrected.has('first')&&(intent.theme.length!==theme.value.length||intent.theme.some((v,i)=>v!==theme.value[i])))first.value=''
     theme.value=intent.theme
   }
   if(intent.first&&!corrected.has('first'))first.value=intent.first
@@ -63,7 +64,7 @@ async function generate(){
     try{
       const result=await (await checked('tour-intent',post({request:q}))).json()
       if(!result.theme&&!result.minutes&&!result.first){error.value='没有匹配的主题，请换个说法或手动选择。';return}
-      if(result.theme)theme.value=result.theme
+      if(result.theme)theme.value=[result.theme]
       if(result.first&&!corrected.has('first'))first.value=result.first
       if(intent.minutes===undefined&&!corrected.has('budget')&&Number.isSafeInteger(result.minutes)&&result.minutes>0)
         budget.value=result.minutes
@@ -75,10 +76,10 @@ async function generate(){
   if(retained&&!matches(retained,theme.value)){
     error.value='正在看的“'+titleOf(retained)+'”不符合“'+label+'”，请修改主题或取消保留这一站。';return
   }
-  if(theme.value.includes('、')&&!g.cards.some(a=>matches(a,theme.value))){
+  if(theme.value.length>1&&!g.cards.some(a=>matches(a,theme.value))){
     error.value='这些条件无法同时满足（'+label+'），请修改主题或放宽筛选。';return
   }
-  if(theme.value&&!choose.value.length){
+  if(theme.value.length&&!choose.value.length){
     error.value='当前馆藏没有符合“'+label+'”的未看文物，请放宽筛选。';return
   }
   if(first.value&&!choose.value.some(c=>c.id===first.value)){
@@ -133,7 +134,11 @@ function replaceStop(id:string){
         <label><input class="field w-21" aria-label="自定义分钟" type="number" min="1" step="1" v-model.number="budget" @input="manual('budget')"> 分钟</label>
       </div>
       <div class="pair my-3">
-        <label>主题<select class="field w-full" aria-label="主题" v-model="theme" @change="manual('theme')"><option value="">全部馆藏</option><option v-if="theme&&!themes.includes(theme)" :value="theme">{{themeLabel(theme)}}</option><option v-for="k in themes" :key="k">{{k}}</option></select></label>
+        <label>主题<select class="field w-full" aria-label="主题" v-model="theme" @change="manual('theme')">
+          <option :value="[]">全部馆藏</option>
+          <option v-if="theme.length&&(theme.length>1||!themes.includes(theme[0]))" :value="theme">{{themeLabel(theme)}}</option>
+          <option v-for="k in themes" :key="k" :value="[k]">{{themeLabel([k])}}</option>
+        </select></label>
         <label>首站<select class="field w-full" aria-label="首站" v-model="first" @change="manual('first')"><option value="">自动选择</option><option v-for="a in choose" :key="a.id" :value="a.id">{{titleOf(a)}}</option></select></label>
       </div>
       <label v-if="current" class="mb-3 block"><input type="checkbox" v-model="keep" @change="first='';manual('first')"> 保留正在看的一站（{{titleOf(current)}}）</label>
@@ -141,7 +146,7 @@ function replaceStop(id:string){
       <button class="btn primary" type="submit"><Route :size="17"/>{{pending?'正在理解需求…':s.plan.stops.length?'预览调整':'生成计划'}}</button>
       <button class="btn" v-if="s.plan.stops.length" @click="t.show('visit');clear()" type="button">保留原计划</button>
     </fieldset>
-    <p role="alert" v-if="error" class="error">{{error}} <button type="button" class="underline" @click="text=theme=first='';newRequest()">清除条件</button></p>
+    <p role="alert" v-if="error" class="error">{{error}} <button type="button" class="underline" @click="text=first='';theme=[];newRequest()">清除条件</button></p>
     <p v-if="info" class="intro">{{info}}</p>
   </form>
   <template v-else>

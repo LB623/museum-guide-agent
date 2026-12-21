@@ -80,6 +80,40 @@ def test_native_embedding_contract_and_transient_retry(transport):
     assert cloud.observed_models()["embedding"] is None
 
 
+def vision_reply(result):
+    return httpx.Response(200, json={"model": cloud.VISION_MODEL, "choices": [
+        {"finish_reason": "stop", "message": {"content": json.dumps(result)}}]})
+
+
+def test_only_one_comparison_request_for_all_reference_images(transport, monkeypatch):
+    replies, calls = transport
+    replies.append(vision_reply({"candidate": 2, "detail": True}))
+    monkeypatch.delenv("DEEPSEEK_API_KEY")
+    refs = [({"名称": "甲"}, b"A", None), ({"名称": "乙"}, b"B", b"B-detail")]
+    assert asyncio.run(cloud.choose_artifact(b"visitor", refs)) == (2, True)
+    call, = calls
+    assert call.url.host == "dashscope.aliyuncs.com" and call.url.path.endswith("/chat/completions")
+    body = json.loads(call.content)
+    assert body["model"] == "qwen3-vl-plus" and not body["enable_thinking"]
+    assert body["response_format"]["type"] == "json_schema"
+    assert body["response_format"]["json_schema"]["schema"]["properties"]["candidate"]["enum"] == [0, 1, 2]
+    content = body["messages"][1]["content"]
+    assert [item["image_url"]["url"].split(",")[1] for item in content if item["type"] == "image_url"] == [
+        "dmlzaXRvcg==", "QQ==", "Qg==", "Qi1kZXRhaWw="]
+
+
+@pytest.mark.parametrize("result", [
+    {"candidate": -1, "detail": False}, {"candidate": 2, "detail": False},
+    {"candidate": True, "detail": False}, {"candidate": 1, "detail": True},
+    {"candidate": 1, "detail": "false"}, {"artifact_id": "foreign"}, None,
+])
+def test_malformed_or_unoffered_vision_answers_are_not_used(transport, result):
+    transport[0].append(vision_reply(result))
+    with pytest.raises(cloud.CloudError) as error:
+        asyncio.run(cloud.choose_artifact(b"visitor", [({}, b"one", None)]))
+    assert error.value.code == "vision_protocol"
+
+
 @pytest.mark.parametrize("params", [{}, {"text": " "}, {"image": b""}, {"text": "青铜", "image": b"x"}])
 def test_embedding_rejects_multiple_or_empty_inputs(params):
     with pytest.raises(ValueError):
