@@ -1,0 +1,397 @@
+{
+  "version": "nmc-v1",
+  "notes": "双服务逐件浏览。隔离测试环境预置旧馆收藏、进度及会话标记。重载后国博足迹和提问均为 0，旧收藏保留且不展示。只记录结果，不保存浏览器存储内容。链接检查只记录 HTTP 状态码与字节数。",
+  "database": {
+    "catalogSHA256": "f42fbbe96d715518f263f0fea32baa593b166462e9b90d9206ad91968adff5c6",
+    "demo": {
+      "sqlite": 8,
+      "index": {
+        "artifact_images": {
+          "parts": 14,
+          "dimensions": 2560,
+          "checked": [
+            "artifact_id",
+            "part",
+            "model",
+            "source",
+            "hash"
+          ]
+        },
+        "artifact_passages": {
+          "parts": 36,
+          "dimensions": 2560,
+          "checked": [
+            "artifact_id",
+            "part",
+            "model",
+            "source",
+            "hash"
+          ]
+        }
+      }
+    },
+    "full": {
+      "sqlite": 12,
+      "index": {
+        "artifact_images": {
+          "parts": 19,
+          "dimensions": 2560,
+          "checked": [
+            "artifact_id",
+            "part",
+            "model",
+            "source",
+            "hash"
+          ]
+        },
+        "artifact_passages": {
+          "parts": 48,
+          "dimensions": 2560,
+          "checked": [
+            "artifact_id",
+            "part",
+            "model",
+            "source",
+            "hash"
+          ]
+        }
+      }
+    }
+  },
+  "browser": {
+    "browser": "159.0.8154.108",
+    "date": "2026-12-21T06:44:05.502Z",
+    "demo": {
+      "status": {
+        "mode": "demo",
+        "museum": "中国国家博物馆",
+        "version": "nmc-v1",
+        "count": 8,
+        "configured": {
+          "chat": true,
+          "embedding": true
+        },
+        "images": true,
+        "passages": true,
+        "models": [
+          "qwen3-vl-embedding",
+          "deepseek-flash"
+        ],
+        "observed": {
+          "embedding": null,
+          "chat": null
+        }
+      },
+      "rows": [
+        {
+          "id": "nmc-siyang",
+          "name": "四羊青铜方尊",
+          "images": 3,
+          "passages": 7,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml",
+            "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+          ]
+        },
+        {
+          "id": "nmc-dayu",
+          "name": "“盂”青铜鼎",
+          "images": 1,
+          "passages": 8,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml",
+            "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/",
+            "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23"
+          ]
+        },
+        {
+          "id": "nmc-houmuwu",
+          "name": "“后母戊”青铜方鼎",
+          "images": 1,
+          "passages": 4,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+          ]
+        },
+        {
+          "id": "nmc-owl",
+          "name": "“妇好”青铜鸮尊",
+          "images": 3,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250872.shtml"
+          ]
+        },
+        {
+          "id": "nmc-basin",
+          "name": "人面鱼纹彩陶盆",
+          "images": 2,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml"
+          ]
+        },
+        {
+          "id": "nmc-dragon",
+          "name": "玉龙",
+          "images": 1,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210722_250793.shtml"
+          ]
+        },
+        {
+          "id": "nmc-drum",
+          "name": "击鼓说唱俑",
+          "images": 2,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247253.shtml"
+          ]
+        },
+        {
+          "id": "nmc-camel",
+          "name": "三彩釉陶载乐骆驼",
+          "images": 1,
+          "passages": 5,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247230.shtml",
+            "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/wwlist.html"
+          ]
+        }
+      ],
+      "assets": [
+        "http://127.0.0.1:8766/assets/index-SU2KCIR6.js",
+        "http://127.0.0.1:8766/assets/index-CMsVujeJ.css"
+      ],
+      "reset": "本次参观\n看过 0 件\n已提问 0 次\n生成纪念卡\n帮我规划\n开始新参观\n参观足迹\n打开文物档案就会在这里留下足迹。\n探索馆藏",
+      "oldFavoritesPreserved": true,
+      "oldFavoritesShown": 0
+    },
+    "full": {
+      "status": {
+        "mode": "full",
+        "museum": "中国国家博物馆",
+        "version": "nmc-v1",
+        "count": 12,
+        "configured": {
+          "chat": true,
+          "embedding": true
+        },
+        "images": true,
+        "passages": true,
+        "models": [
+          "qwen3-vl-embedding",
+          "deepseek-flash"
+        ],
+        "observed": {
+          "embedding": null,
+          "chat": null
+        }
+      },
+      "rows": [
+        {
+          "id": "nmc-siyang",
+          "name": "四羊青铜方尊",
+          "images": 3,
+          "passages": 7,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml",
+            "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+          ]
+        },
+        {
+          "id": "nmc-dayu",
+          "name": "“盂”青铜鼎",
+          "images": 1,
+          "passages": 8,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml",
+            "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/",
+            "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23"
+          ]
+        },
+        {
+          "id": "nmc-houmuwu",
+          "name": "“后母戊”青铜方鼎",
+          "images": 1,
+          "passages": 4,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+          ]
+        },
+        {
+          "id": "nmc-owl",
+          "name": "“妇好”青铜鸮尊",
+          "images": 3,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250872.shtml"
+          ]
+        },
+        {
+          "id": "nmc-basin",
+          "name": "人面鱼纹彩陶盆",
+          "images": 2,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml"
+          ]
+        },
+        {
+          "id": "nmc-dragon",
+          "name": "玉龙",
+          "images": 1,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210722_250793.shtml"
+          ]
+        },
+        {
+          "id": "nmc-drum",
+          "name": "击鼓说唱俑",
+          "images": 2,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247253.shtml"
+          ]
+        },
+        {
+          "id": "nmc-camel",
+          "name": "三彩釉陶载乐骆驼",
+          "images": 1,
+          "passages": 5,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247230.shtml",
+            "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/wwlist.html"
+          ]
+        },
+        {
+          "id": "nmc-yan",
+          "name": "“妇好”青铜三联甗",
+          "images": 1,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250870.shtml"
+          ]
+        },
+        {
+          "id": "nmc-fou",
+          "name": "“栾书”青铜缶",
+          "images": 2,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247408.shtml"
+          ]
+        },
+        {
+          "id": "nmc-eagle",
+          "name": "鹰形陶鼎",
+          "images": 1,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247248.shtml"
+          ]
+        },
+        {
+          "id": "nmc-stork",
+          "name": "鹳鱼石斧图彩绘陶缸",
+          "images": 1,
+          "passages": 3,
+          "sources": [
+            "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247232.shtml"
+          ]
+        }
+      ],
+      "assets": [
+        "http://127.0.0.1:8765/assets/index-SU2KCIR6.js",
+        "http://127.0.0.1:8765/assets/index-CMsVujeJ.css"
+      ],
+      "reset": "本次参观\n看过 0 件\n已提问 0 次\n生成纪念卡\n帮我规划\n开始新参观\n参观足迹\n打开文物档案就会在这里留下足迹。\n探索馆藏",
+      "oldFavoritesPreserved": true,
+      "oldFavoritesShown": 0
+    }
+  },
+  "availability": [
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml",
+      "result": "200 29733",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30",
+      "result": "200 9747",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml",
+      "result": "200 33506",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/",
+      "result": "200 35448",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23",
+      "result": "200 9747",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml",
+      "result": "200 30017",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250872.shtml",
+      "result": "200 29899",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml",
+      "result": "200 30335",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210722_250793.shtml",
+      "result": "200 29177",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247253.shtml",
+      "result": "200 29681",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247230.shtml",
+      "result": "200 30885",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/wwlist.html",
+      "result": "200 105768",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250870.shtml",
+      "result": "200 30482",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247408.shtml",
+      "result": "200 31303",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247248.shtml",
+      "result": "200 30092",
+      "error": ""
+    },
+    {
+      "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247232.shtml",
+      "result": "200 30621",
+      "error": ""
+    }
+  ]
+}

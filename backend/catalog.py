@@ -2,10 +2,10 @@
 from hashlib import sha256
 import json
 
-from sqlalchemy import ForeignKey, String, create_engine, select, delete
+from sqlalchemy import JSON, ForeignKey, String, create_engine, select, delete
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-from . import DATA, catalog_runtime, is_demo
+from . import DATA, MUSEUM, catalog_runtime, is_demo
 
 
 class Base(DeclarativeBase):
@@ -22,6 +22,11 @@ class Artifact(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     position: Mapped[int]
     name: Mapped[str]
+    museum: Mapped[str]
+    aliases: Mapped[list[str]] = mapped_column(JSON, default=list)
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list)
+    usage: Mapped[str] = mapped_column(default="")
+    shape: Mapped[str] = mapped_column(default="")
     dynasty: Mapped[str]
     period: Mapped[str]
     category: Mapped[str]
@@ -33,14 +38,17 @@ class Artifact(Base):
     passages: Mapped[list["Passage"]] = relationship(order_by="Passage.position", lazy="selectin")
 
     def card(self):
-        return {**{k: getattr(self, k) for k in ("id", "name", "dynasty", "category", "period", "summary")},
-                "cover": "/" + self.images[0].file}
+        return {**{k: getattr(self, k) for k in ("id", "name", "dynasty", "category", "period", "summary",
+                                                 "museum", "aliases", "tags", "usage", "shape")},
+                "cover": "/" + self.images[0].file, "credit": self.images[0].credit,
+                "source": self.passages[0].url}
 
     def detail(self):
         sources = {p.url: p.title for p in self.passages}
         return {**self.card(), "origin": self.origin, "dimensions": self.dimensions, "warning": self.warning,
-                "images": [{"url": "/" + i.file, "caption": i.caption, "source": i.source} for i in self.images],
-                "passages": [{"text": p.text, "title": p.title, "url": p.url} for p in self.passages],
+                "images": [{"id": i.id, "url": "/" + i.file, "caption": i.caption, "source": i.source,
+                            "credit": i.credit, "license": i.license} for i in self.images],
+                "passages": [{"id": p.id, "text": p.text, "title": p.title, "url": p.url} for p in self.passages],
                 "sources": [{"title": title, "url": url} for url, title in sources.items()]}
 
 
@@ -55,6 +63,9 @@ class Photo(Part, Base):
     file: Mapped[str]
     caption: Mapped[str]
     source: Mapped[str]
+    credit: Mapped[str] = mapped_column(default="")
+    license: Mapped[str] = mapped_column(default="")
+    download: Mapped[str] = mapped_column(default="")
 
 
 class Passage(Part, Base):
@@ -83,33 +94,24 @@ def _verify_images(root, folder, images):
             raise ValueError(f"图片路径无效 {path}")
         if hashes is not None and hashes.pop(name, None) != sha256(path.read_bytes()).hexdigest():
             raise ValueError(f"图片校验失败 {path}")
-    if hashes:
+    if hashes and not is_demo():
         raise ValueError(f"图片清单与档案不一致 {manifest}")
 
 
 def _source(data):
-    rows = json.loads((data / "catalog.json").read_bytes())
-    folder = data / "eval" / "supplement"
-    manifest = folder / "images.json"
-    if is_demo():
-        if not manifest.is_file():
-            raise ValueError("精简版需要 data/eval/supplement/images.json 及其配套图片")
-        for row in rows:
-            row["images"] = []
-    else:
-        _verify_images(data, data / "images", (img for row in rows for img in row["images"]))
-    if manifest.is_file():
-        supplements = json.loads(manifest.read_bytes())
-        _verify_images(folder, folder, supplements)
-        by_id = {row["id"]: row for row in rows}
-        for image in supplements:
-            by_id[image["id"]]["images"].append({
-                "file": "eval/supplement/" + image["file"],
-                "caption": image["caption"] + " · " + image["credit"], "source": image["source"]})
-    if is_demo():
-        rows = [row for row in rows if row["images"]]
-    if not rows or any(not row["images"] or not row["passages"] for row in rows):
-        raise ValueError("馆藏档案或图片资料不完整")
+    manifest = data / "catalog.json"
+    if not manifest.is_file():
+        raise ValueError(f"缺少国博馆藏清单 {manifest}")
+    rows = json.loads(manifest.read_bytes())
+    if any(row.get("museum") != MUSEUM for row in rows):
+        raise ValueError("国博清单含其他馆藏或缺少收藏单位，请核对馆别。")
+    demo = is_demo()
+    rows = [row for row in rows if row.pop("demo", False) or not demo]
+    if not rows or any(not row.get("images") or not row.get("passages") for row in rows):
+        raise ValueError("国博档案、图片或摘录不完整")
+    if data == DATA and not (data / "SHA256SUMS").is_file():
+        raise ValueError("缺少国博图片校验清单 SHA256SUMS")
+    _verify_images(data, data / "images", (img for row in rows for img in row["images"]))
     return rows
 
 

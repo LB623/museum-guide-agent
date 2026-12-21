@@ -3,6 +3,8 @@ import asyncio
 import argparse
 from dataclasses import dataclass
 import hashlib
+import json
+import math
 import os
 from uuid import uuid5, NAMESPACE_URL
 
@@ -41,6 +43,7 @@ def entries(records):
 
 class Index:
     def __init__(self, records, path=None):
+        self.cache = catalog_runtime().parent / "embeddings" if path is None else None
         if path is None:
             path = catalog_runtime() / "qdrant"
         self.records = records
@@ -69,6 +72,32 @@ class Index:
         expected = {e.point: e.payload for e in self.data if e.collection == name}
         return bool(expected) and expected == self.saved[name]
 
+    async def _embedding(self, entry: Entry):
+        """Only public catalog entries share a content cache across the two NMC modes."""
+        cache_file = None
+        if self.cache:
+            tag = f"{entry.collection}:{entry.payload['hash']}:{cloud.EMBED_MODEL}:{cloud.DIMENSION}"
+            self.cache.mkdir(parents=True, exist_ok=True)
+            cache_file = self.cache / (hashlib.sha256(tag.encode()).hexdigest() + ".json")
+            try:
+                cached = json.loads(cache_file.read_bytes())
+                if (isinstance(cached, list) and len(cached) == cloud.DIMENSION
+                        and all(type(v) in (float, int) and math.isfinite(v) for v in cached)):
+                    return cached
+            except (OSError, ValueError, OverflowError):
+                pass
+        if entry.collection == IMAGES:
+            vector = await cloud.embed(image=normalize((DATA / entry.value).read_bytes(), reference=True))
+        else:
+            vector = await cloud.embed(text=entry.value)
+        if len(vector) != cloud.DIMENSION:
+            raise ValueError(f"向量长度 {len(vector)} 与配置不符")
+        if cache_file:
+            temp = cache_file.with_suffix(".tmp")
+            temp.write_text(json.dumps(vector), encoding="utf-8")
+            temp.replace(cache_file)
+        return vector
+
     async def build(self, *, limit=None):
         subset = list(self.records)[:limit]
         pending = [e for e in self.data if e.payload["artifact_id"] in subset
@@ -81,12 +110,7 @@ class Index:
             if old and all(old[k] == e.payload[k] for k in ("hash", "model", "dimension")):
                 self.client.overwrite_payload(name, e.payload, points=[e.point])
             else:
-                if name == IMAGES:
-                    vector = await cloud.embed(image=normalize((DATA / e.value).read_bytes(), reference=True))
-                else:
-                    vector = await cloud.embed(text=e.value)
-                if len(vector) != cloud.DIMENSION:
-                    raise ValueError(f"向量长度 {len(vector)} 与配置不符")
+                vector = await self._embedding(e)
                 if name in self.other_size:
                     self.client.delete_collection(name)
                     self.other_size.remove(name)
@@ -124,14 +148,13 @@ class Index:
 
 def decide(ranks):
     # Cosine is a ranking signal, not a posterior probability.
-    low = float(os.getenv("MATCH_FLOOR", "0.74"))
-    high = float(os.getenv("MATCH_DIRECT", "0.86"))
-    gap = float(os.getenv("MATCH_GAP", "0.10"))
+    low = float(os.getenv("MATCH_FLOOR", "0.77"))
+    high = float(os.getenv("MATCH_DIRECT", "0.94"))
+    gap = float(os.getenv("MATCH_GAP", "0.12"))
     if not ranks or ranks[0][1] < low:
         return "unmatched", []
     key, best = ranks[0]
-    ambiguous = key in {"owl-zun", "lotus-hu", "du-ding", "lotus-cup", "jiahu-flute", "bronze-beast",
-                        "kehuang-ding", "seven-qin", "fei-qin", "white-vase"}
+    ambiguous = key in {"nmc-owl", "nmc-basin", "nmc-dragon"}
     if not ambiguous and best >= high and (len(ranks) == 1 or best - ranks[1][1] >= gap):
         return "matched", [key]
     return "confirm", [k for k, score in ranks[:3] if score >= low and best - score <= 0.13]
@@ -154,5 +177,5 @@ if __name__ == "__main__":
     args.add_argument("--demo", action="store_true", help="仅为精简导览建立独立索引")
     options = args.parse_args()
     if options.demo:
-        os.environ["HENAN_DEMO"] = "1"
+        os.environ["NMC_DEMO"] = "1"
     asyncio.run(run(options.limit))

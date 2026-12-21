@@ -1,0 +1,603 @@
+{
+  "version": "nmc-v1",
+  "browser": "159.0.8154.108",
+  "desktopViewport": [
+    1440,
+    960
+  ],
+  "mobileViewport": [
+    390,
+    844
+  ],
+  "real": {
+    "00-B_07-A": {
+      "nmc-siyang": {
+        "alias": "四羊方尊",
+        "official": "四羊青铜方尊",
+        "question": "这件文物叫什么名字？为什么这样命名？",
+        "answer": "小朋友，这件文物叫四羊青铜方尊，也叫四羊方尊、四羊尊。它为什么叫这个名字呢？因为它是一个方方的青铜大酒器，四个角上各站着一只卷角羊，一共四只羊，所以叫“四羊”。你可以想象一下，就像四个小朋友站在方桌的四个角上，只不过它们是羊。它还是古代盛酒的礼器，商周祭祀时常用它。现在请你数一数：这只方尊上有几只羊？再找一找：两只羊角之间，还探出了什么小动物的头？",
+        "refs": [
+          {
+            "name": "中国国家博物馆 · 四羊青铜方尊",
+            "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+          },
+          {
+            "name": "中国国家博物馆 · 百年国博 · 青铜美器——四羊方尊",
+            "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+          }
+        ],
+        "rewrite": "这件文物名为四羊青铜方尊，别名四羊方尊、四羊尊、四羊铜方尊，为商代青铜器。其命名依据在于器形与装饰：该器为方口外展的方形青铜尊，肩部四角各有一只卷角羊，羊身沿器腹延伸、羊腿连至圈足，四角共四羊，故称“四羊”；“方尊”则指其方形器体与尊这一器类。尊是中国古代的盛酒器，商周祭祀中常用。另可注意，两只羊角之间还探出一个龙头，四面饰盘龙，底层衬细密云雷纹。规格方面，馆藏档案记高58.6厘米、上口最大径44.4厘米、重34.6千克；百年国博导览记器身高58.3厘米、重量接近34.5公斤，两处测量口径未核清，应分别引用，不作平均或择一。",
+        "afterRewrite": 1
+      },
+      "nmc-houmuwu": {
+        "alias": "司母戊鼎",
+        "official": "“后母戊”青铜方鼎",
+        "question": "这件鼎有几根柱足？",
+        "answer": "这件“后母戊”青铜方鼎有四根柱足，腹部呈长方形，下面由这四根柱足承托。看的时候可以先留意四足和鼎身是一起整体铸造的，再看鼎口上方立着的两只耳，耳外侧有双虎食人首纹。另外，鼎腹内壁铸有“后母戊”三个字，是商王母亲的庙号；这件鼎过去也叫“司母戊鼎”，是旧称。",
+        "refs": [
+          {
+            "name": "中国国家博物馆 · “后母戊”青铜方鼎",
+            "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+          }
+        ]
+      },
+      "history": {
+        "question": "它出土在哪里？",
+        "answer": "这件“后母戊”青铜方鼎于1939年在河南省安阳市武官村出土。"
+      }
+    },
+    "00-D": {
+      "nmc-owl": {
+        "status": "confirm",
+        "ids": [
+          "nmc-owl",
+          "nmc-houmuwu"
+        ],
+        "candidateText": [
+          "“妇好”青铜鸮尊\n\n商代后期，约公元前14至前11世纪 · 青铜器\n\n收藏单位　中国国家博物馆\n\n规格　高45.9厘米，口长径16.4厘米，足高13.2厘米，盖高13.2厘米，重16.7千克\n\n出土/来源　1976年河南省安阳市殷墟妇好墓出土\n\n确认\n\n同墓出土两件外形接近的鸮尊。本页为中国国家博物馆藏品，高45.9厘米、重16.7千克。仅凭轮廓难以区分，请核对展签和收藏单位。",
+          "“后母戊”青铜方鼎\n\n商代，商王武丁时期 · 青铜器\n\n收藏单位　中国国家博物馆\n\n规格　高133厘米，口长110厘米，口宽79厘米，重832.84千克\n\n出土/来源　1939年河南省安阳市武官村出土\n\n确认\n\n“司母戊鼎”是旧称。遇到其他长方形大鼎，仍要核对铭文和展签。"
+        ],
+        "ledgerAfterClose": "看过 0 件\n已提问 0 次\n生成纪念卡"
+      },
+      "henan-owl-2021": {
+        "status": "confirm",
+        "ids": [
+          "nmc-owl"
+        ],
+        "candidateText": [
+          "“妇好”青铜鸮尊\n\n商代后期，约公元前14至前11世纪 · 青铜器\n\n收藏单位　中国国家博物馆\n\n规格　高45.9厘米，口长径16.4厘米，足高13.2厘米，盖高13.2厘米，重16.7千克\n\n出土/来源　1976年河南省安阳市殷墟妇好墓出土\n\n确认\n\n同墓出土两件外形接近的鸮尊。本页为中国国家博物馆藏品，高45.9厘米、重16.7千克。仅凭轮廓难以区分，请核对展签和收藏单位。"
+        ],
+        "ledgerAfterClose": "看过 0 件\n已提问 0 次\n生成纪念卡"
+      },
+      "white-cup": {
+        "status": "unmatched",
+        "ids": [],
+        "candidateText": [],
+        "ledgerAfterClose": "看过 0 件\n已提问 0 次\n生成纪念卡"
+      }
+    }
+  },
+  "isolated": {
+    "00-C": {
+      "description": "临时目录保留历史精简库目录，复制当前精简快照和两套索引。只在此子进程移除模型配置。",
+      "launch": {
+        "mode": "demo",
+        "museum": "中国国家博物馆",
+        "version": "nmc-v1",
+        "count": 8,
+        "configured": {
+          "chat": false,
+          "embedding": false
+        },
+        "images": true,
+        "passages": true,
+        "models": [
+          "qwen3-vl-embedding",
+          "deepseek-flash"
+        ],
+        "observed": {
+          "embedding": null,
+          "chat": null
+        }
+      },
+      "restart": {
+        "mode": "demo",
+        "museum": "中国国家博物馆",
+        "version": "nmc-v1",
+        "count": 8,
+        "configured": {
+          "chat": false,
+          "embedding": false
+        },
+        "images": true,
+        "passages": true,
+        "models": [
+          "qwen3-vl-embedding",
+          "deepseek-flash"
+        ],
+        "observed": {
+          "embedding": null,
+          "chat": null
+        }
+      },
+      "missingIndex": {
+        "mode": "demo",
+        "museum": "中国国家博物馆",
+        "version": "nmc-v1",
+        "count": 8,
+        "configured": {
+          "chat": false,
+          "embedding": false
+        },
+        "images": false,
+        "passages": false,
+        "models": [
+          "qwen3-vl-embedding",
+          "deepseek-flash"
+        ],
+        "observed": {
+          "embedding": null,
+          "chat": null
+        }
+      },
+      "recognition": {
+        "status": 503,
+        "message": "本地向量库尚未就绪，请完成建库并重启导览。仍可浏览馆藏。"
+      }
+    },
+    "00-E_10-B": {
+      "noKeys": true,
+      "missingIndices": true,
+      "examples": [
+        "四羊方尊 · 正面",
+        "国博藏 · 妇好鸮尊",
+        "河南博物院藏 · 成对器",
+        "日用白瓷杯 · 库外"
+      ],
+      "error": "本地向量库尚未就绪，请完成建库并重启导览。仍可浏览馆藏。",
+      "empty": "还没有足迹，打开一件文物的档案再来留念吧。\n探索馆藏",
+      "manual": {
+        "seen": [],
+        "done": [],
+        "skipped": [],
+        "compare": [],
+        "plan": {
+          "budget": 10,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-siyang",
+              "minutes": 3
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 3
+            },
+            {
+              "id": "nmc-houmuwu",
+              "minutes": 4
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "excerpts": [
+        "四只卷角羊，各据一隅 原文",
+        "肩上饰四条高浮雕式盘龙 原文",
+        "细密云雷纹 原文",
+        "肩部四角的卷角羊头 原文",
+        "“尊”是中国古代的盛酒器 原文",
+        "器身高58.3厘米，重量接近34．5公斤 原文",
+        "上口最大径44.4厘米，高58.6厘米，重34.6千克 原文"
+      ],
+      "noChat": "请在设置页检查 DeepSeek 密钥。仍可阅读馆方资料。\n重试",
+      "graph": "四羊方尊 · 所属门类\n门类 · 青铜器 \n\n青铜器　另有 3 件关联藏品\n\n大盂鼎\n门类 · 青铜器 \n展开\n查看档案\n加入对比\n后母戊鼎\n门类 · 青铜器 \n展开\n查看档案\n加入对比\n妇好鸮尊\n门类 · 青铜器 \n展开\n查看档案\n加入对比",
+      "comparison": [
+        "nmc-siyang",
+        "nmc-dayu"
+      ],
+      "trail": "陶探索者\n\n4 件文物 · 4 个时期 · 0 个问题\n\n唐、新石器时代、东汉、商\n\n三彩釉陶载乐骆驼，骆驼昂头站立，背上铺着彩色毯子，平台上有一名立俑和四名坐俑。人面鱼纹彩陶盆，红色陶盆，口沿有断续的黑彩带，内壁有两组对称的人面和鱼纹。\n\n下一件 / 大盂鼎　同属青铜器，看看它和四羊方尊的造型有何不同。\n\n完整足迹 · 4 件\n1　三彩釉陶载乐骆驼\n2　人面鱼纹彩陶盆\n3　击鼓说唱俑\n4　四羊青铜方尊\n保存 PNG\n\n导出在本机完成，不含照片和对话。仅点击润色时将前三件藏品介绍发往 DeepSeek。",
+      "download": {
+        "name": "我的国博之旅.png",
+        "width": 1080,
+        "height": 1440,
+        "sha256": "b45b6ccac97f0553fef8bff01ec58c73a2880e3c00abef4cdc86af5ac9cc8c90",
+        "size": 337441
+      }
+    },
+    "01-B_01-C": {
+      "zoom": [
+        0.55,
+        0.43,
+        0.28,
+        0.17
+      ],
+      "move": [
+        0.38,
+        0.48,
+        0.28,
+        0.17
+      ],
+      "hotspot": [
+        0.55,
+        0.43,
+        0.28,
+        0.17
+      ],
+      "second": [
+        0.39,
+        0.435,
+        0.145,
+        0.13
+      ],
+      "empty": {
+        "disabled": true,
+        "requests": 0
+      },
+      "expired": {
+        "status": 410,
+        "message": "导览会话已过期。请重新识别照片并重新圈选。\n\n问题草稿　这只羊的卷角上有什么？\n\n重新选择照片",
+        "requests": [
+          {
+            "question": "这只羊的卷角上有什么？",
+            "artifact_id": "nmc-siyang",
+            "style": "普通游客",
+            "region": {
+              "image_id": "visitor",
+              "x": 0.1199999523111096,
+              "y": 0.43000002472645477,
+              "w": 0.2800000211950624,
+              "h": 0.18999993288533706
+            },
+            "rewrite": false
+          }
+        ]
+      },
+      "reportAfterExpiry": "馆藏探索者\n\n1 件文物 · 1 个时期 · 0 个问题\n\n商\n\n四羊方尊，方口外展，肩部四角各有一只卷角羊，四面饰盘龙，细密的云雷纹衬在底层。\n\n下一件 / 大盂鼎　同属青铜器，看看它和四羊方尊的造型有何不同。\n\n完整足迹 · 1 件\n保存 PNG\n润色回顾文字\n\n导出在本机完成，不含照片和对话。仅点击润色时将前三件藏品介绍发往 DeepSeek。",
+      "badRegions": [
+        {
+          "region": {
+            "image_id": "nmc-dayu/i/0",
+            "x": 0.5,
+            "y": 0.2,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "status": 422
+        },
+        {
+          "region": {
+            "image_id": "nmc-siyang/i/0",
+            "x": 0.95,
+            "y": 0.2,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "status": 422
+        },
+        {
+          "region": {
+            "image_id": "visitor",
+            "x": 0.45,
+            "y": 0.2,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "status": 409
+        }
+      ]
+    },
+    "01-C场景": "本次测试的实拍识别会话通过本机删除接口失效，随后真实返回 HTTP 410。",
+    "390px": {
+      "home": {
+        "scrollWidth": 390,
+        "width": 390
+      },
+      "touch": "left: 55%; top: 43%; width: 28%; height: 17%;",
+      "list": [
+        "所属门类　青铜器",
+        "所属朝代　商",
+        "出土地　湖南宁乡",
+        "用于　盛酒"
+      ],
+      "dialog": {
+        "scrollWidth": 367,
+        "width": 367
+      },
+      "table": {
+        "scrollWidth": 455,
+        "clientWidth": 333,
+        "scrollLeft": 80
+      },
+      "download": {
+        "name": "我的国博之旅.png",
+        "width": 1080,
+        "height": 1440,
+        "sha256": "67f057d6c5c9cc655a2d5003b9b52dd3f456e3d8c64a5198783fee94c7c7856d",
+        "size": 263791
+      }
+    }
+  },
+  "localAndReplay": {
+    "02_03_04": {
+      "0 分钟": "请输入大于 0 的整数分钟。 清除条件",
+      "十分钟看清代": "当前馆藏没有符合“清”的未看文物，请放宽筛选。 清除条件",
+      "5分钟还是20分钟": "时间条件冲突，请只保留一个时长（5分钟、20分钟）。 清除条件",
+      "3.5分钟": "请输入大于 0 的整数分钟。 清除条件",
+      "-1分钟": "请输入大于 0 的整数分钟。 清除条件",
+      "10分钟看青铜器和陶器": "这几个条件无法同时满足，请只选一个主题（青铜器、陶器）。 清除条件",
+      "afterSkip": {
+        "seen": [
+          "nmc-siyang"
+        ],
+        "done": [
+          "nmc-siyang"
+        ],
+        "skipped": [
+          "nmc-houmuwu"
+        ],
+        "compare": [],
+        "plan": {
+          "budget": 5,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-siyang",
+              "minutes": 3
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 2
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "regenerated": {
+        "seen": [
+          "nmc-siyang"
+        ],
+        "done": [
+          "nmc-siyang"
+        ],
+        "skipped": [
+          "nmc-houmuwu"
+        ],
+        "compare": [],
+        "plan": {
+          "budget": 5,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-siyang",
+              "minutes": 3
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 2
+            },
+            {
+              "id": "nmc-owl",
+              "minutes": 3
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "moved": {
+        "seen": [
+          "nmc-siyang"
+        ],
+        "done": [
+          "nmc-siyang"
+        ],
+        "skipped": [
+          "nmc-houmuwu"
+        ],
+        "compare": [],
+        "plan": {
+          "budget": 5,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-siyang",
+              "minutes": 3
+            },
+            {
+              "id": "nmc-owl",
+              "minutes": 3
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 2
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "manual": {
+        "seen": [],
+        "done": [],
+        "skipped": [],
+        "compare": [],
+        "plan": {
+          "budget": 8,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-siyang",
+              "minutes": 4
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 4
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "replaced": {
+        "seen": [],
+        "done": [],
+        "skipped": [
+          "nmc-siyang"
+        ],
+        "compare": [],
+        "plan": {
+          "budget": 8,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-houmuwu",
+              "minutes": 4
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 4
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "keep": {
+        "seen": [
+          "nmc-houmuwu"
+        ],
+        "done": [],
+        "skipped": [
+          "nmc-siyang"
+        ],
+        "compare": [],
+        "plan": {
+          "budget": 8,
+          "theme": "青铜器",
+          "stops": [
+            {
+              "id": "nmc-houmuwu",
+              "minutes": 4
+            },
+            {
+              "id": "nmc-dayu",
+              "minutes": 4
+            }
+          ]
+        },
+        "questions": 0,
+        "style": "普通游客"
+      },
+      "graph": {
+        "nodes": [
+          "门类青铜器",
+          "时代商",
+          "地点湖南宁乡",
+          "用途盛酒"
+        ],
+        "edges": [
+          "所属门类",
+          "所属朝代",
+          "出土地",
+          "用于"
+        ],
+        "rows": [
+          "大盂鼎",
+          "后母戊鼎",
+          "妇好鸮尊"
+        ],
+        "pan": "transform: translate(75.3553px, 51.6px) scale(1.15);",
+        "center": "transform: translate(0px, 0px) scale(1);",
+        "maker": "大盂鼎 · 作器者\n内壁铭文记载周康王对盂的训诰和赏赐，盂铸造此鼎。 \n\n盂　另有 0 件关联藏品\n\n暂无更多关联，返回上一步",
+        "list": [
+          "所属门类　青铜器",
+          "所属朝代　商",
+          "出土地　湖南宁乡",
+          "用于　盛酒"
+        ]
+      },
+      "compare": {
+        "before": {
+          "seen": [],
+          "done": [],
+          "skipped": [],
+          "compare": [
+            "nmc-siyang",
+            "nmc-dayu",
+            "nmc-houmuwu"
+          ],
+          "plan": {
+            "budget": 10,
+            "theme": "",
+            "stops": []
+          },
+          "questions": 0,
+          "style": "普通游客"
+        },
+        "limit": "已选三件，加入妇好鸮尊要替换哪一件？\n替换四羊方尊\n替换大盂鼎\n替换后母戊鼎\n取消",
+        "calls": [
+          [
+            "nmc-siyang",
+            "nmc-dayu"
+          ],
+          [
+            "nmc-basin",
+            "nmc-dayu"
+          ]
+        ],
+        "table": "时代\t新石器时代前期，仰韶文化\t西周早期，周康王时期\n门类\t陶器\t青铜器\n造型\t红色陶盆，口沿有断续的黑彩带，内壁有两组对称的人面和鱼纹。\t两只立耳微向外张，圆腹下垂，下承三只蹄足，颈部有带状饕餮纹。\n规格\t口径39.8厘米\t馆藏档案及大盂鼎专题记通高101.9厘米，口径77.8厘米，重153.5千克。百年国博导览记高102厘米。\n国博专题 · 通高 101.9 厘米 \n百年国博 · 高 102 厘米 \n测量口径与取整方式未核准，不计算高度差。\n出土或来源\t1955年陕西省西安市半坡出土\t馆藏档案记清道光初年陕西郿县礼村出土，1951年潘达于捐赠，1959年入藏中国历史博物馆（今中国国家博物馆）。\n用途\t资料未载\t青铜礼器。铜鼎可烹煮祭祀用的肉，这件还以铭文记录册命。\n依据\t\n中国国家博物馆 · 人面鱼纹彩陶盆 \n\t\n中国国家博物馆 · “盂”青铜鼎 \n中国国家博物馆 · 大盂鼎专题 \n中国国家博物馆 · 百年国博 · 西周重器——大盂鼎 ",
+        "answerReplay": "两件文物的档案均未提供可直接比较的同一测量项目，因此无法判断哪件更高。人面鱼纹彩陶盆的规格仅记口径39.8厘米，未记高度；盂青铜鼎记有通高101.9厘米（馆藏档案及大盂鼎专题）和高102厘米（百年国博导览），但通高与高是不同测量名称，且两值本身存在记载差异，不能混比或取平均。口径与通高、高也不可混比。资料不足，不作高低排序。"
+      }
+    },
+    "说明": "规划、图谱、对照表用本地数据。04-C 只在隔离浏览器替换彩陶盆的规格和用途，使用实际对比会话请求，回放《对比问答.json》的模型文字，确认选择范围和次数。",
+    "07-B_10-A": {
+      "mode": "demo",
+      "fast": "因为它方口外展，肩部四角各有一只卷角羊，羊身沿器腹延伸、羊腿连到圈足，所以叫“四羊方尊”。值得细看：两只羊角之间还探出一个龙头，四面饰盘龙，底层衬细密云雷纹。",
+      "failed": "模拟服务中断\n重试改讲",
+      "english": "四羊青铜方尊\nThe name 四羊方尊 comes from its form: it has a square, flaring mouth, and at each of the four corners of the shoulder sits a curled-horn ram, with the ram's body extending down the belly of the vessel and its legs joining the ring foot, hence \"four rams\" and \"square zun.\" A detail worth noting is that between two rams' horns a dragon head also protrudes, and the four sides are decorated with coiled dragons over a fine cloud-and-thunder pattern. The object is a Shang-dynasty bronze ritual wine vessel, unearthed in 1938 at Huangcai, Ningxiang, Hunan. Measurements differ between sources: the museum archive records 高58.6厘米, 上口最大径44.4厘米, and 重34.6千克, while the 百年国博 guide records 器身高58.3厘米 and a weight close to 34.5公斤; the two measurement bases have not been reconciled, so they should be cited separately rather than averaged or merged.",
+      "first": "青铜探索者\n\n2 件文物 · 2 个时期 · 1 个问题\n\n商、西周\n\n四羊方尊，方口外展，肩部四角各有一只卷角羊，四面饰盘龙，细密的云雷纹衬在底层。大盂鼎，两只立耳微向外张，圆腹下垂，下承三只蹄足，颈部有带状饕餮纹。\n\n下一件 / 后母戊鼎　同属青铜器，看看它和四羊方尊的造型有何不同。\n\n完整足迹 · 2 件\n保存 PNG\n润色回顾文字\n\n导出在本机完成，不含照片和对话。仅点击润色时将前三件藏品介绍发往 DeepSeek。",
+      "second": "青铜探索者\n\n2 件文物 · 2 个时期 · 1 个问题\n\n商、西周\n\n四羊方尊，方口外展，肩部四角各有一只卷角羊，四面饰盘龙，细密的云雷纹衬在底层。大盂鼎，两只立耳微向外张，圆腹下垂，下承三只蹄足，颈部有带状饕餮纹。\n\n下一件 / 后母戊鼎　同属青铜器，看看它和四羊方尊的造型有何不同。\n\n完整足迹 · 2 件\n保存 PNG\n润色回顾文字\n\n导出在本机完成，不含照片和对话。仅点击润色时将前三件藏品介绍发往 DeepSeek。",
+      "state": {
+        "seen": [
+          "nmc-siyang",
+          "nmc-dayu"
+        ],
+        "done": [],
+        "skipped": [],
+        "compare": [],
+        "plan": {
+          "budget": 10,
+          "theme": "",
+          "stops": []
+        },
+        "questions": 1,
+        "style": "英文"
+      },
+      "requests": [
+        {
+          "question": "为什么叫四羊方尊？",
+          "artifact_id": "nmc-siyang",
+          "style": "快速浏览",
+          "rewrite": false
+        },
+        {
+          "question": "为什么叫四羊方尊？",
+          "artifact_id": "nmc-siyang",
+          "style": "英文",
+          "rewrite": true
+        },
+        {
+          "question": "为什么叫四羊方尊？",
+          "artifact_id": "nmc-siyang",
+          "style": "英文",
+          "rewrite": true
+        }
+      ],
+      "fallback": "润色暂不可用或未通过核对，已使用本地文案。"
+    },
+    "异常": "快速、英文使用真实模型。首次英文改讲模拟 HTTP 503，重试接真实模型。纪念卡回顾模拟返回统计不一致。"
+  }
+}

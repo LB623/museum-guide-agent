@@ -30,7 +30,8 @@ def is_gallery(demo: bool = False) -> bool:
             and isinstance(data.get("configured"), dict)
             and {"embedding", "chat"} <= data["configured"].keys()
         )
-        if valid and data.get("mode") != ("demo" if demo else "full"):
+        from backend import CATALOG_VERSION
+        if valid and (data.get("version") != CATALOG_VERSION or data.get("mode") != ("demo" if demo else "full")):
             raise SystemExit("当前运行的是另一模式或旧版导览，请先在原窗口按 Ctrl+C 停止服务。")
         return valid
     except (OSError, HTTPException, ValueError):
@@ -53,10 +54,10 @@ def show_url(open_browser: bool) -> None:
 def serve(sock: socket.socket, open_browser: bool, demo: bool = False) -> int:
     if not (ROOT / "frontend/dist/index.html").is_file():
         raise SystemExit("未找到网页构建结果。请先运行「安装环境.cmd」。")
-    if not (ROOT / "data/catalog.json").is_file():
-        raise SystemExit("缺少 data/catalog.json，请检查馆藏档案。")
-    if not demo and not (ROOT / "data/images").is_dir():
-        raise SystemExit("请用 scripts/restore_images.py 恢复有权使用的馆方图片，或运行「启动精简导览.cmd」。")
+    if not (ROOT / "data/nmc/catalog.json").is_file():
+        raise SystemExit("缺少 data/nmc/catalog.json，请检查馆藏档案。")
+    if not (ROOT / "data/nmc/images").is_dir():
+        raise SystemExit("缺少国博图库，请用 scripts/restore_images.py 恢复获准使用的图片。")
     try:
         import uvicorn
         from backend.main import app
@@ -77,13 +78,13 @@ def serve(sock: socket.socket, open_browser: bool, demo: bool = False) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="河南博物院智能导览")
+    parser = argparse.ArgumentParser(description="中国国家博物馆智能导览")
     parser.add_argument("action", choices=("start", "index"))
     parser.add_argument("--no-browser", action="store_true", help="启动时不自动打开浏览器")
     parser.add_argument("--demo", action="store_true", help="使用随项目提供的精简图库及独立索引")
     args = parser.parse_args()
     if args.demo:
-        os.environ["HENAN_DEMO"] = "1"
+        os.environ["NMC_DEMO"] = "1"
     sys.path.insert(0, str(ROOT))
     try:
         from backend import is_demo
@@ -93,6 +94,9 @@ def main() -> int:
     print("精简导览" if demo else "完整导览", flush=True)
     # 先占用回环端口再读取 Qdrant，防止双击两次或在建库时启动第二个进程。
     with socket.socket() as sock:
+        if os.name != "nt":
+            # Allow a quick mode switch after the previous process closed its listener.
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((HOST, PORT))
         except OSError:

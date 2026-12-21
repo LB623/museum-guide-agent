@@ -34,7 +34,7 @@ call npm.cmd run build
 if errorlevel 1 goto build_failed
 popd
 echo 安装完成。双击「启动精简导览.cmd」可直接浏览 8 件藏品。
-echo 要使用完整图库，请按 README.md 恢复馆方图片，再双击「启动导览.cmd」。
+echo 要使用完整国博图库，请双击「启动导览.cmd」。
 echo 如需建库或更新索引，请先配置百炼密钥并停止导览，然后在项目根目录打开 PowerShell。
 echo 精简导览请运行 .\更新索引.cmd --demo
 echo 完整导览请运行 .\更新索引.cmd

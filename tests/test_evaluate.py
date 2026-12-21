@@ -10,7 +10,7 @@ from backend import evaluate as ev
 
 @pytest.mark.parametrize("pilot", [True, False])
 def test_blind_requires_the_full_gallery(monkeypatch, pilot):
-    monkeypatch.setenv("HENAN_DEMO", "0" if pilot else "1")
+    monkeypatch.setenv("NMC_DEMO", "0" if pilot else "1")
     with pytest.raises(SystemExit, match="完整库"):
         asyncio.run(ev.evaluate("blind", pilot))
 
@@ -73,8 +73,8 @@ def test_one_timeout_does_not_abort_or_change_metric_denominators(tmp_path, monk
     assert s["unmatched"] == 1 and s["false_accept"] == 1
     assert s["denominators"]["top1"] == 2 and s["denominators"]["confirm"] == 4
     assert s["denominators"]["false_accept"] == 2
-    assert s["groups"]["supplemented"]["confirm"] == 1
-    assert s["groups"]["museum_only"]["auto_correct"] == 1
+    assert s["groups"]["multiple_references"]["confirm"] == 1
+    assert s["groups"]["single_reference"]["auto_correct"] == 1
     assert s["groups"]["single_reference"]["top1"] == 1
 
 

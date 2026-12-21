@@ -1,130 +1,106 @@
-# 博物馆多模态导览智能体
+# 中国国家博物馆多模态智能导览
 
-项目目标是让参观者上传文物照片，识别文物、查看图文介绍，并根据文物知识库继续提问。
+这是一个在笔记本上运行的非官方课程设计。游客可以上传实拍识别文物，在图片上框选细节追问，按时间和兴趣安排讲解，沿知识图谱看相关藏品，比较两至三件文物，最后保存一张个人纪念卡。
 
-## 河南博物院 · 多模态智能导览
+[需求文档](docs/中国国家博物馆多模态智能导览需求文档.md) · [国博版验收记录](docs/国博版验收记录.md) · [第一阶段修复验收](docs/第一阶段修复验收.md) · [识图评测](docs/国博识图评测.md) · [图录与图片署名](data/nmc/README.md)
 
-单馆课程设计。收录 38 件藏品、79 张参考图、90 段可追溯原文，关联 42 个馆方页面。28 件有多角度或局部图。页面可按名称、朝代和门类查找，支持收藏、放大图片、单张照片识别、相似候选确认、带照片的多轮讲解与来源查阅。本站为非官方教学项目。
+## Windows 队员首次运行
 
-## 从仓库首次启动
+1. 克隆仓库，或下载 ZIP 并完整解压。推荐使用 64 位 Python 3.12 和 Node.js 22.12 以上的 22.x 版本，安装 Python 时勾选加入 PATH。
+2. 双击 [安装环境.cmd](安装环境.cmd)，首次安装需要联网。看到“安装完成”再关闭窗口。拉取新版后若网页仍显示旧内容，重新运行此脚本构建前端。
+3. 双击 [启动精简导览.cmd](启动精简导览.cmd) 或 [启动导览.cmd](启动导览.cmd)。保留命令行窗口，浏览器未自动打开时访问 [本机导览](http://127.0.0.1:8765/)。先打开四羊方尊档案即可检查本地功能。
+4. 需要识图和在线讲解时，按下方说明在自己的电脑上配置模型、停止服务并更新索引。另一台电脑保存的加密密钥不能直接复用。
 
-在 Windows 上安装 Python 3.12 至 3.14 和 Node.js 22.12+，双击 [安装环境.cmd](安装环境.cmd) 安装依赖并构建前端。
+队员之间只共享仓库文件。每台电脑单独安装依赖，不要复制 `.venv`、`frontend/node_modules`、`runtime` 或 `.env`。从旧版本升级时保留本机配置即可。
 
-### 精简导览 · 直接体验
+## 在这台电脑上打开
 
-双击 [启动精简导览.cmd](启动精简导览.cmd)。不需要馆方原图或 API Key，即可浏览 8 件藏品、12 张有署名的展厅实拍、馆方摘录和设置页。在终端中也可用 `.\.venv\Scripts\python.exe scripts/launcher.py start --demo --no-browser`，再打开 [本机导览页](http://127.0.0.1:8765/)。
+如果服务已经启动，直接访问 [本机导览](http://127.0.0.1:8765/)。[状态页](http://127.0.0.1:8765/api/status) 返回馆名、模式、条目数、模型配置和索引状态。没有启动时，在项目根目录运行以下命令。两种启动方式共用默认端口，切换前请在原窗口按 Ctrl+C 停止。
 
-精简库只采用 [补充实拍清单](data/eval/supplement/images.json) 中的参考图。配置 DeepSeek 即可在档案页提问。需要识图时，配置百炼密钥、停服、在项目根目录运行 `.\更新索引.cmd --demo`，完成后重新启动精简导览。两种模式共用本机密钥，精简版的数据库及索引仅写入 `runtime/demo/`。切换模式前须先停止旧服务。
+| 模式 | 本地收录范围 | macOS 或 Linux | Windows |
+| --- | --- | --- | --- |
+| 完整 | 12 件、19 张参考图、48 段摘录 | `.venv/bin/python scripts/launcher.py start` | [启动导览.cmd](启动导览.cmd) |
+| 精简 | 8 件、14 张参考图、36 段摘录 | `.venv/bin/python scripts/launcher.py start --demo` | [启动精简导览.cmd](启动精简导览.cmd) |
 
-macOS 或 Linux 用户可在根目录创建并激活 Python 虚拟环境，然后运行以下命令。非 Windows 系统可通过后端环境变量配置密钥。
+精简版包含四羊方尊、大盂鼎、后母戊鼎、妇好鸮尊、人面鱼纹彩陶盆、玉龙、击鼓说唱俑、三彩釉陶载乐骆驼。完整版另有妇好三联甗、栾书缶、鹰形陶鼎、鹳鱼石斧图彩绘陶缸。这里的“完整”指本项目核准的全部样本。
+
+## 一次答辩演示
+
+1. 点「本次参观」。有旧足迹时先确认「开始新参观」，收藏不受影响。在「帮我规划」中输入“十分钟看青铜器”，把首站设为四羊方尊。检查时间和推荐理由，确认计划后关闭计划窗口。
+2. 在「拍照识宝」选第一张[实拍示例](data/nmc/eval/siyang-example.jpg)，点击「开始识别」。如有候选，请核对馆别。打开四羊方尊后，点「圈选提问」，在近侧羊头上拖出一个框。问“只看到两只，为什么叫四羊？”。
+3. 展开「查阅依据」查看国博原文。用「换个讲法」依次改为儿童、专业，点版本按钮可看原答。已提交过的问题不因改讲再计数。另可切到第一张馆藏图查看卷角羊头和肩部盘龙两个看点。
+4. 点「已看完」，调整为“只剩五分钟”，确认新计划。回到档案，加入对比。从「探索关联」点青铜器，找到并打开大盂鼎档案。将它也加入对比，点「查看对比」及「只看差异」，核对不同来源的高度说明。
+5. 不再打开其他文物。在「本次参观」生成纪念卡，预期为 2 件、2 个时期、1 个问题。导出 1080 × 1440 的 PNG。若另向对比讲解员主动提问，成功回答也计入提问次数。
+
+纪念卡上的统计、称号和推荐由本机程序生成。点击「润色回顾文字」只改变回顾文案。若模型返回未核实的名称、重复别名或额外统计，页面会[保留本地文案](docs/验收/纪念文字回退.png)，仍可保存图片。
+
+另外三张实拍样例分别是国博妇好鸮尊、河南博物院藏成对器和日用白瓷杯。两件鸮尊外观接近，需结合展签判断。遇到其他馆藏，可以拒选，候选预览不会计入足迹。支持单张 JPG、PNG 或 WebP，最大 10 MB，短边至少 64 像素，最多 3200 万像素。识图仅用于导览。
+
+## 从源码安装
+
+本次开发环境为 Python 3.12.13、Node.js 22.23.1、Chrome。macOS 和 Linux 可在项目根目录执行以下命令。
 
 ```sh
 python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 npm --prefix frontend ci
 npm --prefix frontend run build
-python scripts/launcher.py start --demo --no-browser
+.venv/bin/python scripts/launcher.py start --demo --no-browser
 ```
 
-### 完整导览 · 38 件藏品
+馆藏图文随项目提供。无密钥、未建索引或外网断开时，本地服务仍能提供图录、收藏、馆方摘录、手动规划、图谱、对比表和纪念卡导出。外部原文链接需要联网。没有实时展柜数据，计划只分配讲解时长。
 
-1. 准备本地馆方图片。仓库包含馆藏清单、来源、文件校验值和另行授权的 40 张实拍图，其中 12 张用作参考，28 张仅供评测。67 张馆方原图需按[资料使用说明](data/README.md)自行准备。在项目目录执行下列命令之一。已有图片优先从本机导入，具备相应使用许可且需从官网获取时才使用联网方式。
+### 模型与建库
 
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/restore_images.py --from-dir "D:\已授权素材\images"
-   # 或从清单中的河南博物院网址恢复
-   .\.venv\Scripts\python.exe scripts/restore_images.py --download
-   ```
-
-   恢复程序会验证文件摘要、跳过已有正确文件并保留同名冲突文件。恢复失败时请检查来源变动和网络，再次运行可续传。可用 `.\.venv\Scripts\python.exe scripts/collect_catalog.py` 检查结果。
-2. 双击 [启动导览.cmd](启动导览.cmd)，可直接浏览本地档案。要启用识图，在设置页配置百炼密钥，按 Ctrl+C 停止服务，再运行 [更新索引.cmd](更新索引.cmd)。首次完整建库需调用百炼处理 79 张图片与 90 段文字，可能产生费用。完成后重新启动。
-
-## 已安装的日常启动
-
-精简版双击 [启动精简导览.cmd](启动精简导览.cmd)，完整版双击 [启动导览.cmd](启动导览.cmd)。启动后访问 [本机导览页](http://127.0.0.1:8765/)，保留服务窗口。再次启动同一版本会复用已有服务。切换版本前，请在服务窗口按 Ctrl+C 停止。完成首次构建和建库后，正常启动不需要 npm、重新安装或再次建库。
-
-[模型设置截图](docs/模型设置.jpg) · [实测记录及局限](docs/验收记录.md)
-
-## 配置模型密钥
-
-打开右上角的[设置](http://127.0.0.1:8765/#/settings)，两项可分别操作。
-
-| 页面 | 使用的 API Key | 用途 |
+| 服务 | 后端配置 | 使用场景 |
 | --- | --- | --- |
-| DeepSeek | [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) | 结合实拍图、馆方资料和对话上下文生成讲解 |
-| Qwen | [阿里云百炼](https://help.aliyun.com/zh/model-studio/get-api-key)的北京地域 API Key | 图片识别、文本检索和建立馆藏向量索引 |
+| 阿里云百炼 | `DASHSCOPE_API_KEY`，默认 `qwen3-vl-embedding`，2560 维 | 建立图片和段落索引、以图检索、问答证据排序 |
+| DeepSeek | `DEEPSEEK_API_KEY`，默认 `deepseek-flash` | 结合图文回答、改讲、对比问答、解析复杂偏好、可选的纪念文字润色 |
 
-先输入 API Key 并点击“测试连接”，确认可用后点击该项“保存密钥”。测试会发送简短文字，可能产生少量 API 费用。输入框为空时测试当前配置，填入新值时仅测试本次输入，不会自动保存。保存本身不联网，下一次调用直接生效，正常更换密钥不需要重建索引。
+在后端环境变量或本机 `.env` 中填写配置，变量名见 [.env.example](.env.example)。更改后重启服务。Windows 还可进入[模型设置](http://127.0.0.1:8765/#/settings)测试和保存，当前账户使用 DPAPI 加密的本机值优先。测试连接会发一条简短请求。移除本机值后，若有环境配置会重新生效。请勿分享密钥、`.env` 或 `runtime/`。
 
-页面只显示配置来源。新值由本机后端使用 [Windows DPAPI](https://learn.microsoft.com/zh-cn/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) 在当前用户范围内加密，分别保存至 runtime/keys 下。不要将该目录随项目分享。换电脑或 Windows 账户后请重新输入。此项目按单机自用设计，能操作本机导览页面的人可以使用、替换或移除本机配置。
+配置百炼后，先停服，再按需要对每个模式分别建库。Windows 使用 `.\更新索引.cmd --demo` 或 `.\更新索引.cmd`。其他平台使用下面两条命令。建库和在线模型功能可能产生 API 费用。
 
-密钥优先顺序为设置页保存的本机值、系统环境变量、根目录 .env。点击“移除”并确认只会删除对应的本机值，已有环境变量或 .env 会重新生效。要彻底停用某服务，还需清除相应的环境配置并重启。移除本机配置不会在服务商处注销密钥。
-
-## 三分钟现场演示（完整导览）
-
-1. 在图录中选“唐”和“陶器”，打开彩绘勾首马，切换视角、放大图片、收藏。返回“我的收藏”可查看保存在当前浏览器的记录。
-2. 点“识图导览”，从左至右第一张是展柜实拍。选中后点“开始识别”，核对莲鹤方壶及出土地点，点击“确认”。先问“壶顶是什么鸟？”，再问“它为什么像是单脚站着？” 展开“查阅依据”，对比照片遮挡与馆方记载，点击下方链接可打开馆方原文。
-3. “换图”后选择第二张云纹铜禁，展示直接匹配。第三张是中国国家博物馆藏妇好鸮尊，可能出现多个相近候选，应核对展签并选择换图。第四张为宁夏博物馆小石马，可演示未匹配。四张照片都和访客文件使用同一个接口，点击识别才调用百炼。
-4. 搜索“骨笛”，打开档案后问“这支骨笛有多长？” 对照规格栏和正文，演示对冲突资料的处理。
-5. 现场也可选择自己的单张 JPG、PNG 或 WebP，限制为 10 MB 以内，短边至少 64 像素，总像素不超过 3200 万。让主体尽量完整、背景简洁，避开展柜反光。相似器物需结合展签判断，无法从照片确定归属时请勿随意确认。
-
-断网时仍可打开本地页面，查找藏品并阅读图文与原文摘录。外部出处、识别和自由问答需要联网。服务返回的连接、权限、额度和索引错误会独立显示。建议答辩前访问 [状态页](http://127.0.0.1:8765/api/status) 核对 `images` 和 `passages`，再各试一次识别、追问。`configured` 只表示已读到配置。
-
-## 首次安装或换电脑
-
-- 使用 Windows、Python 3.12 至 3.14、Node.js 22.12+。本机验证使用 Python 3.14.2 和 Node.js 25.2.1。复制源码和 data 目录，不要搬运另一台机器的 .venv 或 node_modules。双击 [安装环境.cmd](安装环境.cmd) 创建环境并构建网页。
-- 推荐先启动网页，在设置页填写密钥。也可在后端配置系统环境变量 `DASHSCOPE_API_KEY`、`DEEPSEEK_API_KEY`，或复制 [.env.example](.env.example) 到根目录 .env 后在本机填写。修改环境变量或 .env 后需要重启服务。请勿向聊天或源码提交密钥。
-- 首次建库、资料变动或切换模型时，请先停止服务，在项目根目录打开 PowerShell。精简版运行 `.\更新索引.cmd --demo`，完整版运行 `.\更新索引.cmd`。脚本只提交新增和变更的内容，按云服务实际用量计费。中断后可以继续。
-- 精简版的数据目录为 `runtime/demo/`，完整版为 `runtime/`。各自的 `qdrant/` 存放索引，`catalog.db` 由本地清单导入。完全停止服务后才可拷贝整个索引目录。
-- 在没有密钥或未建库的机器上，可以直接启动精简导览。仅有百炼密钥且已建库时可识图。仅有 DeepSeek 密钥也可以从图录打开档案自由问答。
-
-## 开发与测试
-
-在项目根目录用 PowerShell 运行，开发时前后端各开一个终端。已经启动演示服务时，只需运行 Vite。
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
-npm.cmd --prefix frontend run dev
+```sh
+.venv/bin/python scripts/launcher.py index --demo
+.venv/bin/python scripts/launcher.py index
 ```
 
-Vite 将接口和本地图片代理到 8765。生产构建使用 `npm.cmd --prefix frontend run build`。前端用 Vue 3、Pinia、TypeScript、Tailwind CSS、Vite。后端为 FastAPI 模块化单体，托管 frontend/dist。只启动一个工作进程，避免同时打开 Qdrant 本地目录。
+同一国博版本下，相同内容、模型与维数的馆藏向量可复用。程序会核对索引内容，出现中断可再次运行。服务重启后，状态页中 `images` 和 `passages` 均为 `true` 表示该模式两类索引可用。`configured` 只表示读到了配置。可用「测试连接」检查云端连通性，再试拍一件文物。
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts/collect_catalog.py
-.\.venv\Scripts\python.exe data/eval/verify.py
-```
+## 知识库与数据流
 
-上述测试不调用外部模型。尚未恢复馆方图片时，pytest 会跳过完整图库测试，后两项素材校验请在恢复后运行。浏览器回归使用隔离的精简服务和临时数据库。生产构建后，在已安装 Chrome 的机器上按以下方式运行。也可在 frontend 目录执行 `npx playwright install chromium`，使用默认 Chromium 时无需设置 GUIDE_TEST_BROWSER。
+- **资料**　[国博清单](data/nmc/catalog.json)是档案来源。每件文物有独立编号、正式名与别名、时期、门类、造型、用途、规格、图片、摘要、出处和必要的资料差异说明。启动时核对馆别与图片校验值，按 `demo` 标志选取条目。SQLAlchemy 将快照写入 SQLite。两套运行目录分别是 `runtime/nmc-v1/demo/` 与 `runtime/nmc-v1/full/`。
+- **检索**　Qdrant 的 `artifact_images` 保存各个角度的参考图向量，按文物编号聚合最高余弦相似度。识图返回直接匹配、需确认或未匹配。问答只使用本件资料。超过三段时可用 `artifact_passages` 按本件编号排序，保留完整短摘，排序服务不可用时回到档案顺序。
+- **对话**　前端将校正方向后的区域换算成相对坐标。后端核对图片归属，从当前图片裁剪。单件和对比使用独立会话，换讲法复用同一问题及其证据，引用从实际档案生成。改选对比对象会清除旧分析。
+- **图谱和计划**　图谱使用档案字段和人工核对的关系，节点可切到等价列表。排程只使用当前馆藏，过滤已看完、已跳过的文物。复杂自然语言只用于提取条件，实际时长与候选由程序检查。
+- **参观记录**　收藏保存在浏览器本机，标签页内保存本轮藏品编号、偏好、路线和统计。收藏键与旧馆隔离。关闭档案时请求删除会话，闲置约 30 分钟后失效。纪念卡在浏览器绘制，默认仅含文字和装饰。
+- **历史资料**　[原河南博物院版](data/README.md)与[历史记录](docs/验收记录.md)保留供回溯。国博运行时不回退到旧图录或旧索引。评测中单独列出的老照片仅用于样例和测试。
 
-```powershell
-$env:GUIDE_TEST_BROWSER='chrome'
-npm.cmd --prefix frontend run test:e2e
-```
+### 接口速查
 
-在完整库建库并停服后可使用以下命令复测，缺少向量时会产生百炼调用费用。测试图的向量仅缓存在 runtime/eval，未写入馆藏集合。若要重新测量完整云端耗时，先将该缓存目录改名留存。
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.evaluate calibration
-.\.venv\Scripts\python.exe -m backend.evaluate test
-.\.venv\Scripts\python.exe -m backend.evaluate blind
-```
-
-## 数据流与接口
-
-| 模块 | 实现与职责 |
+| 入口 | 功能 |
 | --- | --- |
-| 档案 | backend/catalog.py 由 SQLAlchemy 维护 SQLite 藏品、图片和段落。馆方清单与明确列出的补充实拍共同生成快照。 |
-| 图文向量 | backend/cloud.py 请求百炼原生多模态独立向量接口，模型 qwen3-vl-embedding。每张图或一段文字单独请求，校验维度、有限值及非零。 |
-| 检索 | backend/index.py 为每条参考资料保存模型、维数、内容摘要和来源。artifact_images 按图查询，取同一藏品的最高余弦相似度。问答使用本件全部短摘录。超过三段且文本索引可用时，artifact_passages 按藏品编号过滤，将最相关的三段排在前面。向量服务故障时沿用档案顺序。 |
-| 识别 | POST /api/recognitions 接受 file，返回 matched、confirm 或 unmatched。POST /api/recognitions/{id}/confirm 只允许选择本次的候选。 |
-| 浏览 | GET /api/artifacts 支持 q、dynasty、category。GET /api/artifacts/{id} 返回完整档案。GET /api/examples 只列公开样例。 |
-| 对话 | 直接打开档案后首次发问通过 POST /api/visits 建立会话。POST /api/chat 核验会话与藏品编号，检索后调用 deepseek-flash，以 SSE 返回 delta、done 或 error。来源由后端从实际资料生成。 |
-| 隔离 | 照片在后端缩放、去除元数据，作为 JPEG 临时留在会话内存。每次切换藏品或换图都新建会话，保留最近六轮完整问答。关闭时请求删除，闲置约 30 分钟自动过期。 |
+| `GET /api/status`、`GET /api/artifacts`、`GET /api/artifacts/{id}` | 状态、按 `q` / `dynasty` / `category` 搜索、档案详情 |
+| `GET /api/examples`、`POST /api/recognitions`、`POST /api/recognitions/{id}/confirm` | 公开样例、单张图片识别、候选确认 |
+| `POST /api/visits`、`POST /api/comparisons`、`DELETE /api/visits/{id}` | 启动单件或对比会话、结束会话 |
+| `POST /api/chat` | SSE 流式讲解，可传 `style`、`region`、`rewrite_of` |
+| `POST /api/tour-intent`、`POST /api/souvenir` | 解析规划条件，可选的纪念文字润色 |
 
-## 资料与隐私
+### 资料处理与隐私
 
-识图将照片发送至阿里云百炼。提问时将选定照片、问答上下文、当前问题和本件档案资料发送给 DeepSeek。启用段落排序时，问题及必要的上文也会发往百炼。服务不把访客照片写入馆藏。不要上传含人脸或个人信息的照片。云服务数据处理遵循相应服务条款。
+识图会把照片发往百炼。讲解时将问题、相关上下文、馆藏资料及所需的照片、选区发往 DeepSeek，启用检索排序时会向百炼发送问题及必要上文。复杂导览偏好可能发往 DeepSeek。仅在点击润色时才会向模型提供前三件藏品的介绍。照片和原始对话不会写入浏览器持久存储。请勿上传含人脸或个人信息的照片。图片各自的出处、作者与许可见档案和图录。
 
-馆方图文按本地课设整理，未取得公开分发馆图的授权。公开部署或分发带图版本前需另行确认权利和使用条件。独立照片保留署名和许可，详见[馆方出处与资料差异](data/README.md)、[补充参考图](data/eval/supplement/README.md)、[实拍测试集](data/eval/README.md)。图库与本项目均不代表馆方官方服务。
+## 开发和验证
+
+后端为 FastAPI，前端为 Vue 3、Pinia、TypeScript 和 Tailwind CSS。生产服务托管 `frontend/dist`，同一套本地 Qdrant 目录同时只运行一个进程。开发时可保留 8765 上的后端，另开终端运行 `npm --prefix frontend run dev`。
+
+```sh
+.venv/bin/python scripts/collect_catalog.py
+.venv/bin/python scripts/nmc_cases.py
+.venv/bin/python -m pytest -q
+npm --prefix frontend run build
+GUIDE_TEST_BROWSER=chrome npm --prefix frontend run test:e2e
+```
+
+上述自动化测试使用隔离数据，不调用真实模型。Playwright 使用独立的 18765 端口。Windows PowerShell 可先运行 `$env:GUIDE_TEST_BROWSER='msedge'`，再运行 `npm.cmd --prefix frontend run test:e2e`。[Windows 自动验收](.github/workflows/windows.yml)还会在含中文和空格的目录运行安装、启动和本机密钥存取测试。图片恢复和原文核对见[资料说明](data/nmc/README.md)。真实识图评测需停服，按[评测说明](docs/国博识图评测.md)执行。

@@ -3,7 +3,6 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 
 const photo=(name:string)=>resolve('../data/eval',name)
-const ding=photo('nmc-ding.jpg')
 
 test.beforeEach(async({page})=>{
   await page.goto('/')
@@ -24,8 +23,8 @@ test('demo search agrees with the API for full fields and cross-field strings',a
     await expect.poll(()=>page.locator('article').evaluateAll(rows=>rows.map(r=>r.dataset.artifact).sort()))
       .toEqual(list.map((r:{id:string})=>r.id).sort())
   }
-  await page.locator('[data-artifact="ru-vase"] .card-link').click()
-  await expect(page.getByText('瓶腹刻了什么纹饰？')).toBeVisible()
+  await page.locator('[data-artifact="nmc-owl"] .card-link').click()
+  await expect(page.getByText('它为什么站得稳？')).toBeVisible()
   await expect(page.getByText('釉面为什么有裂纹？')).toHaveCount(0)
 })
 
@@ -35,8 +34,8 @@ test('demo keeps full-only favorites and offers reset only for filtered results'
   await favorites.click()
   await expect(page.getByText(/暂无收藏/)).toBeVisible()
 
-  // Simulate returning from the full catalog with only the Jiahu flute saved.
-  await page.evaluate(()=>localStorage.setItem('hn-collection',JSON.stringify(['jiahu-flute'])))
+  // Simulate returning from the full catalog with only a full-only ID saved.
+  await page.evaluate(()=>localStorage.setItem('nmc-collection',JSON.stringify(['nmc-extra'])))
   await page.reload()
   await favorites.click()
   const unavailable=page.getByText(/收藏记录已保留/)
@@ -44,36 +43,39 @@ test('demo keeps full-only favorites and offers reset only for filtered results'
   await expect(reset).toHaveCount(0)
 
   await page.getByRole('button',{name:'探索馆藏'}).click()
-  await page.getByRole('button',{name:'收藏莲鹤方壶',exact:true}).click()
+  await page.getByRole('button',{name:'收藏四羊青铜方尊',exact:true}).click()
   await favorites.click()
   await page.getByRole('searchbox').fill('鸮尊')
   await reset.click()
-  await expect(page.locator('article h3')).toHaveText(['莲鹤方壶'])
-  await page.getByRole('button',{name:'取消收藏莲鹤方壶'}).click()
+  await expect(page.locator('article h3')).toHaveText(['四羊青铜方尊'])
+  await page.getByRole('button',{name:'取消收藏四羊青铜方尊'}).click()
   await expect(unavailable).toBeVisible()
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('hn-collection')!))).toEqual(['jiahu-flute'])
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('nmc-collection')!))).toEqual(['nmc-extra'])
 })
 
-test('the National Museum ding can be rejected before selecting the Henan Museum artifact', async({page,request})=>{
-  const card=await (await request.get('/api/artifacts/du-ding')).json()
+test('a similar out-of-gallery object can be rejected without recording a visit', async({page,request})=>{
+  const card=await (await request.get('/api/artifacts/nmc-owl')).json()
   let confirm=0
   await page.route('**/api/recognitions/*/confirm',route=>{confirm++;return route.abort()})
   await page.route('**/api/recognitions',route=>route.fulfill({json:{
-    status:'confirm',id:'pending',candidates:[{...card,museum:'河南博物院'}]
+    status:'confirm',id:'pending',candidates:[{...card,museum:'中国国家博物馆'}]
   }}))
   await openUpload(page)
-  await page.locator('input[type=file]').setInputFiles(ding)
+  await page.locator('input[type=file]').setInputFiles(photo('henan-owl-2021.jpg'))
   await page.getByText('开始识别').click()
   const candidate=page.locator('.candidate')
-  await expect(candidate).toContainText('河南博物院')
-  await expect(candidate).toContainText('二号方鼎')
-  await expect(candidate).toContainText('一号方鼎')
+  await expect(candidate).toContainText('中国国家博物馆')
+  await expect(candidate).toContainText('鸮尊')
+  await expect(candidate).toContainText('45.9')
   const removed=page.waitForRequest(req=>req.method()==='DELETE'&&req.url().endsWith('/api/visits/pending'))
   await page.getByText('都不是 / 无法判断').click()
   await removed
   await expect(page.locator('.drop')).toBeVisible()
   await expect(page.locator('.conversation')).toHaveCount(0)
   expect(confirm).toBe(0)
+  await page.getByRole('button',{name:'关闭',exact:true}).click()
+  await page.getByRole('button',{name:'本次参观'}).click()
+  await expect(page.locator('.ledger b').first()).toHaveText('0')
 })
 
 test('410 in an archive restarts on request and resends only the last question',async({page,request})=>{
@@ -89,7 +91,7 @@ test('410 in an archive restarts on request and resends only the last question',
       'event: delta\ndata: {"text":"第二次请求已完成"}\n\nevent: done\ndata: {"sources":[],"passages":[]}\n\n'})
   })
   await page.getByRole('button',{name:'查看档案',exact:true}).click()
-  await page.getByText('壶顶是什么鸟？').click()
+  await page.getByText('为什么叫四羊方尊？').click()
   const restart=page.getByText('新建会话并重试')
   await expect(restart).toBeVisible()
   expect(bodies).toHaveLength(1)
@@ -101,7 +103,7 @@ test('410 in an archive restarts on request and resends only the last question',
 })
 
 test('410 with a photo requests a new photo instead of creating a text-only visit',async({page,request})=>{
-  const card=await (await request.get('/api/artifacts/lotus-hu')).json()
+  const card=await (await request.get('/api/artifacts/nmc-siyang')).json()
   let visits=0
   page.on('request',req=>{if(req.url().endsWith('/api/visits'))visits++})
   await page.route('**/api/recognitions',route=>route.fulfill({json:{
@@ -110,7 +112,7 @@ test('410 with a photo requests a new photo instead of creating a text-only visi
   await openUpload(page)
   await page.locator('input[type=file]').setInputFiles(photo('pot-01.jpg'))
   await page.getByText('开始识别').click()
-  await page.getByText('壶顶是什么鸟？').click()
+  await page.getByText('为什么叫四羊方尊？').click()
   await expect(page.getByText('重新选择照片',{exact:true})).toBeVisible()
   await expect(page.locator('.photo-context,.composer')).toHaveCount(0)
   await page.getByText('重新选择照片',{exact:true}).click()
@@ -119,16 +121,16 @@ test('410 with a photo requests a new photo instead of creating a text-only visi
 })
 
 test('late sample cannot replace preview or submitted local file',async({page})=>{
-  const local=photo('henan-jin-2026.jpg')
+  const local=photo('henan-owl-2021.jpg')
   let release!:()=>void
   const delay=new Promise<void>(r=>{release=r})
-  await page.route('**/api/examples/pot-01.jpg',async route=>{
+  await page.route('**/api/examples/siyang-example.jpg',async route=>{
     if(route.request().resourceType()!=='fetch')return route.continue()
     await delay
     await route.fulfill({path:photo('pot-01.jpg')})
   })
   await openUpload(page)
-  const started=page.waitForRequest(r=>r.url().endsWith('/pot-01.jpg')&&r.resourceType()==='fetch')
+  const started=page.waitForRequest(r=>r.url().endsWith('/siyang-example.jpg')&&r.resourceType()==='fetch')
   await page.getByLabel('选择实拍样例 1').click()
   await started
   await page.locator('input[type=file]').setInputFiles(local)

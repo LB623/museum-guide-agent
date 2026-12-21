@@ -1,0 +1,203 @@
+[
+  {
+    "file": "siyang-example.jpg",
+    "split": "calibration",
+    "expected": "四羊青铜方尊",
+    "credit": "Gary Todd · CC0 1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Late_Shang_Bronze_Zun.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "四羊方尊 · 正面",
+    "example": true
+  },
+  {
+    "file": "nmc-owl.jpg",
+    "split": "calibration",
+    "expected": "“妇好”青铜鸮尊",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20260408_Bronze_Owl-Shaped_Zun_with_Inscriptions_of_Fu_Hao,_National_Museum_of_China.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "国博藏 · 妇好鸮尊",
+    "example": true,
+    "risk": true
+  },
+  {
+    "file": "henan-owl-2021.jpg",
+    "split": "calibration",
+    "expected": "",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20210220_Bronze_owl-shaped_Zun_with_inscriptions_of_Fu_Hao,_Henan_Museum.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "河南博物院藏 · 成对器",
+    "example": true,
+    "risk": true
+  },
+  {
+    "file": "white-cup.jpg",
+    "split": "calibration",
+    "expected": "",
+    "credit": "Saif Selim · CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:White_Ceramic_Cup_(28217866307).jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "日用白瓷杯 · 库外",
+    "example": true
+  },
+  {
+    "file": "siyang-2008.jpg",
+    "split": "test",
+    "expected": "四羊青铜方尊",
+    "credit": "Smartneddy · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Square_zun_with_four_sheep_01.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "description": "四羊方尊转角视角。摄影者注明为国博藏品，摄于北京中国科技馆的展览。",
+    "uncertain": true
+  },
+  {
+    "file": "dayu-2011.jpg",
+    "split": "test",
+    "expected": "“盂”青铜鼎",
+    "credit": "Gary Todd · CC0 1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Western_Zhou_bronze_ding.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "大盂鼎正面及展柜，近侧两足分开。"
+  },
+  {
+    "file": "houmuwu-2025.jpg",
+    "split": "test",
+    "expected": "“后母戊”青铜方鼎",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20251026_Hou_Mu_Wu_Ding_02.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "后母戊方鼎，近侧窄面和一只立耳清晰可见。"
+  },
+  {
+    "file": "basin-2025.jpg",
+    "split": "calibration",
+    "expected": "人面鱼纹彩陶盆",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20251026_Painted_Pottery_Basin_with_Human_Face_and_Fish_Design.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "人面鱼纹彩陶盆斜俯视，可见盆内成对鱼纹。"
+  },
+  {
+    "file": "dragon-2016.jpg",
+    "split": "test",
+    "expected": "玉龙",
+    "credit": "Shujianyang · CC0 1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Jade_Dragon_from_Hongshan_Culture.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "红山文化玉龙及下方展签。"
+  },
+  {
+    "file": "drum-2016.jpg",
+    "split": "calibration",
+    "expected": "击鼓说唱俑",
+    "credit": "Shujianyang · CC0 1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ceramic_figure_of_a_story-teller.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "击鼓说唱俑正面，手臂、鼓和翘起的脚清晰可见。"
+  },
+  {
+    "file": "camel-2011.jpg",
+    "split": "test",
+    "expected": "三彩釉陶载乐骆驼",
+    "credit": "Siyuwj · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Polychrome_glazed_tomb_figurine_of_a_troupe_of_musicians_on_a_camel,_NMC.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "三彩釉陶载乐骆驼另一侧，驼首朝左。"
+  },
+  {
+    "file": "yan-2011.jpg",
+    "split": "test",
+    "expected": "“妇好”青铜三联甗",
+    "credit": "Gary Todd · CC0 1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Triple_Yan.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "妇好三联甗，三只甑的耳均朝向镜头一侧。"
+  },
+  {
+    "file": "eagle-front.jpg",
+    "split": "test",
+    "expected": "鹰形陶鼎",
+    "credit": "Anagoria · CC BY 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:-5000_-3000_Eagle-shaped_Pottery_Ding_National_Museum_of_China_anagoria.jpg",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "description": "鹰形陶鼎正面近照，突出的双眼和喙。"
+  },
+  {
+    "file": "stork-2012.jpg",
+    "split": "test",
+    "expected": "鹳鱼石斧图彩绘陶缸",
+    "credit": "Acstar · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%E5%BD%A9%E7%BB%98%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E9%99%B6%E7%BC%B8.JPG",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "description": "鹳鱼石斧图彩绘陶缸，较近距离的缸身正面。"
+  },
+  {
+    "file": "henan-owl-2008.jpg",
+    "split": "test",
+    "expected": "",
+    "credit": "Greg kf · CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Fuhao_Owl-shaped_bronze_Zun.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "description": "Greg kf，2008，标明河南博物院的妇好鸮尊。",
+    "risk": true
+  },
+  {
+    "file": "cam-bell.jpg",
+    "split": "calibration",
+    "expected": "",
+    "credit": "Furius · CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Bronze_bell,_Eastern_Zhou,_Wangcheng_site,_Luoyang,_Henan.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "Furius，2024，中国考古博物馆目录下的东周铜钟，洛阳王城遗址出土。"
+  },
+  {
+    "file": "cam-owl.jpg",
+    "split": "test",
+    "expected": "",
+    "credit": "Furius · CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Owl-shaped_bronze_you_(wine_vessel),_Shang_dynasty,_Dasikong_site,_Anyang,_Henan.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "Furius，2024，中国考古博物馆目录下的商代鸮形铜卣，安阳大司空遗址出土。",
+    "risk": true
+  },
+  {
+    "file": "met-cup.jpg",
+    "split": "test",
+    "expected": "",
+    "credit": "大都会艺术博物馆 · CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Coffee_Cup_-_MET_39.18.3.jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "大都会艺术博物馆，馆号 39.18.3，中国瓷咖啡杯。"
+  },
+  {
+    "file": "henan-ding.jpg",
+    "split": "calibration",
+    "expected": "",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Nipple-Nailed_Square_Ding_with_Beast_Face_Patterns_01.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "Windmemories，2026 年 5 月，标注为河南博物院藏杜岭二号方鼎。",
+    "risk": true
+  },
+  {
+    "file": "nmc-ding.jpg",
+    "split": "test",
+    "expected": "",
+    "credit": "Gary Todd · CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Ding_(9830203045).jpg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "description": "Gary Todd，2011，中国国家博物馆展厅，题注为郑州 1974 年出土，归在杜岭一号方鼎类别。",
+    "risk": true,
+    "uncertain": true
+  },
+  {
+    "file": "ningxia-horse.jpg",
+    "split": "test",
+    "expected": "",
+    "credit": "Windmemories · CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:20260520_Small_Stone_Horse.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "description": "Windmemories，2026 年 5 月，宁夏博物馆藏西夏陵小石马，在河南博物院临时展出。"
+  }
+]

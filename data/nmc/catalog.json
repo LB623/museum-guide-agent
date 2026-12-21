@@ -1,0 +1,806 @@
+[
+  {
+    "id": "nmc-siyang",
+    "name": "四羊青铜方尊",
+    "aliases": [
+      "四羊方尊",
+      "四羊尊",
+      "四羊铜方尊"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "商",
+    "period": "商代",
+    "category": "青铜器",
+    "dimensions": "馆藏档案记高58.6厘米，上口最大径44.4厘米，重34.6千克。百年国博导览记器身高58.3厘米。",
+    "origin": "1938年湖南宁乡黄材出土",
+    "summary": "从一只向外伸出的羊头往下看，羊身沿着器腹延伸，羊腿一直连到圈足。方尊的四角各有一只卷角羊，这就是“四羊”的由来。再看两只羊角之间，那里还探出一个龙头。",
+    "usage": "盛酒的礼器，商周祭祀中常用青铜尊。",
+    "shape": "方口外展，肩部四角各有一只卷角羊，四面饰盘龙，细密的云雷纹衬在底层。",
+    "tags": [
+      "礼器",
+      "酒器",
+      "动物",
+      "纹饰",
+      "羊",
+      "盘龙",
+      "云雷纹",
+      "铸造"
+    ],
+    "warning": "馆藏档案和百年国博导览的高度、重量记法不同。导览还记重量接近34.5公斤。两处测量口径未核清，请分开引用。",
+    "images": [
+      {
+        "file": "images/nmc-siyang.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Late_Shang_Bronze_Zun_(9830306164).jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Late_Shang_Bronze_Zun_%289830306164%29.jpg/1280px-Late_Shang_Bronze_Zun_%289830306164%29.jpg",
+        "caption": "方尊全貌，近侧两只卷角羊之间有突出的龙首"
+      },
+      {
+        "file": "images/nmc-siyang-2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Late_Shang_Bronze_Zun_(9830303454).jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Late_Shang_Bronze_Zun_%289830303454%29.jpg/1280px-Late_Shang_Bronze_Zun_%289830303454%29.jpg",
+        "caption": "肩部卷角羊特写，角尖向内回卷"
+      },
+      {
+        "file": "images/nmc-siyang-3.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Late_Shang_Bronze_Zun_(9830324505).jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Late_Shang_Bronze_Zun_%289830324505%29.jpg/1280px-Late_Shang_Bronze_Zun_%289830324505%29.jpg",
+        "caption": "两只羊角之间的龙首与器肩纹饰"
+      }
+    ],
+    "passages": [
+      {
+        "text": "四只卷角羊，各据一隅",
+        "title": "中国国家博物馆 · 四羊青铜方尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+      },
+      {
+        "text": "肩上饰四条高浮雕式盘龙",
+        "title": "中国国家博物馆 · 四羊青铜方尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+      },
+      {
+        "text": "细密云雷纹",
+        "title": "中国国家博物馆 · 四羊青铜方尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+      },
+      {
+        "text": "肩部四角的卷角羊头",
+        "title": "中国国家博物馆 · 百年国博 · 青铜美器——四羊方尊",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+      },
+      {
+        "text": "“尊”是中国古代的盛酒器",
+        "title": "中国国家博物馆 · 百年国博 · 青铜美器——四羊方尊",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+      },
+      {
+        "text": "器身高58.3厘米，重量接近34．5公斤",
+        "title": "中国国家博物馆 · 百年国博 · 青铜美器——四羊方尊",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30"
+      },
+      {
+        "text": "上口最大径44.4厘米，高58.6厘米，重34.6千克",
+        "title": "中国国家博物馆 · 四羊青铜方尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-dayu",
+    "name": "“盂”青铜鼎",
+    "aliases": [
+      "大盂鼎",
+      "盂鼎",
+      "盂青铜鼎",
+      "大盂铜鼎",
+      "南公鼎"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "西周",
+    "period": "西周早期，周康王时期",
+    "category": "青铜器",
+    "dimensions": "馆藏档案及大盂鼎专题记通高101.9厘米，口径77.8厘米，重153.5千克。百年国博导览记高102厘米。",
+    "origin": "馆藏档案记清道光初年陕西郿县礼村出土，1951年潘达于捐赠，1959年入藏中国历史博物馆（今中国国家博物馆）。",
+    "summary": "大盂鼎的名字来自作器者盂。鼎腹内壁的291个字分成19行，记录周康王对盂的任命、叮嘱和赏赐。外面也有线索，口沿下和足的上端都能找到饕餮纹。",
+    "usage": "青铜礼器。铜鼎可烹煮祭祀用的肉，这件还以铭文记录册命。",
+    "shape": "两只立耳微向外张，圆腹下垂，下承三只蹄足，颈部有带状饕餮纹。",
+    "tags": [
+      "礼器",
+      "食器",
+      "文字",
+      "铭文",
+      "金文",
+      "饕餮纹",
+      "册命",
+      "周康王"
+    ],
+    "warning": "专题记通高101.9厘米，百年国博导览记高102厘米，是否取整有待核实。导览另记陕西岐山县出土，出土地一栏采用馆藏档案的郿县礼村。",
+    "images": [
+      {
+        "file": "images/nmc-dayu.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Yu_Bronze_Ding_of_Western_Zhou_Dynasty.jpg",
+        "credit": "Charlie fong · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Yu_Bronze_Ding_of_Western_Zhou_Dynasty.jpg/1280px-Yu_Bronze_Ding_of_Western_Zhou_Dynasty.jpg",
+        "caption": "圆腹、立耳与三足，近口沿处可见兽面纹"
+      }
+    ],
+    "passages": [
+      {
+        "text": "铭文凡19行291字",
+        "title": "中国国家博物馆 · “盂”青铜鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml"
+      },
+      {
+        "text": "作器者盂所受之“册命”",
+        "title": "中国国家博物馆 · “盂”青铜鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml"
+      },
+      {
+        "text": "出土于陕西郿县礼村",
+        "title": "中国国家博物馆 · “盂”青铜鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247375.shtml"
+      },
+      {
+        "text": "通高101.9厘米，口径77.8厘米，重153.5千克",
+        "title": "中国国家博物馆 · 大盂鼎专题",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/"
+      },
+      {
+        "text": "盂鼎因作器者为盂而得名",
+        "title": "中国国家博物馆 · 大盂鼎专题",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/"
+      },
+      {
+        "text": "盂鼎立耳，折沿，垂腹，三蹄足",
+        "title": "中国国家博物馆 · 大盂鼎专题",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/"
+      },
+      {
+        "text": "高102厘米、重153.5公斤",
+        "title": "中国国家博物馆 · 百年国博 · 西周重器——大盂鼎",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23"
+      },
+      {
+        "text": "出土于陕西岐山县",
+        "title": "中国国家博物馆 · 百年国博 · 西周重器——大盂鼎",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23"
+      }
+    ]
+  },
+  {
+    "id": "nmc-houmuwu",
+    "name": "“后母戊”青铜方鼎",
+    "aliases": [
+      "后母戊鼎",
+      "司母戊鼎",
+      "后母戊方鼎",
+      "司母戊方鼎",
+      "后母戊大方鼎",
+      "司母戊大方鼎",
+      "后母戊青铜方鼎"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "商",
+    "period": "商代，商王武丁时期",
+    "category": "青铜器",
+    "dimensions": "高133厘米，口长110厘米，口宽79厘米，重832.84千克",
+    "origin": "1939年河南省安阳市武官村出土",
+    "summary": "先看四根柱足，再看鼎口上方的两只耳。工匠把四足和鼎身一起浇铸，等鼎身铸好后才浇铸鼎耳。鼎腹内壁的三个字“后母戊”是商王母亲的庙号。",
+    "usage": "青铜礼器，内壁铭记商王母亲的庙号。",
+    "shape": "长方形腹下有四根柱足，口沿上立起两耳，耳外侧有双虎食人首纹。",
+    "tags": [
+      "礼器",
+      "文字",
+      "铭文",
+      "饕餮纹",
+      "铸造",
+      "动物",
+      "虎"
+    ],
+    "warning": "“司母戊鼎”是旧称。遇到其他长方形大鼎，仍要核对铭文和展签。",
+    "images": [
+      {
+        "file": "images/nmc-houmuwu.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:HouMuWuDingFullView.jpg",
+        "credit": "Mlogic · CC BY-SA 3.0",
+        "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/HouMuWuDingFullView.jpg/1280px-HouMuWuDingFullView.jpg",
+        "caption": "立耳、长方形器身与四根柱足"
+      }
+    ],
+    "passages": [
+      {
+        "text": "曾称“司母戊鼎”",
+        "title": "中国国家博物馆 · “后母戊”青铜方鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+      },
+      {
+        "text": "腹部呈长方形，下承四柱足",
+        "title": "中国国家博物馆 · “后母戊”青铜方鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+      },
+      {
+        "text": "器身与四足为整体铸造",
+        "title": "中国国家博物馆 · “后母戊”青铜方鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+      },
+      {
+        "text": "重832.84千克",
+        "title": "中国国家博物馆 · “后母戊”青铜方鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247255.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-owl",
+    "name": "“妇好”青铜鸮尊",
+    "aliases": [
+      "妇好鸮尊",
+      "鸮尊",
+      "妇好青铜鸮尊",
+      "妇好铜鸮尊",
+      "猫头鹰尊"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "商",
+    "period": "商代后期，约公元前14至前11世纪",
+    "category": "青铜器",
+    "dimensions": "高45.9厘米，口长径16.4厘米，足高13.2厘米，盖高13.2厘米，重16.7千克",
+    "origin": "1976年河南省安阳市殷墟妇好墓出土",
+    "summary": "这只猫头鹰怎样站稳？从侧面看，宽尾一直垂到地面，和两只脚形成三个支点。盖子藏在头后，器口内壁有“妇好”二字。仔细看盖顶，还能发现一只小鸟和一条龙。",
+    "usage": "鸮形青铜尊，属于盛酒器。",
+    "shape": "双翼收拢，喙向下钩，双足与宽尾共同支撑器身，盖上有立鸟和龙。",
+    "tags": [
+      "礼器",
+      "酒器",
+      "动物",
+      "鸟",
+      "纹饰",
+      "铭文",
+      "妇好",
+      "殷墟"
+    ],
+    "warning": "同墓出土两件外形接近的鸮尊。本页为中国国家博物馆藏品，高45.9厘米、重16.7千克。仅凭轮廓难以区分，请核对展签和收藏单位。",
+    "images": [
+      {
+        "file": "images/nmc-owl.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Owl_Zun.jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Shang_Bronze_Owl_Zun.jpg/1280px-Shang_Bronze_Owl_Zun.jpg",
+        "caption": "鸮尊正面，高冠、钩喙和双足"
+      },
+      {
+        "file": "images/nmc-owl-2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Owl_Zun_-_side_view.jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Shang_Bronze_Owl_Zun_-_side_view.jpg/1280px-Shang_Bronze_Owl_Zun_-_side_view.jpg",
+        "caption": "鸮尊侧后方，背部的鋬与下垂的尾部"
+      },
+      {
+        "file": "images/nmc-owl-3.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Shang_Bronze_Owl_Zun_(9829696614).jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Shang_Bronze_Owl_Zun_%289829696614%29.jpg/1280px-Shang_Bronze_Owl_Zun_%289829696614%29.jpg",
+        "caption": "盖顶鸟形装饰特写"
+      }
+    ],
+    "passages": [
+      {
+        "text": "鸮尊在妇好墓中同出2件",
+        "title": "中国国家博物馆 · “妇好”青铜鸮尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250872.shtml"
+      },
+      {
+        "text": "器身口内壁铸铭文“妇好”",
+        "title": "中国国家博物馆 · “妇好”青铜鸮尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250872.shtml"
+      },
+      {
+        "text": "鸮鸟两足与下垂尾部构成三个稳定支撑点",
+        "title": "中国国家博物馆 · “妇好”青铜鸮尊",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250872.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-basin",
+    "name": "人面鱼纹彩陶盆",
+    "aliases": [
+      "人面鱼纹盆",
+      "人面鱼纹陶盆",
+      "半坡人面鱼纹彩陶盆"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "新石器时代",
+    "period": "新石器时代前期，仰韶文化",
+    "category": "陶器",
+    "dimensions": "高16.5厘米，口径39.8厘米",
+    "origin": "1955年陕西省西安市半坡出土",
+    "summary": "把目光移到盆内，先找一张闭着眼睛的人脸，再沿嘴角向两边看。鱼头和嘴的轮廓叠在一起，耳旁也有小鱼。这样的图案在盆内对称地画了两组。",
+    "usage": "同类盆常作儿童瓮棺的盖子，本件的具体用法仍需考证。",
+    "shape": "红色陶盆，口沿有断续的黑彩带，内壁有两组对称的人面和鱼纹。",
+    "tags": [
+      "彩陶",
+      "纹饰",
+      "鱼",
+      "动物",
+      "人物",
+      "仰韶文化",
+      "半坡"
+    ],
+    "warning": "半坡出土了多件相近的彩陶盆。人面与鱼纹的含义有多种解释，不能凭图案确定唯一寓意。",
+    "images": [
+      {
+        "file": "images/nmc-basin.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:National_Museum_of_China_2014.02.01_14-56-24.jpg",
+        "credit": "Zhangzhugang · CC BY-SA 3.0",
+        "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/National_Museum_of_China_2014.02.01_14-56-24.jpg/1280px-National_Museum_of_China_2014.02.01_14-56-24.jpg",
+        "caption": "斜俯视盆口，内壁绘有人面和鱼纹"
+      },
+      {
+        "file": "images/nmc-basin-2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Banpo_basin_with_human_face_and_fish_designs.JPG",
+        "credit": "Prof. Gary Lee Todd · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Banpo_basin_with_human_face_and_fish_designs.JPG",
+        "caption": "俯看盆内，两侧的鱼纹和另一组人面都在画面中"
+      }
+    ],
+    "passages": [
+      {
+        "text": "内壁以黑彩绘出两组对称人面鱼纹",
+        "title": "中国国家博物馆 · 人面鱼纹彩陶盆",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml"
+      },
+      {
+        "text": "鱼头与人嘴外廓重合",
+        "title": "中国国家博物馆 · 人面鱼纹彩陶盆",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml"
+      },
+      {
+        "text": "多作为儿童瓮棺的棺盖来使用",
+        "title": "中国国家博物馆 · 人面鱼纹彩陶盆",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247218.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-dragon",
+    "name": "玉龙",
+    "aliases": [
+      "红山文化玉龙",
+      "红山玉龙",
+      "C形玉龙",
+      "C型玉龙",
+      "中华第一龙"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "新石器时代",
+    "period": "新石器时代后期，红山文化（约公元前4700年至前2900年）",
+    "category": "玉器",
+    "dimensions": "高26厘米",
+    "origin": "1971年内蒙古翁牛特旗赛沁塔拉出土",
+    "summary": "先从龙头沿着脊背画一圈。龙身像钩子一样弯回来，尾端和头之间还留着空隙。红山文化的这件玉龙有“中华第一龙”的美誉，龙最初取形于什么，学界还有不同看法。",
+    "usage": "资料未载",
+    "shape": "长吻前伸，鬣向后扬，身体卷成近似字母C的轮廓，背部可见小孔。",
+    "tags": [
+      "动物",
+      "龙",
+      "玉雕",
+      "造型",
+      "红山文化"
+    ],
+    "warning": "请核对红山文化、翁牛特旗和高26厘米这三项信息。同名玉龙还有其他时期的作品。",
+    "images": [
+      {
+        "file": "images/nmc-dragon.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Neolithic_jade_dragon,_Hongshan_Culture,_Inner_Mongolia,_1971.jpg",
+        "credit": "Prof. Gary Lee Todd · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://upload.wikimedia.org/wikipedia/commons/9/96/Neolithic_jade_dragon%2C_Hongshan_Culture%2C_Inner_Mongolia%2C_1971.jpg",
+        "caption": "玉龙全貌，背部可见穿孔"
+      }
+    ],
+    "passages": [
+      {
+        "text": "玉龙躯体卷曲若钩",
+        "title": "中国国家博物馆 · 玉龙",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210722_250793.shtml"
+      },
+      {
+        "text": "有“中华第一龙”的美誉",
+        "title": "中国国家博物馆 · 玉龙",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210722_250793.shtml"
+      },
+      {
+        "text": "关于龙的原型，研究者们提出过各种假说",
+        "title": "中国国家博物馆 · 玉龙",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210722_250793.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-drum",
+    "name": "击鼓说唱俑",
+    "aliases": [
+      "击鼓说唱陶俑",
+      "东汉击鼓说唱俑",
+      "说唱俑",
+      "击鼓俑",
+      "俳优俑"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "东汉",
+    "period": "东汉时期",
+    "category": "陶器",
+    "dimensions": "高56厘米",
+    "origin": "1957年四川省成都市天回山出土",
+    "summary": "一只脚抬了起来，嘴也笑开了。顺着手臂看，左臂搂着鼓，右手正要落槌。汉代把擅长逗笑和即兴表演的艺人称为“俳优”，他们常一边击鼓一边唱。",
+    "usage": "陶俑，表现汉代俳优击鼓说唱的场面。",
+    "shape": "头戴帻，赤脚坐着，左臂抱扁鼓，右手扬起，张口大笑。",
+    "tags": [
+      "人物",
+      "表演",
+      "音乐",
+      "俳优",
+      "陶俑",
+      "鼓"
+    ],
+    "warning": "",
+    "images": [
+      {
+        "file": "images/nmc-drum.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20251026_Pottery_Story-teller_Beating_a_Drum_01.jpg",
+        "credit": "Windmemories · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/20251026_Pottery_Story-teller_Beating_a_Drum_01.jpg/960px-20251026_Pottery_Story-teller_Beating_a_Drum_01.jpg",
+        "caption": "说唱俑正面，左臂抱鼓，右腿抬起"
+      },
+      {
+        "file": "images/nmc-drum-2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20251026_Pottery_Story-teller_Beating_a_Drum_02.jpg",
+        "credit": "Windmemories · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/20251026_Pottery_Story-teller_Beating_a_Drum_02.jpg/960px-20251026_Pottery_Story-teller_Beating_a_Drum_02.jpg",
+        "caption": "说唱俑侧面，抬足张口，身体前倾"
+      }
+    ],
+    "passages": [
+      {
+        "text": "左臂环抱一扁鼓，右手举槌欲击",
+        "title": "中国国家博物馆 · 击鼓说唱俑",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247253.shtml"
+      },
+      {
+        "text": "活现一俳优正在说唱的形象",
+        "title": "中国国家博物馆 · 击鼓说唱俑",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247253.shtml"
+      },
+      {
+        "text": "他们一般边击鼓边歌唱",
+        "title": "中国国家博物馆 · 击鼓说唱俑",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247253.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-camel",
+    "name": "三彩釉陶载乐骆驼",
+    "aliases": [
+      "三彩载乐骆驼",
+      "三彩釉陶骆驼载乐俑",
+      "三彩骆驼载乐俑",
+      "唐三彩载乐骆驼",
+      "唐三彩骆驼载乐俑",
+      "唐三彩骆驼"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": true,
+    "dynasty": "唐",
+    "period": "唐代开元十一年（公元723年）",
+    "category": "陶器",
+    "dimensions": "骆驼头高58.4厘米，首尾长43.4厘米，舞俑高25.1厘米",
+    "origin": "1957年陕西省西安市鲜于庭诲墓出土",
+    "summary": "驼背上共有五位艺人。四人围坐演奏，正中间还站着一位舞者。今天只留下了一把琵琶，其他人当初演奏什么乐器，需要结合研究来推测。",
+    "usage": "墓中出土的三彩陶俑，可能表现了长安百戏中的驼背乐舞节目。",
+    "shape": "骆驼昂头站立，背上铺着彩色毯子，平台上有一名立俑和四名坐俑。",
+    "tags": [
+      "唐三彩",
+      "动物",
+      "骆驼",
+      "人物",
+      "音乐",
+      "表演",
+      "陶俑"
+    ],
+    "warning": "相似的唐三彩载乐骆驼有多件。国博这件出自鲜于庭诲墓，驼背上共五人。照片角度可能遮住部分人物。",
+    "images": [
+      {
+        "file": "images/nmc-camel.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20251026_Sancai-glazed_Pottery_Musician_on_Camelback.jpg",
+        "credit": "Windmemories · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/20251026_Sancai-glazed_Pottery_Musician_on_Camelback.jpg/960px-20251026_Sancai-glazed_Pottery_Musician_on_Camelback.jpg",
+        "caption": "侧前方全貌，可见驼背上的坐俑和立俑"
+      }
+    ],
+    "passages": [
+      {
+        "text": "他们手中的乐器仅残留下一把琵琶",
+        "title": "中国国家博物馆 · 三彩釉陶载乐骆驼",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247230.shtml"
+      },
+      {
+        "text": "应该是长安百戏中的一个杂技节目",
+        "title": "中国国家博物馆 · 三彩釉陶载乐骆驼",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247230.shtml"
+      },
+      {
+        "text": "开元十一年（公元723年）",
+        "title": "中国国家博物馆 · NMC in the Sky · 三彩釉陶载乐骆驼",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/wwlist.html"
+      },
+      {
+        "text": "驮载了5个汉、胡成年男子",
+        "title": "中国国家博物馆 · NMC in the Sky · 三彩釉陶载乐骆驼",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/wwlist.html"
+      },
+      {
+        "text": "中间一个胡人在跳舞，其余4人围坐演奏",
+        "title": "中国国家博物馆 · NMC in the Sky · 三彩釉陶载乐骆驼",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/nmcinthesky/wwlist.html"
+      }
+    ]
+  },
+  {
+    "id": "nmc-yan",
+    "name": "“妇好”青铜三联甗",
+    "aliases": [
+      "妇好三联甗",
+      "三联甗",
+      "妇好青铜三联甗",
+      "妇好三联铜甗"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": false,
+    "dynasty": "商",
+    "period": "商代后期，约公元前14至前11世纪",
+    "category": "青铜器",
+    "dimensions": "通高68厘米，长103.7厘米，宽27厘米，重138.2千克。甑高26.2厘米，口径33厘米，底径15厘米。",
+    "origin": "1976年河南省安阳市殷墟妇好墓出土",
+    "summary": "上排三个圆器叫甑，用来放食物。下面的长方形器里盛水，水热后，蒸汽穿过小孔，就能同时蒸几样东西。出土时，器腹和足上还留着烟熏的痕迹。",
+    "usage": "蒸煮食物的炊具，可同时蒸几种食物。",
+    "shape": "三个圆甑共用一个长方形承甑器，底部有六只扁而矮的足，多处铸有“妇好”二字。",
+    "tags": [
+      "食器",
+      "炊具",
+      "饮食",
+      "铭文",
+      "妇好",
+      "殷墟"
+    ],
+    "warning": "",
+    "images": [
+      {
+        "file": "images/nmc-yan.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20251026_%22Fu_Hao%22_Triple_Bronze_Yan.jpg",
+        "credit": "Windmemories · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/20251026_%22Fu_Hao%22_Triple_Bronze_Yan.jpg/1280px-20251026_%22Fu_Hao%22_Triple_Bronze_Yan.jpg",
+        "caption": "正面全貌，三只甑并列在长方形器座上"
+      }
+    ],
+    "passages": [
+      {
+        "text": "并列的三个大圆甑和一长方形承甑器",
+        "title": "中国国家博物馆 · “妇好”青铜三联甗",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250870.shtml"
+      },
+      {
+        "text": "均铸铭文“妇好”两字",
+        "title": "中国国家博物馆 · “妇好”青铜三联甗",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250870.shtml"
+      },
+      {
+        "text": "这样的甗可以同时蒸煮几种食物",
+        "title": "中国国家博物馆 · “妇好”青铜三联甗",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/t20210728_250870.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-fou",
+    "name": "“栾书”青铜缶",
+    "aliases": [
+      "栾书缶",
+      "栾书铜缶",
+      "栾书青铜缶",
+      "错金栾书缶"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": false,
+    "dynasty": "战国",
+    "period": "战国（按国博馆藏档案分期）",
+    "category": "青铜器",
+    "dimensions": "通高40.5厘米，口径16.5厘米，足径17厘米",
+    "origin": "相传河南辉县出土，确切地点待核。",
+    "summary": "金色的字是怎样留在青铜器上的？工匠在铜器表面做出凹槽，再把金嵌进去，这种工艺叫错金。顺着器颈往下数，能看到五行铭文，器盖上还另有八个字。",
+    "usage": "铭文记有祭祀祖先、祈求长寿的用意。",
+    "shape": "小口短颈，圆腹下接矮圈足，盖和器腹有环形耳。腹部嵌金铭文共40字。",
+    "tags": [
+      "礼器",
+      "祭祀",
+      "文字",
+      "铭文",
+      "错金",
+      "工艺"
+    ],
+    "warning": "作器年代和产地尚有争议。国博档案按战国编目，正文也介绍了春秋时期的不同断代意见。",
+    "images": [
+      {
+        "file": "images/nmc-fou.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:20251026_%22Luan_Shu%22_Bronze_Fou.jpg",
+        "credit": "Windmemories · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/20251026_%22Luan_Shu%22_Bronze_Fou.jpg/960px-20251026_%22Luan_Shu%22_Bronze_Fou.jpg",
+        "caption": "带盖的缶，器腹有金色铭文"
+      },
+      {
+        "file": "images/nmc-fou-2.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Warring_States_Bronze_Fou_(9831627495).jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Warring_States_Bronze_Fou_%289831627495%29.jpg/1280px-Warring_States_Bronze_Fou_%289831627495%29.jpg",
+        "caption": "器腹错金铭文特写"
+      }
+    ],
+    "passages": [
+      {
+        "text": "腹铭错金5行40字",
+        "title": "中国国家博物馆 · “栾书”青铜缶",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247408.shtml"
+      },
+      {
+        "text": "以祭我皇祖，虞（余）以祈眉寿",
+        "title": "中国国家博物馆 · “栾书”青铜缶",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247408.shtml"
+      },
+      {
+        "text": "此器相传出土于河南辉县",
+        "title": "中国国家博物馆 · “栾书”青铜缶",
+        "url": "https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247408.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-eagle",
+    "name": "鹰形陶鼎",
+    "aliases": [
+      "陶鹰鼎",
+      "鹰鼎",
+      "鹰形鼎",
+      "仰韶文化鹰形陶鼎"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": false,
+    "dynasty": "新石器时代",
+    "period": "新石器时代，仰韶文化",
+    "category": "陶器",
+    "dimensions": "高35.8厘米，口径23.3厘米",
+    "origin": "1958年陕西省华县太平庄出土",
+    "summary": "从正面看，鹰有一双圆眼睛和一张弯钩似的喙。绕到侧面，才能看清两翼之间的器口。尾羽垂到地面，刚好和两条腿一起撑住整件陶鼎。",
+    "usage": "可能与祭祀有关，馆方依据其形制和同墓出土的器物作此推测。",
+    "shape": "站立的鹰，两翼贴身，器口开在背上，双腿和尾部形成三个支点。",
+    "tags": [
+      "动物",
+      "鸟",
+      "鹰",
+      "陶塑",
+      "仰韶文化",
+      "造型"
+    ],
+    "warning": "",
+    "images": [
+      {
+        "file": "images/nmc-eagle.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Neolithic_eagle-shaped_pottery_ding.jpg",
+        "credit": "Gary Todd · CC0 1.0",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Neolithic_eagle-shaped_pottery_ding.jpg/1280px-Neolithic_eagle-shaped_pottery_ding.jpg",
+        "caption": "鹰形陶鼎侧面，尖喙、双足和背上的器口"
+      }
+    ],
+    "passages": [
+      {
+        "text": "鼎口设置于背部与两翼之间",
+        "title": "中国国家博物馆 · 鹰形陶鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247248.shtml"
+      },
+      {
+        "text": "与两只鹰腿构成三个稳定的支点",
+        "title": "中国国家博物馆 · 鹰形陶鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247248.shtml"
+      },
+      {
+        "text": "可能与当时的祭祀活动有关",
+        "title": "中国国家博物馆 · 鹰形陶鼎",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247248.shtml"
+      }
+    ]
+  },
+  {
+    "id": "nmc-stork",
+    "name": "鹳鱼石斧图彩绘陶缸",
+    "aliases": [
+      "鹳鱼石斧图陶缸",
+      "彩绘鹳鱼石斧图陶缸",
+      "鹳鱼石斧图彩陶缸",
+      "鹳鱼石斧图"
+    ],
+    "museum": "中国国家博物馆",
+    "demo": false,
+    "dynasty": "新石器时代",
+    "period": "新石器时代前期，仰韶文化",
+    "category": "陶器",
+    "dimensions": "高47厘米，口径32.7厘米，底径20.1厘米",
+    "origin": "1978年河南省临汝县（今汝州市）阎村出土",
+    "summary": "沿缸身从左向右看，一只白鹳衔着大鱼，旁边立着带柄的石斧。鹳身大块涂白，鱼和斧则用线条勾出轮廓。再比比眼睛，鹳眼很大，鱼眼却很小。",
+    "usage": "仰韶文化的瓮棺葬具，这类陶缸主要用于成人葬。",
+    "shape": "红色陶缸，直壁平底，外壁绘有白鹳、鱼和石斧。",
+    "tags": [
+      "彩陶",
+      "纹饰",
+      "绘画",
+      "动物",
+      "鸟",
+      "鱼",
+      "仰韶文化"
+    ],
+    "warning": "将白鹳和鱼解释为两个氏族的图腾，属于对画面含义的一种推测。",
+    "images": [
+      {
+        "file": "images/nmc-stork.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E5%BD%A9%E7%BB%98%E9%99%B6%E7%BC%B808765.jpg",
+        "credit": "Augusthaiho · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E5%BD%A9%E7%BB%98%E9%99%B6%E7%BC%B808765.jpg/1280px-%E9%B9%B3%E9%B1%BC%E7%9F%B3%E6%96%A7%E5%9B%BE%E5%BD%A9%E7%BB%98%E9%99%B6%E7%BC%B808765.jpg",
+        "caption": "缸身彩绘，左侧有衔鱼的鹳，右侧画着带柄石斧"
+      }
+    ],
+    "passages": [
+      {
+        "text": "鹳嘴上衔着一条大鱼",
+        "title": "中国国家博物馆 · 鹳鱼石斧图彩绘陶缸",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247232.shtml"
+      },
+      {
+        "text": "画面右侧竖立一柄石斧",
+        "title": "中国国家博物馆 · 鹳鱼石斧图彩绘陶缸",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247232.shtml"
+      },
+      {
+        "text": "彩绘陶缸属于仰韶文化瓮棺葬具",
+        "title": "中国国家博物馆 · 鹳鱼石斧图彩绘陶缸",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202008/t20200824_247232.shtml"
+      }
+    ]
+  }
+]

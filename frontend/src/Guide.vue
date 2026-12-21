@@ -1,29 +1,23 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, onUnmounted, ref} from 'vue'
-import {ArrowUp,Camera,Check,ChevronRight,ExternalLink,Heart,ImagePlus,Info,LoaderCircle,Maximize2,MessagesSquare,RefreshCw,ScanLine,Sparkles,X} from 'lucide-vue-next'
-import {ApiError,ask,checked,post,useGallery,type Card,type Result,type Answer,type Detail} from './store'
+import {onMounted, onUnmounted, ref, shallowRef} from 'vue'
+import {Camera,Check,ChevronRight,ExternalLink,Heart,ImagePlus,Info,LoaderCircle,RefreshCw,ScanLine,Network,Columns2,Route,X} from 'lucide-vue-next'
+import {ApiError,checked,post,useGallery,type Card,type Result,type Selection,type Detail} from './store'
+import Picture from './Picture.vue'
+import Dialogue, {type PhotoDraft} from './Dialogue.vue'
+import {useVisit} from './visit'
+const t=useVisit(),s=t.state
+const selection=ref<Selection>(),drawing=ref(false),sending=ref(false)
+const draft=shallowRef<PhotoDraft>()
 const props=defineProps<{initial?:Card}>()
 const emit=defineEmits(['close','browse'])
 const gallery=useGallery()
-type Example={path:string,url:string,license:string}
+type Example={path:string,url:string,license:string,description:string,credit:string}
 const examples=ref<Example[]>([])
 const loadingSample=ref('')
 let sampleRequest:AbortController|undefined
 const input=ref<HTMLInputElement>(), photo=ref(''), file=ref<File>(), busy=ref(false), error=ref(''), dragging=ref(false)
-const data=ref<Detail>(), result=ref<Result>(), token=ref(''), angle=ref(0), large=ref(false), question=ref(''), answers=ref<Answer[]>([])
-const transcript=ref<HTMLElement>(), sending=ref(false), expiredQuestion=ref('')
+const data=ref<Detail>(), result=ref<Result>(), token=ref('')
 const controller=new AbortController(), signal=controller.signal
-const current=computed(()=>data.value?.images[angle.value])
-const usesSearch=computed(()=>gallery.status?.configured.embedding&&gallery.status.passages&&(data.value?.passages.length??0)>3)
-const prompts=computed(()=>{
-  const item=data.value!
-  const special:Record<string,string>={
-    'lotus-hu':'壶顶是什么鸟？','owl-zun':'它为什么有三条腿？','ru-vase':'瓶腹刻了什么纹饰？',
-    'jiahu-flute':'这支骨笛有多长？','cloud-jin':'“禁”是什么意思？','lotus-cup':'这只杯子怎么喝水？',
-    'painted-horse':'马为什么回头？'
-  }
-  return [special[item.id]||'它有什么特别之处？',photo.value?'照片里有哪些细节？':'它有多大？','讲讲它的来历']
-})
 function cancelSample(){
   sampleRequest?.abort()
   sampleRequest=undefined
@@ -31,18 +25,22 @@ function cancelSample(){
 }
 function clearVisit(){
   cancelSample()
+  if(data.value)draft.value=undefined
   if(token.value) void checked('visits/'+token.value,{method:'DELETE',keepalive:true}).catch(()=>{})
   token.value=''
   result.value=undefined
   data.value=undefined
   error.value=''
-  angle.value=0
-  question.value=''
-  expiredQuestion.value=''
-  answers.value=[]
+  selection.value=undefined
+  drawing.value=sending.value=false
   if(photo.value) URL.revokeObjectURL(photo.value)
   file.value=undefined
   photo.value=''
+}
+function recoverPhoto(pending:PhotoDraft){
+  clearVisit()
+  draft.value=pending
+  error.value='照片已过期。请重新识别同一件文物，继续上次的问题。'
 }
 onUnmounted(()=>{controller.abort(); clearVisit()})
 onMounted(async()=>{
@@ -106,43 +104,16 @@ async function view(card:Card,confirm=false){
   try{
     const detail=await (await checked('artifacts/'+card.id,{signal})).json()
     if(confirm)await checked('recognitions/'+token.value+'/confirm',post({artifact_id:card.id},signal))
+    if(signal.aborted)return
+    if(draft.value?.artifactId!==detail.id)draft.value=undefined
     data.value=detail
+    t.viewed(detail.id)
   }catch(e){
     if(confirm&&e instanceof ApiError&&e.status===410){
       clearVisit()
       error.value='本次识别已过期，请重新选择照片。'
     }else error.value=(e as Error).message
   }finally{busy.value=false}
-}
-function bottom(){
-  nextTick(()=>{if(transcript.value)transcript.value.scrollTop=transcript.value.scrollHeight})
-}
-async function send(value:string){
-  const q=value.trim(), a=data.value
-  if(!a||!q||sending.value||expiredQuestion.value)return
-  // 实拍导览必须沿用识别时创建的会话，不能静默切换到无照片的档案问答。
-  if(photo.value&&!token.value){expiredQuestion.value=q;return}
-  sending.value=true;question.value=''
-  answers.value.push({question:q,text:'',sources:[],passages:[],error:''})
-  const answer=answers.value[answers.value.length-1]
-  bottom()
-  try{
-    if(!token.value)token.value=(await (await checked('visits',post({artifact_id:a.id},signal))).json()).id
-    await ask({id:token.value,artifact_id:a.id,question:q},answer,signal,bottom)
-  }catch(e){
-    if(e instanceof ApiError&&e.status===410){
-      token.value=''
-      expiredQuestion.value=q
-    }else answer.error=(e as Error).message
-  }
-  finally{sending.value=false;bottom()}
-}
-function restartChat(){
-  if(photo.value||sending.value||!expiredQuestion.value)return
-  const retry=expiredQuestion.value
-  answers.value=[]
-  expiredQuestion.value=''
-  void send(retry)
 }
 </script>
 <template>
@@ -154,6 +125,8 @@ function restartChat(){
   </template>
   <template v-else>
     <p v-if="!result" class="intro">让一件文物占据画面中央，尽量拍全轮廓，避开展柜反光。</p>
+    <p v-if="!gallery.status?.configured.embedding||!gallery.status.images" class="notice">识图需要百炼和本地图片索引。当前不可用，可先浏览馆藏。</p>
+    <p class="notice" v-if="draft">待恢复的问题　{{draft.question}} <button class="link" @click="draft=undefined">放弃草稿</button></p>
     <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="e=>{const el=e.target as HTMLInputElement;pick(el.files?.[0]);el.value=''}">
     <button v-if="!result" class="drop" :class="{dragging}" @click="chooseFile" :disabled="busy" @dragover.prevent="dragging=true" @dragleave="dragging=false" @drop.prevent="drop">
       <template v-if="!photo"><ImagePlus :size="42"/><b>选择照片或拖放至此</b><span>JPG、PNG、WebP · 最大 10 MB</span></template>
@@ -162,14 +135,15 @@ function restartChat(){
     <div v-if="examples.length&&!result&&!photo" class="examples">
       <div class="flex items-center justify-between gap-2">
         <strong>试试展厅实拍</strong>
-        <a :href="examples[0].license" rel="noreferrer" target="_blank">Windmemories · CC BY-SA 4.0</a>
+        <span>含相似馆藏与库外物品</span>
       </div>
       <div class="grid grid-cols-4 gap-3 mt-2">
         <div v-for="(item,i) in examples" :key="item.path" class="relative">
           <button :disabled="loadingSample===item.path" :aria-label="'选择实拍样例 '+(i+1)" :aria-busy="loadingSample===item.path" @click="sample(item)">
-            <img :src="item.path" alt="">
+            <img :src="item.path" :alt="item.description">
             <span v-if="loadingSample===item.path" class="sample-progress"><LoaderCircle class="animate-spin" :size="20"/></span>
           </button>
+          <p class="mt-1">{{item.description}}</p><a class="underline" target="_blank" rel="noreferrer" :href="item.license">{{item.credit}} · 许可</a>
           <a class="sample-source" :href="item.url" :aria-label="'实拍样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
         </div>
       </div>
@@ -217,54 +191,24 @@ function restartChat(){
   </div>
   <div class="reading">
     <div class="facts">
-      <button class="viewer relative" @click="large=true" aria-label="放大文物图片">
-        <img :src="current?.url" :alt="data.name"><Maximize2 :size="18"/>
-      </button>
-      <div class="angles flex items-center gap-2" v-if="data.images.length>1">
-        <button v-for="(im,n) in data.images" :key="im.url" :aria-label="im.caption" :class="{picked:n===angle}" @click="angle=n"><img :src="im.url" :alt="im.caption"></button>
+      <Picture :item="data" :photo="photo" :selection="selection" @select="v=>selection=v" @drawing="v=>drawing=v"/>
+      <div class="actions flex flex-wrap gap-2 mt-3">
+        <button class="small-btn" @click="t.show('graph',data.id)"><Network :size="16"/>探索关联</button>
+        <button class="small-btn" @click="t.add(data.id)"><Columns2 :size="16"/>{{s.compare.includes(data.id)?'查看对比 · '+s.compare.length:'加入对比'}}</button>
+        <button class="small-btn" @click="t.show('visit')"><Route :size="16"/>本次参观</button>
+        <button class="small-btn" v-if="s.plan.stops.some(a=>a.id===data?.id)&&!s.done.includes(data.id)" @click="t.done(data.id)"><Check :size="16"/>已看完</button>
       </div>
-      <a class="caption" :href="current?.source" target="_blank" rel="noopener noreferrer">{{current?.caption}} <ExternalLink :size="12"/></a>
       <h2>{{data.name}}</h2>
-      <p class="period">{{data.period}}　·　{{data.category}}</p>
+      <p class="period">{{data.period}}　·　{{data.category}}　·　{{data.museum}}</p>
       <p class="summary">{{data.summary}}</p>
       <dl><dt>规格</dt><dd>{{data.dimensions||'馆方未列明'}}</dd><dt>出土/来源</dt><dd>{{data.origin||'馆方未列明'}}</dd></dl>
       <p class="notice" v-if="data.warning">{{data.warning}}</p>
       <details><summary>馆方原文与出处</summary>
-        <blockquote v-for="p in data.passages" :key="p.text">{{p.text}}</blockquote>
+        <blockquote v-for="p in data.passages" :key="p.text">{{p.text}} <a class="underline" :href="p.url" target="_blank" rel="noreferrer">原文</a></blockquote>
       </details>
       <a v-for="s in data.sources" :key="s.url" class="external" :href="s.url" target="_blank" rel="noopener noreferrer">{{s.title}} <ExternalLink :size="14"/></a>
     </div>
-    <section class="conversation">
-      <div class="talk-title flex items-center gap-2"><Sparkles :size="19"/>智能讲解员</div>
-      <div class="transcript" ref="transcript" aria-live="polite">
-        <div class="photo-context flex gap-3 items-center" v-if="photo&&!expiredQuestion"><img :src="photo" alt="本次导览照片">本次讲解将结合你的照片</div>
-        <div class="bubble">想了解{{data.name}}的哪些细节？可以从这些问题开始。</div>
-        <div class="prompts" v-if="!answers.length&&!expiredQuestion"><button v-for="p in prompts" :key="p" @click="send(p)">{{p}} <ArrowUp :size="14"/></button></div>
-        <div class="turn" v-for="(a,n) in answers" :key="n">
-          <div class="query">{{a.question}}</div>
-          <div v-if="a.text" class="bubble">{{a.text}}</div>
-          <div v-if="!a.text&&!a.error&&!expiredQuestion" class="working"><LoaderCircle class="animate-spin" :size="16"/>正在查阅馆藏资料…</div>
-          <div v-if="a.error" class="error">{{a.error}} <button v-if="!sending&&!expiredQuestion" class="link" @click="send(a.question)">重试</button></div>
-          <div v-if="a.sources.length" class="references">
-            <details><summary>查阅依据 · {{a.passages.length}} 段</summary><blockquote v-for="p in a.passages" :key="p.text">{{p.text}}</blockquote></details>
-            <a class="external" v-for="s in a.sources" :href="s.url" :key="s.url" target="_blank" rel="noopener noreferrer">{{s.title}} <ExternalLink :size="13"/></a>
-          </div>
-        </div>
-      </div>
-      <div v-if="expiredQuestion" class="expired">
-        <p role="alert">导览会话已过期。{{photo?'原照片已失效，请重新选择照片并识别。':'新会话不会继承历史对话，将只重发最后一个问题。'}}</p>
-        <button v-if="photo" class="btn primary" @click="clearVisit"><ImagePlus :size="18"/>重新选择照片</button>
-        <button v-else class="btn primary" @click="restartChat"><RefreshCw :size="18"/>新建会话并重试</button>
-      </div>
-      <form v-else @submit.prevent="send(question)">
-        <div class="composer flex items-center gap-3">
-          <MessagesSquare :size="19"/><input maxlength="500" placeholder="关于这件文物，问点什么…" v-model="question" aria-label="向讲解员提问" class="flex-1 min-w-0">
-          <button :disabled="sending||!question.trim()" aria-label="发送"><ArrowUp :size="20"/></button>
-        </div>
-        <p>AI 讲解仅供参考 · 提问将使用 {{usesSearch?'百炼与 ':''}}DeepSeek 云服务</p>
-      </form>
-    </section>
+    <Dialogue :items="[data]" :photo="photo" :visit-id="token" :selection="selection" :drawing="drawing" :draft="draft" @expired="recoverPhoto" @busy="v=>sending=v"/>
   </div>
-  <button class="lightbox" v-if="large" @click="large=false" aria-label="关闭放大图片"><X/><img :src="current?.url" :alt="data.name"></button>
 </div>
 </template>

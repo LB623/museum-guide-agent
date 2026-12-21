@@ -1,0 +1,382 @@
+{
+  "summary": {
+    "records": 12,
+    "split": "test",
+    "total": 13,
+    "success": 13,
+    "errors": 0,
+    "in_gallery": 7,
+    "outside": 4,
+    "uncertain": 2,
+    "top1": 7,
+    "auto_correct": 2,
+    "in_candidates": 7,
+    "wrong_direct": 0,
+    "false_accept": 0,
+    "outside_suggested": 2,
+    "confirm": 8,
+    "unmatched": 2,
+    "mean_seconds": 0.527,
+    "denominators": {
+      "success": 13,
+      "errors": 13,
+      "top1": 7,
+      "auto_correct": 7,
+      "in_candidates": 7,
+      "wrong_direct": 11,
+      "false_accept": 4,
+      "outside_suggested": 4,
+      "confirm": 13,
+      "unmatched": 13,
+      "mean_seconds": 13
+    },
+    "groups": {
+      "multiple_references": {
+        "n": 0,
+        "unique_artifacts": 0,
+        "top1": 0,
+        "auto_correct": 0,
+        "confirm": 0,
+        "unmatched": 0
+      },
+      "single_reference": {
+        "n": 7,
+        "unique_artifacts": 7,
+        "top1": 7,
+        "auto_correct": 2,
+        "confirm": 5,
+        "unmatched": 0
+      }
+    },
+    "planned": 13
+  },
+  "cases": [
+    {
+      "file": "siyang-2008.jpg",
+      "expected": "四羊青铜方尊",
+      "risk": false,
+      "uncertain": true,
+      "top3": [
+        [
+          "四羊青铜方尊",
+          0.9458
+        ],
+        [
+          "“妇好”青铜鸮尊",
+          0.7832
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.7095
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "四羊青铜方尊"
+      ],
+      "seconds": 0.339
+    },
+    {
+      "file": "dayu-2011.jpg",
+      "expected": "“盂”青铜鼎",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "“盂”青铜鼎",
+          0.9336
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.8873
+        ],
+        [
+          "“妇好”青铜三联甗",
+          0.7966
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“盂”青铜鼎",
+        "“后母戊”青铜方鼎"
+      ],
+      "seconds": 0.706
+    },
+    {
+      "file": "houmuwu-2025.jpg",
+      "expected": "“后母戊”青铜方鼎",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "“后母戊”青铜方鼎",
+          0.95
+        ],
+        [
+          "“盂”青铜鼎",
+          0.8706
+        ],
+        [
+          "“妇好”青铜鸮尊",
+          0.8009
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“后母戊”青铜方鼎",
+        "“盂”青铜鼎"
+      ],
+      "seconds": 0.433
+    },
+    {
+      "file": "dragon-2016.jpg",
+      "expected": "玉龙",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "玉龙",
+          0.8698
+        ],
+        [
+          "四羊青铜方尊",
+          0.4338
+        ],
+        [
+          "鹰形陶鼎",
+          0.4218
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "玉龙"
+      ],
+      "seconds": 0.411
+    },
+    {
+      "file": "camel-2011.jpg",
+      "expected": "三彩釉陶载乐骆驼",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "三彩釉陶载乐骆驼",
+          0.9712
+        ],
+        [
+          "击鼓说唱俑",
+          0.5307
+        ],
+        [
+          "“妇好”青铜鸮尊",
+          0.4349
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "三彩釉陶载乐骆驼"
+      ],
+      "seconds": 0.374
+    },
+    {
+      "file": "yan-2011.jpg",
+      "expected": "“妇好”青铜三联甗",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "“妇好”青铜三联甗",
+          0.9657
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.7939
+        ],
+        [
+          "“盂”青铜鼎",
+          0.7826
+        ]
+      ],
+      "status": "matched",
+      "candidates": [
+        "“妇好”青铜三联甗"
+      ],
+      "seconds": 0.643
+    },
+    {
+      "file": "eagle-front.jpg",
+      "expected": "鹰形陶鼎",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "鹰形陶鼎",
+          0.7843
+        ],
+        [
+          "“妇好”青铜鸮尊",
+          0.6257
+        ],
+        [
+          "击鼓说唱俑",
+          0.5765
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "鹰形陶鼎"
+      ],
+      "seconds": 0.747
+    },
+    {
+      "file": "stork-2012.jpg",
+      "expected": "鹳鱼石斧图彩绘陶缸",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "鹳鱼石斧图彩绘陶缸",
+          0.92
+        ],
+        [
+          "人面鱼纹彩陶盆",
+          0.6238
+        ],
+        [
+          "“栾书”青铜缶",
+          0.4926
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "鹳鱼石斧图彩绘陶缸"
+      ],
+      "seconds": 0.351
+    },
+    {
+      "file": "henan-owl-2008.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "“妇好”青铜鸮尊",
+          0.8432
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.7199
+        ],
+        [
+          "四羊青铜方尊",
+          0.6912
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“妇好”青铜鸮尊"
+      ],
+      "seconds": 0.564
+    },
+    {
+      "file": "cam-owl.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": false,
+      "top3": [
+        [
+          "“妇好”青铜鸮尊",
+          0.8541
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.8257
+        ],
+        [
+          "“盂”青铜鼎",
+          0.8152
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“妇好”青铜鸮尊",
+        "“后母戊”青铜方鼎",
+        "“盂”青铜鼎"
+      ],
+      "seconds": 1.041
+    },
+    {
+      "file": "met-cup.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "“妇好”青铜鸮尊",
+          0.4006
+        ],
+        [
+          "鹳鱼石斧图彩绘陶缸",
+          0.3853
+        ],
+        [
+          "人面鱼纹彩陶盆",
+          0.3421
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.38
+    },
+    {
+      "file": "nmc-ding.jpg",
+      "expected": "",
+      "risk": true,
+      "uncertain": true,
+      "top3": [
+        [
+          "“盂”青铜鼎",
+          0.8993
+        ],
+        [
+          "“后母戊”青铜方鼎",
+          0.8948
+        ],
+        [
+          "“妇好”青铜三联甗",
+          0.7799
+        ]
+      ],
+      "status": "confirm",
+      "candidates": [
+        "“盂”青铜鼎",
+        "“后母戊”青铜方鼎",
+        "“妇好”青铜三联甗"
+      ],
+      "seconds": 0.494
+    },
+    {
+      "file": "ningxia-horse.jpg",
+      "expected": "",
+      "risk": false,
+      "uncertain": false,
+      "top3": [
+        [
+          "鹰形陶鼎",
+          0.5635
+        ],
+        [
+          "击鼓说唱俑",
+          0.4591
+        ],
+        [
+          "四羊青铜方尊",
+          0.4218
+        ]
+      ],
+      "status": "unmatched",
+      "candidates": [],
+      "seconds": 0.367
+    }
+  ]
+}

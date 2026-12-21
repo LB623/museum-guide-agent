@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def run():
     if not (ROOT / "frontend/dist/index.html").is_file():
         raise SystemExit("Build frontend/dist before running the browser tests.")
-    os.environ.update(HENAN_DEMO="1", DEEPSEEK_API_KEY="", DASHSCOPE_API_KEY="", PYTHON_DOTENV_DISABLED="1")
+    os.environ.update(NMC_DEMO="1", DEEPSEEK_API_KEY="", DASHSCOPE_API_KEY="", PYTHON_DOTENV_DISABLED="1")
     sys.path.insert(0, str(ROOT))
     import backend
 
@@ -28,7 +28,7 @@ def run():
             if request.method == "POST" and request.url.path == "/api/recognitions":
                 async with request.form() as form:
                     photo = await form["file"].read()
-                expected = (backend.DATA / "eval/henan-jin-2026.jpg").read_bytes()
+                expected = (backend.ROOT / "data/eval/henan-owl-2021.jpg").read_bytes()
                 if photo != expected:
                     return JSONResponse({"detail": "收到的文件不是最后选中的照片。"}, 400)
                 return JSONResponse({"status": "unmatched", "id": None, "candidates": []})
