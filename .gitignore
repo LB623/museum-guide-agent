@@ -9,6 +9,7 @@
 *.sqlite*
 *.pem
 runtime/
+outputs/*/
 *.py[cod]
 __pycache__/
 .pytest_cache/

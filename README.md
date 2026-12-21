@@ -1,129 +1,74 @@
-# 博物馆多模态导览智能体
+# 国博拾珍
 
-项目目标是让参观者上传文物照片，识别文物、查看图文介绍，并根据文物知识库继续提问。
+非官方课程设计。在中国国家博物馆 40 件（套）文物中按文字或照片检索，查看 207 个部位的实物图和讲解，围绕当前文物继续提问。未配置云模型也能浏览、识别和查阅资料。
 
-## 河南博物院 · 多模态智能导览
+[完整验收表](outputs/中国国家博物馆藏品明细.xlsx) · [馆藏数据](data/catalog.json) · [编目与图片说明](data/README.md) · [验收记录](docs/验收记录.md)
 
-单馆课程设计。收录 38 件藏品、79 张参考图、90 段可追溯原文，关联 42 个馆方页面。28 件有多角度或局部图。页面可按名称、朝代和门类查找，支持收藏、放大图片、单张照片识别、相似候选确认、带照片的多轮讲解与来源查阅。本站为非官方教学项目。
+## Windows 启动
 
-## 从仓库首次启动
+1. 下载或克隆完整仓库，保留 data/nmc 中的 247 张实物图与校验清单。首次使用需安装 Python 3.12 及以上版本和 Node.js 22.12 及以上版本，再双击 **安装环境.cmd**。已安装依赖时可跳过。
+2. 双击 **启动导览.cmd** 打开 [本机导览](http://127.0.0.1:8765/)。第一次启动或图片变更后会自动提取本地 SIFT 特征，启动过程不调用付费 API。保留运行窗口，按 Ctrl+C 停止。也可双击 **启动精简导览.cmd** 只使用前 8 件，两种模式各自建库，切换前需停止原服务。
+3. 在馆藏图录输入“司母戊鼎”，选择商、青铜，进入档案。切换“柱足兽面与弦纹”，点“在原图中定位”。对于独立拍摄的特写，点“查看原图”可核对馆方图片。
+4. 选择“拍照识宝”，可用自备照片、页面样例，或直接选择[后母戊鼎的立耳照片](data/nmc/nmc-247255-01.jpg)。仅含局部也可以尝试。确认藏品和部位后，试问“这处细节有什么特点？”“这件文物用了什么工艺？”再切换到整件。遇到不确定的候选请核对展签，或补拍带有相邻纹饰和器物边缘的清晰画面。
 
-在 Windows 上安装 Python 3.12 至 3.14 和 Node.js 22.12+，双击 [安装环境.cmd](安装环境.cmd) 安装依赖并构建前端。
+![国博拾珍馆藏图录](docs/国博首页.jpg)
 
-### 精简导览 · 直接体验
+![局部识别与连续追问](docs/局部导览.jpg)
 
-双击 [启动精简导览.cmd](启动精简导览.cmd)。不需要馆方原图或 API Key，即可浏览 8 件藏品、12 张有署名的展厅实拍、馆方摘录和设置页。在终端中也可用 `.\.venv\Scripts\python.exe scripts/launcher.py start --demo --no-browser`，再打开 [本机导览页](http://127.0.0.1:8765/)。
+## 在设置中计算 Qwen 图像向量
 
-精简库只采用 [补充实拍清单](data/eval/supplement/images.json) 中的参考图。配置 DeepSeek 即可在档案页提问。需要识图时，配置百炼密钥、停服、在项目根目录运行 `.\更新索引.cmd --demo`，完成后重新启动精简导览。两种模式共用本机密钥，精简版的数据库及索引仅写入 `runtime/demo/`。切换模式前须先停止旧服务。
+1. 在导览右上角进入 **设置 → Qwen**，填写并保存[阿里云百炼北京地域的 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)。保存本身不调用 API。点击“测试连接”会发送一次短文本请求。
+2. 点击 **计算图像向量**。完整库首次向百炼发送 40 张整体图、207 张部位图，每张各生成一条向量。默认使用 [qwen3-vl-embedding](https://help.aliyun.com/zh/model-studio/multimodal-embedding-api-reference)，每条 2560 维。图片会移除元数据并缩放到长边最多 1280 像素。此按钮只计算图片，不发送讲解文字。
+3. 进度达到 **247 / 247 张 · 已就绪** 后可以直接识图。可以离开设置页，保持服务运行即可。失败或停止服务后可继续计算，重复点击不会重复启动任务。已保存且内容、模型和维度一致的向量会复用。启动时加载本机 Qdrant，其他电脑需用各自的密钥计算。
+4. 有密钥且图像向量已就绪时，每次点击“开始识别”都会将处理后的照片（包括图录样例）发送给百炼，查询相似的整体和部位。建库、识图和测试连接均可能产生[调用费用](https://help.aliyun.com/zh/model-studio/model-pricing)。未建库、未配置或请求出错时使用本机特征匹配，结果页标明本次使用的方式。请勿上传含隐私的照片。
 
-macOS 或 Linux 用户可在根目录创建并激活 Python 虚拟环境，然后运行以下命令。非 Windows 系统可通过后端环境变量配置密钥。
+![Qwen 图像向量计算完成](docs/Qwen图像向量.jpg)
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-npm --prefix frontend ci
-npm --prefix frontend run build
-python scripts/launcher.py start --demo --no-browser
-```
+## 识别和讲解
 
-### 完整导览 · 38 件藏品
+- 网页采用 Vue、Pinia、Vite。FastAPI 只在本机提供服务。SQLite 档案由 data/catalog.json 导入，主表关联整体图、资料段和部位。每个部位保留专属图片、标签、讲解、网页、原图和裁剪框。浏览器收藏使用单独的国博存储键。
+- 整体图和局部图都参与本地检索。OpenCV 用 SIFT 描述子、FLANN 近邻和 RANSAC 几何一致性判断匹配。将同源局部投回原图，按中心和覆盖范围选择部位。分辨不出部位时只展示文物。照片支持 JPG、PNG、WebP 静态图，大小不超过 10 MB，短边至少 64 像素，总像素不超过 3200 万。
+- Qwen 检索以每件文物得分最高的图作为代表。若同件的多个部位分数接近，会尝试以本地几何关系核对位置。证据不足时显示整件、候选或补拍提示。先前的 DINOv2 仅保留用于复现历史评测，网页不加载该模型。
+- 本地追问根据当前文物与选中部位查找已整理的字段和说明。它能答资料范围内的常见问题，不能自动推断未记载的寓意、价格和真伪。会话空闲约 30 分钟失效，最多保留 48 个会话，上传图片只在会话内存中使用。
+- **云服务可选**。原有密钥设置会保留。若配置 DeepSeek，提问会发送当前问题、必要的对话历史、文物资料及本次识别照片。如需额外建立文本向量，请停服后运行“更新索引.cmd”，该命令把待处理的图片和文字发送给百炼，可能产生费用。文本库就绪后可用于问答资料排序。完全本地使用时请保持两项密钥未配置。密钥从 Windows 当前用户的加密存储或后端环境变量读取，见 [.env.example](.env.example)。请勿分发 .env、runtime 或用户凭据。
 
-1. 准备本地馆方图片。仓库包含馆藏清单、来源、文件校验值和另行授权的 40 张实拍图，其中 12 张用作参考，28 张仅供评测。67 张馆方原图需按[资料使用说明](data/README.md)自行准备。在项目目录执行下列命令之一。已有图片优先从本机导入，具备相应使用许可且需从官网获取时才使用联网方式。
+## 维护与复验
 
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/restore_images.py --from-dir "D:\已授权素材\images"
-   # 或从清单中的河南博物院网址恢复
-   .\.venv\Scripts\python.exe scripts/restore_images.py --download
-   ```
-
-   恢复程序会验证文件摘要、跳过已有正确文件并保留同名冲突文件。恢复失败时请检查来源变动和网络，再次运行可续传。可用 `.\.venv\Scripts\python.exe scripts/collect_catalog.py` 检查结果。
-2. 双击 [启动导览.cmd](启动导览.cmd)，可直接浏览本地档案。要启用识图，在设置页配置百炼密钥，按 Ctrl+C 停止服务，再运行 [更新索引.cmd](更新索引.cmd)。首次完整建库需调用百炼处理 79 张图片与 90 段文字，可能产生费用。完成后重新启动。
-
-## 已安装的日常启动
-
-双击 [启动导览.cmd](启动导览.cmd)。启动后访问 [本机导览页](http://127.0.0.1:8765/)，保留服务窗口。按 Ctrl+C 可停止。完成首次构建和建库后，正常启动不需要 npm、重新安装或再次建库。已有服务时，脚本会复用该服务。
-
-[模型设置截图](docs/模型设置.jpg) · [实测记录及局限](docs/验收记录.md)
-
-## 配置模型密钥
-
-打开右上角的[设置](http://127.0.0.1:8765/#/settings)，两项可分别操作。
-
-| 页面 | 使用的 API Key | 用途 |
-| --- | --- | --- |
-| DeepSeek | [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) | 结合实拍图、馆方资料和对话上下文生成讲解 |
-| Qwen | [阿里云百炼](https://help.aliyun.com/zh/model-studio/get-api-key)的北京地域 API Key | 图片识别、文本检索和建立馆藏向量索引 |
-
-先输入 API Key 并点击“测试连接”，确认可用后点击该项“保存密钥”。测试会发送简短文字，可能产生少量 API 费用。输入框为空时测试当前配置，填入新值时仅测试本次输入，不会自动保存。保存本身不联网，下一次调用直接生效，正常更换密钥不需要重建索引。
-
-页面只显示配置来源。新值由本机后端使用 [Windows DPAPI](https://learn.microsoft.com/zh-cn/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) 在当前用户范围内加密，分别保存至 runtime/keys 下。不要将该目录随项目分享。换电脑或 Windows 账户后请重新输入。此项目按单机自用设计，能操作本机导览页面的人可以使用、替换或移除本机配置。
-
-密钥优先顺序为设置页保存的本机值、系统环境变量、根目录 .env。点击“移除”并确认只会删除对应的本机值，已有环境变量或 .env 会重新生效。要彻底停用某服务，还需清除相应的环境配置并重启。移除本机配置不会在服务商处注销密钥。
-
-## 三分钟现场演示（完整导览）
-
-1. 在图录中选“唐”和“陶器”，打开彩绘勾首马，切换视角、放大图片、收藏。返回“我的收藏”可查看保存在当前浏览器的记录。
-2. 点“识图导览”，从左至右第一张是展柜实拍。选中后点“开始识别”，核对莲鹤方壶及出土地点，点击“确认”。先问“壶顶是什么鸟？”，再问“它为什么像是单脚站着？” 展开“查阅依据”，对比照片遮挡与馆方记载，点击下方链接可打开馆方原文。
-3. “换图”后选择第二张云纹铜禁，展示直接匹配。第三张是中国国家博物馆藏妇好鸮尊，可能出现多个相近候选，应核对展签并选择换图。第四张为宁夏博物馆小石马，可演示未匹配。四张照片都和访客文件使用同一个接口，点击识别才调用百炼。
-4. 搜索“骨笛”，打开档案后问“这支骨笛有多长？” 对照规格栏和正文，演示对冲突资料的处理。
-5. 现场也可选择自己的单张 JPG、PNG 或 WebP，限制为 10 MB 以内，短边至少 64 像素，总像素不超过 3200 万。让主体尽量完整、背景简洁，避开展柜反光。相似器物需结合展签判断，无法从照片确定归属时请勿随意确认。
-
-断网时仍可打开本地页面，查找藏品并阅读图文与原文摘录。外部出处、识别和自由问答需要联网。服务返回的连接、权限、额度和索引错误会独立显示。建议答辩前访问 [状态页](http://127.0.0.1:8765/api/status) 核对 `images` 和 `passages`，再各试一次识别、追问。`configured` 只表示已读到配置。
-
-## 首次安装或换电脑
-
-- 使用 Windows、Python 3.12 至 3.14、Node.js 22.12+。本机验证使用 Python 3.14.2 和 Node.js 25.2.1。复制源码和 data 目录，不要搬运另一台机器的 .venv 或 node_modules。双击 [安装环境.cmd](安装环境.cmd) 创建环境并构建网页。
-- 推荐先启动网页，在设置页填写密钥。也可在后端配置系统环境变量 `DASHSCOPE_API_KEY`、`DEEPSEEK_API_KEY`，或复制 [.env.example](.env.example) 到根目录 .env 后在本机填写。修改环境变量或 .env 后需要重启服务。请勿向聊天或源码提交密钥。
-- 索引位于 runtime/qdrant。需新建、资料变动或切换模型时，先停止服务，双击 [更新索引.cmd](更新索引.cmd)。脚本只提交新增和变更的内容，按云服务实际用量计费。中断后可以继续。完全停止服务后才可拷贝整个索引目录。SQLite 位于 runtime/catalog.db，由本地清单导入。
-- 在没有密钥或未建库的机器上，可以直接启动精简导览。仅有百炼密钥且已建库时可识图。仅有 DeepSeek 密钥也可以从图录打开档案自由问答。
-
-## 开发与测试
-
-在项目根目录用 PowerShell 运行，开发时前后端各开一个终端。已经启动演示服务时，只需运行 Vite。
+在项目根目录打开 PowerShell。以下示例只更新离线索引，不调用付费接口。
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
-npm.cmd --prefix frontend run dev
+.venv\Scripts\python scripts\collect_catalog.py
+.venv\Scripts\python -m backend.index --local-only
+.venv\Scripts\python -m backend.evaluate local
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts\launcher.py start --no-browser
 ```
 
-Vite 将接口和本地图片代理到 8765。生产构建使用 `npm.cmd --prefix frontend run build`。前端用 Vue 3、Pinia、TypeScript、Tailwind CSS、Vite。后端为 FastAPI 模块化单体，托管 frontend/dist。只启动一个工作进程，避免同时打开 Qdrant 本地目录。
+- 使用命令行维护时先关闭服务。完整模式生成 runtime/nmc/catalog.db、features.npz 和 qdrant 目录。精简版在 runtime/nmc/demo 下。仅用 Qwen 建图片库也可执行 `.venv\Scripts\python -m backend.index --images-only`，与设置页按钮等效。变换自测会写入 runtime/nmc/local.json，不能用它估算展厅实拍准确率。
+- 需要恢复缺失图片时，保留清单，用 `.venv\Scripts\python scripts\restore_images.py --from-dir D:\备份\nmc` 从已备份原图重建，已有冲突文件不会被覆盖。有相应许可时可用 `--download` 请求官网原图。官网如更换文件或要求网页验证，哈希不符的文件不会写入。
+- 重新导出 Excel 可在本机执行 `node scripts/export_catalog.mjs`。依赖 Codex 表格运行库的 @oai/artifact-tool、sharp、jszip 和 xml-js。其他环境可用 CODEX_NODE_MODULES 指定该套运行库所在的 node_modules 目录。脚本从 JSON 与实物图构建并回读核验，默认刷新上方链接的工作簿，另存时可追加源 JSON 路径和目标 XLSX 路径。表格生成依赖不参与网页运行。
+- 浏览器回归使用隔离配置、临时数据库与真实本地识别。进入 frontend 目录执行以下命令，已安装 Chrome 时可直接使用 chrome 通道。
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts/collect_catalog.py
-.\.venv\Scripts\python.exe data/eval/verify.py
+npm.cmd run build
+$env:GUIDE_TEST_BROWSER = 'chrome'
+$env:GUIDE_TEST_FULL = '1'
+npm.cmd run test:e2e
 ```
 
-上述测试不调用外部模型。尚未恢复馆方图片时，pytest 会跳过完整图库测试，后两项素材校验请在恢复后运行。浏览器回归使用隔离的精简服务和临时数据库。生产构建后，在已安装 Chrome 的机器上按以下方式运行。也可在 frontend 目录执行 `npx playwright install chromium`，使用默认 Chromium 时无需设置 GUIDE_TEST_BROWSER。
+## API 简表
 
-```powershell
-$env:GUIDE_TEST_BROWSER='chrome'
-npm.cmd --prefix frontend run test:e2e
-```
-
-在完整库建库并停服后可使用以下命令复测，缺少向量时会产生百炼调用费用。测试图的向量仅缓存在 runtime/eval，未写入馆藏集合。若要重新测量完整云端耗时，先将该缓存目录改名留存。
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.evaluate calibration
-.\.venv\Scripts\python.exe -m backend.evaluate test
-.\.venv\Scripts\python.exe -m backend.evaluate blind
-```
-
-## 数据流与接口
-
-| 模块 | 实现与职责 |
+| 方法与路径 | 说明 |
 | --- | --- |
-| 档案 | backend/catalog.py 由 SQLAlchemy 维护 SQLite 藏品、图片和段落。馆方清单与明确列出的补充实拍共同生成快照。 |
-| 图文向量 | backend/cloud.py 请求百炼原生多模态独立向量接口，模型 qwen3-vl-embedding。每张图或一段文字单独请求，校验维度、有限值及非零。 |
-| 检索 | backend/index.py 为每条参考资料保存模型、维数、内容摘要和来源。artifact_images 按图查询，取同一藏品的最高余弦相似度。问答使用本件全部短摘录。超过三段且文本索引可用时，artifact_passages 按藏品编号过滤，将最相关的三段排在前面。向量服务故障时沿用档案顺序。 |
-| 识别 | POST /api/recognitions 接受 file，返回 matched、confirm 或 unmatched。POST /api/recognitions/{id}/confirm 只允许选择本次的候选。 |
-| 浏览 | GET /api/artifacts 支持 q、dynasty、category。GET /api/artifacts/{id} 返回完整档案。GET /api/examples 只列公开样例。 |
-| 对话 | 直接打开档案后首次发问通过 POST /api/visits 建立会话。POST /api/chat 核验会话与藏品编号，检索后调用 deepseek-flash，以 SSE 返回 delta、done 或 error。来源由后端从实际资料生成。 |
-| 隔离 | 照片在后端缩放、去除元数据，作为 JPEG 临时留在会话内存。每次切换藏品或换图都新建会话，保留最近六轮完整问答。关闭时请求删除，闲置约 30 分钟自动过期。 |
+| GET /api/status | museum、count、part_count、photo_count 和本机识图状态 local。images 与 passages 表示 Qwen 图像、文字向量是否完整，semantic 表示 Qwen 识图是否已配置并就绪 |
+| GET /api/index/images | 查询图像库的 status、total、completed、pending、message、ready |
+| POST /api/index/images | 设置页发起或继续计算图像向量。需携带 X-Requested-With 为 guide 或使用 application/json，不接受自定义图片路径 |
+| GET /api/artifacts | q 多个关键词用空格隔开，可叠加 dynasty、category、material |
+| GET /api/artifacts/{key} | 整件、部位、资料与来源 |
+| POST /api/recognitions | multipart 的 file。结果 matched、confirm、unmatched 分别为直接匹配、待确认和建议补拍，候选的 part 可以为空 |
+| POST /api/recognitions/{token}/confirm | 仅允许此次返回的 artifact_id 和可选 part_id |
+| POST /api/visits | 从档案进入时以 artifact_id 和可选 part_id 创建会话 |
+| POST /api/chat | 提交 id、artifact_id、question。省略 part_id 保留焦点，传 null 回到整件，返回 SSE |
+| DELETE /api/visits/{token} | 释放该会话 |
 
-## 资料与隐私
-
-识图将照片发送至阿里云百炼。提问时将选定照片、问答上下文、当前问题和本件档案资料发送给 DeepSeek。启用段落排序时，问题及必要的上文也会发往百炼。服务不把访客照片写入馆藏。不要上传含人脸或个人信息的照片。云服务数据处理遵循相应服务条款。
-
-馆方图文按本地课设整理，未取得公开分发馆图的授权。公开部署或分发带图版本前需另行确认权利和使用条件。独立照片保留署名和许可，详见[馆方出处与资料差异](data/README.md)、[补充参考图](data/eval/supplement/README.md)、[实拍测试集](data/eval/README.md)。图库与本项目均不代表馆方官方服务。
+原版报告和资料清单封存在 docs/legacy，旧图片与旧评测样本留在原路径，新导览不会读取。

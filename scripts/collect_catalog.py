@@ -1,111 +1,117 @@
-"""Validate the curated corpus. Optionally check an offline export of source pages.
-
-The collector never follows article links automatically. A comparison illustration
-in a museum article can be from a different institution.
-"""
-
-from argparse import ArgumentParser
+"""Audit the curated National Museum collection offline, including reproducible crops."""
+import argparse
+from collections import Counter
 from hashlib import sha256
-from html.parser import HTMLParser
+from html import unescape
 import json
 from pathlib import Path
 import re
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
 from PIL import Image
 
+if __package__:
+    from .restore_images import DATA, manifest, crop_bytes
+else:
+    from restore_images import DATA, manifest, crop_bytes
 
-DATA = Path(__file__).resolve().parents[1] / "data"
-HOST = "https://www.chnmus.net"
-
-
-def compact(value):
-    return "".join(value.split())
-
-
-class MuseumPage(HTMLParser):
-    """Select photo links and text from the museum's archived HTML."""
-
-    def __init__(self, text):
-        super().__init__()
-        self.parts = []
-        self.photos = set()
-        self.feed(text)
-        self.close()
-        self.text = compact("".join(self.parts))
-
-    def handle_data(self, data):
-        self.parts.append(data)
-
-    def handle_starttag(self, tag, attrs):
-        if tag != "img":
-            return
-        src = dict(attrs).get("src") or ""
-        if src.startswith("/images/"):
-            src = "/webfile" + src
-        self.photos.add(urljoin(HOST, src))
+HOST = "https://www.chnmuseum.cn/"
+SPECIAL = HOST + "portals/0/web/zt/nmcinthesky/wwlist.html"
+PAGE = re.compile(re.escape(HOST) + r"(?:zp/zpml/(?:(?:kgfjp|csp)/)?|zx/gbxw/)\d{6}/t\d{8}_(\d+)\.shtml")
+REQUIRED = "id name dynasty period category dimensions origin summary material form usage craft decoration".split()
 
 
-def check_pages(item, folder):
-    pages = {}
-    for part in item["passages"]:
-        page_id = urlsplit(part["url"]).query.split("=")[1]
-        if page_id not in pages:
-            file = folder / (page_id + ".html")
-            pages[page_id] = MuseumPage(file.read_text("utf-8"))
-        if compact(part["text"]) not in pages[page_id].text:
-            raise ValueError(f"{item['name']} 段落需人工核实，来源 {page_id}")
-    for image in item["images"]:
-        if not any(image["source"] in p.photos for p in pages.values()):
-            raise ValueError(f"{image['file']} 未见于关联的来源页面")
+def check(ok, label):
+    if not ok:
+        raise ValueError(f"资料核对失败 · {label}")
+
+
+def strings(values):
+    return isinstance(values, list) and values and all(isinstance(x, str) and x.strip() for x in values)
 
 
 def validate(data=DATA, pages=None):
-    items = json.loads((data / "catalog.json").read_text("utf-8"))
-    required = "id name dynasty period category dimensions origin summary".split()
-    sums = {}
-    for line in (data / "SHA256SUMS").read_text("ascii").splitlines():
-        digest, name = line.split("  ", 1)
-        sums[name] = digest
-    seen, paths, documents = set(), set(), set()
+    """pages can be an offline directory of <article number>.html snapshots."""
+    data = Path(data).resolve()
+    items = json.loads((data / "catalog.json").read_bytes())
+    resources = manifest(data)
+    by_file = {f"nmc/{r.name}": r for r in resources}
+    check(set(by_file) == {p.relative_to(data).as_posix() for p in (data/"nmc").glob("*.jpg")},
+          "图片目录与清单不一致")
+    check(len({r.digest for r in resources}) == len(resources), "有重复图像")
+    records, parts, urls = set(), set(), set()
+    modes, counts = Counter(), Counter()
+    shortest, sizes = None, []
     for item in items:
-        key = item["id"]
-        if key in seen or not re.fullmatch(r"[a-z0-9-]+", key):
-            raise ValueError(f"重复或无效的馆藏标识 {key}")
-        seen.add(key)
-        if (any(not item[attr].strip() for attr in required)
-                or not item["images"] or not item["passages"]):
-            raise ValueError(f"{key} 缺少资料")
-        for passage in item["passages"]:
-            source = passage["url"]
-            if (not passage["text"].strip() or not passage["title"].strip()
-                    or not re.fullmatch(re.escape(HOST) + r"/ch/[a-zA-Z/]+/details\.html\?id=\d+", source)):
-                raise ValueError(f"{key} 资料出处不完整")
-            documents.add(source)
-        for image in item["images"]:
-            name = image["file"]
-            path = (data / name).resolve()
-            if (path.parent != data / "images" or name in paths
-                    or not image["source"].startswith(HOST + "/webfile/")
-                    or not image["caption"].strip()):
-                raise ValueError(f"{key} 图片信息无效 {name}")
-            if sha256(path.read_bytes()).hexdigest() != sums.get(name):
-                raise ValueError(f"{name} 图片校验失败")
-            with Image.open(path) as picture:
-                picture.load()
-            paths.add(name)
-        if pages:
-            check_pages(item, pages)
-    actual = {f"images/{f.name}" for f in (data / "images").iterdir() if f.is_file()}
-    if set(sums) != paths or paths != actual or len(set(sums.values())) != len(paths):
-        raise ValueError("图片与清单不一致，或存在重复图片")
-    paragraphs = sum(len(a["passages"]) for a in items)
-    multi = sum(len(a["images"]) > 1 for a in items)
-    print(f"通过 · {len(items)} 件 · {len(paths)} 图 · {multi} 件有多图 · "
-          f"{paragraphs} 段 · {len(documents)} 个来源页")
+        key, title = item["id"], item["name"]
+        check(key not in records and all(item[attr].strip() for attr in REQUIRED), key)
+        records.add(key)
+        check(strings(item["tags"]) and strings(item["aliases"]), key)
+        check(item["museum"] == "中国国家博物馆" and item["images"] and item["parts"], key)
+        check(len({p["name"] for p in item["parts"]}) == len(item["parts"]), title)
+        pages_by_url = {}
+        for entry in item["passages"]:
+            url = entry["url"]
+            match = PAGE.fullmatch(url)
+            check((match or url == SPECIAL) and entry["text"].strip() and entry["title"].strip(), key)
+            if "/zp/zpml/" in url:
+                check(key == "nmc-" + match[1], url)
+            urls.add(url)
+            if pages and url not in pages_by_url:
+                slug = match[1] if match else "wwlist"
+                html = unescape((Path(pages) / (slug + ".html")).read_text("utf-8"))
+                if url == SPECIAL:
+                    html = html.split(f"<h2 >{title}</h2>")[-1].split("</div>")[0]
+                    check("中国国家博物馆藏" in html, title)
+                    html = title + html
+                check(title in html and "中国国家博物馆" in html, url)
+                if "/zp/zpml/" in url:
+                    check(url in html and "馆藏精品" in html, title)
+                pages_by_url[url] = html
+        source = item["passages"][0]["url"]
+        check("/zp/zpml/" in source, source)
+        photos = [(i, source, "整体图") for i in item["images"]]
+        counts[len(item["parts"])] += 1
+        for part in item["parts"]:
+            pid = part["id"]
+            image = part["image"]
+            check(pid.startswith(key+"-") and pid not in parts and part["text"].strip()
+                  and strings(part["tags"]) and part["name"].strip(), pid)
+            parts.add(pid)
+            check(part["url"] in {p["url"] for p in item["passages"]}, pid)
+            mode = "独立特写" if image["crop"] is None else "同图裁剪"
+            check(image["file"] == f"nmc/{pid}.jpg", pid)
+            check("裁剪" in image["caption"] if image["crop"] else
+                  image["original"] == image["file"] and "特写" in image["caption"], pid)
+            photos.append((image, part["url"], mode))
+        for img, url, mode in photos:
+            name = img["file"]
+            path = data / name
+            resource = by_file[name]
+            check(img["caption"] and path.resolve().parent == data / "nmc", name)
+            check(sha256(path.read_bytes()).hexdigest() == resource.digest, name)
+            if pages:
+                basename = Path(urlsplit(img["source"]).path).name
+                check(basename in pages_by_url[url], f"{name} 未出现在关联页面")
+            if resource.crop:
+                digest = sha256(crop_bytes(data / "nmc" / resource.original, resource.crop)).hexdigest()
+                check(digest == resource.digest, f"{name} 无法用所记原图与坐标重建")
+            with Image.open(path) as im:
+                im.load()
+                check(im.format == "JPEG" and min(im.size) >= 64 and im.width*im.height <= 32_000_000,
+                      f"{name} 格式或像素范围")
+                if mode == "整体图":
+                    sizes.append(max(im.size))
+                else:
+                    shortest = min(shortest or min(im.size), min(im.size))
+            modes[mode] += 1
+    return {"文物件套": len(items), "部位": len(parts), "图片": len(resources), **modes,
+            "来源页": len(urls), "部位最短边像素": shortest,
+            "整体长边像素范围": [min(sizes), max(sizes)], "每件部位数分布": dict(sorted(counts.items())),
+            **{k: dict(Counter(a[k] for a in items)) for k in ("dynasty", "material", "category")}}
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description="校验本地藏品及可选的馆方网页快照")
-    parser.add_argument("--pages", type=Path, help="包含 <馆方页面id>.html 的本地目录")
-    validate(pages=parser.parse_args().pages)
+    parser = argparse.ArgumentParser(description="核验国博档案、来源和每一张部位图")
+    parser.add_argument("--pages", type=Path, help="可选，存放 <文章数字编号>.html 的本地页面快照目录")
+    print(json.dumps(validate(pages=parser.parse_args().pages), indent=2, ensure_ascii=False))

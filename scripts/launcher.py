@@ -30,7 +30,8 @@ def is_gallery(demo: bool = False) -> bool:
             and isinstance(data.get("configured"), dict)
             and {"embedding", "chat"} <= data["configured"].keys()
         )
-        if valid and data.get("mode") != ("demo" if demo else "full"):
+        if valid and (data.get("museum") != "中国国家博物馆"
+                      or data.get("mode") != ("demo" if demo else "full")):
             raise SystemExit("当前运行的是另一模式或旧版导览，请先在原窗口按 Ctrl+C 停止服务。")
         return valid
     except (OSError, HTTPException, ValueError):
@@ -50,13 +51,29 @@ def show_url(open_browser: bool) -> None:
         print("未能自动打开浏览器，请手动访问上面的导览地址。")
 
 
+def check_gallery(demo: bool) -> None:
+    data = ROOT / "data"
+    if not (data / "catalog.json").is_file():
+        raise SystemExit("缺少 data/catalog.json，请检查馆藏档案。")
+    if not (data / "nmc/SHA256SUMS").is_file():
+        raise SystemExit("缺少 data/nmc/SHA256SUMS，请先恢复仓库中的校验清单。")
+    try:
+        rows = json.loads((data / "catalog.json").read_bytes())
+        if demo:
+            rows = rows[:8]
+        missing = sum(not (data / image["file"]).is_file() for row in rows
+                      for image in [*row["images"], *(p["image"] for p in row["parts"])])
+    except (OSError, KeyError, ValueError, TypeError):
+        raise SystemExit("无法读取 data/catalog.json，请检查馆藏档案。") from None
+    if missing:
+        raise SystemExit(f"缺少 {missing} 张国博图片。请先运行「恢复馆藏图片.cmd」，"
+                         "从备份恢复或在获得许可后从官网下载。")
+
+
 def serve(sock: socket.socket, open_browser: bool, demo: bool = False) -> int:
     if not (ROOT / "frontend/dist/index.html").is_file():
         raise SystemExit("未找到网页构建结果。请先运行「安装环境.cmd」。")
-    if not (ROOT / "data/catalog.json").is_file():
-        raise SystemExit("缺少 data/catalog.json，请检查馆藏档案。")
-    if not demo and not (ROOT / "data/images").is_dir():
-        raise SystemExit("请用 scripts/restore_images.py 恢复有权使用的馆方图片，或运行「启动精简导览.cmd」。")
+    check_gallery(demo)
     try:
         import uvicorn
         from backend.main import app
@@ -77,13 +94,13 @@ def serve(sock: socket.socket, open_browser: bool, demo: bool = False) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="河南博物院智能导览")
+    parser = argparse.ArgumentParser(description="中国国家博物馆智能导览")
     parser.add_argument("action", choices=("start", "index"))
     parser.add_argument("--no-browser", action="store_true", help="启动时不自动打开浏览器")
     parser.add_argument("--demo", action="store_true", help="使用随项目提供的精简图库及独立索引")
     args = parser.parse_args()
     if args.demo:
-        os.environ["HENAN_DEMO"] = "1"
+        os.environ["NMC_DEMO"] = "1"
     sys.path.insert(0, str(ROOT))
     try:
         from backend import is_demo
@@ -104,7 +121,8 @@ def main() -> int:
             show_url(not args.no_browser)
             return 0
         if args.action == "index":
-            print("正在更新本地索引。新增或变更的图片和段落将发往百炼，可能产生 API 费用。", flush=True)
+            check_gallery(demo)
+            print("正在更新本地索引。若已配置百炼密钥，新增或变更的图片和段落将发往百炼，可能产生 API 费用。", flush=True)
             command = [sys.executable, "-m", "backend.index"]
             if demo:
                 command.append("--demo")

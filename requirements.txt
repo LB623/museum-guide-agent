@@ -5,6 +5,7 @@ certifi==2026.11.20
 click==8.5.1
 colorama==0.4.6
 fastapi==0.168.3
+flatbuffers==26.12.11
 grpcio==1.86.1
 h11==0.16.0
 h2==4.4.1
@@ -15,6 +16,8 @@ hyperframe==6.2.0
 idna==3.22
 iniconfig==2.3.1
 numpy==2.5.5
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
 opentelemetry-api==1.46.2
 packaging==26.4
 pillow==13.0.0

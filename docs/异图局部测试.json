@@ -1,0 +1,830 @@
+{
+  "note": "异图局部取自库外与异图测试中同名照片。坐标左上含、右下不含。命中含待确认候选。",
+  "semantic": true,
+  "summary": {
+    "full_in": 13,
+    "full_hit": 11,
+    "outside": 27,
+    "outside_matched": 0,
+    "outside_suggested": 5,
+    "details": 15,
+    "object_hit": 15,
+    "part_hit": 5,
+    "wrong_part": 2,
+    "rejected": 0
+  },
+  "details": [
+    {
+      "file": "c1.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-01",
+      "box": [
+        85,
+        0,
+        550,
+        182
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "c6.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-02",
+      "box": [
+        80,
+        640,
+        1040,
+        1500
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": "nmc-252409-01"
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "c11.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-03",
+      "box": [
+        0,
+        170,
+        730,
+        1260
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "news3.jpg",
+      "expected": "nmc-252409",
+      "expected_part": "nmc-252409-05",
+      "box": [
+        256,
+        230,
+        540,
+        339
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "c2.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-01",
+      "box": [
+        232,
+        31,
+        548,
+        374
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247255"
+      ],
+      "parts": {
+        "nmc-247255": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "c2.jpg",
+      "expected": "nmc-247255",
+      "expected_part": "nmc-247255-05",
+      "box": [
+        175,
+        568,
+        419,
+        966
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247255"
+      ],
+      "parts": {
+        "nmc-247255": "nmc-247255-05"
+      },
+      "correct_object": true,
+      "correct_part": true
+    },
+    {
+      "file": "b1.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-01",
+      "box": [
+        39,
+        110,
+        449,
+        443
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-250793"
+      ],
+      "parts": {
+        "nmc-250793": "nmc-250793-02"
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "b1.jpg",
+      "expected": "nmc-250793",
+      "expected_part": "nmc-250793-04",
+      "box": [
+        170,
+        508,
+        870,
+        943
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-250793"
+      ],
+      "parts": {
+        "nmc-250793": "nmc-250793-04"
+      },
+      "correct_object": true,
+      "correct_part": true
+    },
+    {
+      "file": "e2.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-03",
+      "box": [
+        243,
+        162,
+        828,
+        475
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247219"
+      ],
+      "parts": {
+        "nmc-247219": "nmc-247219-03"
+      },
+      "correct_object": true,
+      "correct_part": true
+    },
+    {
+      "file": "e2.jpg",
+      "expected": "nmc-247219",
+      "expected_part": "nmc-247219-04",
+      "box": [
+        280,
+        407,
+        456,
+        567
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247219"
+      ],
+      "parts": {
+        "nmc-247219": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "wenwu21-1.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-01",
+      "box": [
+        320,
+        80,
+        745,
+        545
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247253"
+      ],
+      "parts": {
+        "nmc-247253": "nmc-247253-01"
+      },
+      "correct_object": true,
+      "correct_part": true
+    },
+    {
+      "file": "wenwu21-1.jpg",
+      "expected": "nmc-247253",
+      "expected_part": "nmc-247253-05",
+      "box": [
+        75,
+        680,
+        440,
+        1090
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247253",
+        "nmc-247864"
+      ],
+      "parts": {
+        "nmc-247253": null,
+        "nmc-247864": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "i2.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-01",
+      "box": [
+        101,
+        204,
+        428,
+        831
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247230"
+      ],
+      "parts": {
+        "nmc-247230": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    },
+    {
+      "file": "i2.jpg",
+      "expected": "nmc-247230",
+      "expected_part": "nmc-247230-05",
+      "box": [
+        115,
+        846,
+        880,
+        1426
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-247230"
+      ],
+      "parts": {
+        "nmc-247230": "nmc-247230-05"
+      },
+      "correct_object": true,
+      "correct_part": true
+    },
+    {
+      "file": "nmc-owl.jpg",
+      "expected": "nmc-250872",
+      "expected_part": "nmc-250872-05",
+      "box": [
+        120,
+        750,
+        928,
+        1350
+      ],
+      "status": "confirm",
+      "choices": [
+        "nmc-250872"
+      ],
+      "parts": {
+        "nmc-250872": null
+      },
+      "correct_object": true,
+      "correct_part": false
+    }
+  ],
+  "originals": [
+    {
+      "file": "c1.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "c6.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "c7.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "c11.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "news3.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "news4.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-252409"
+      ],
+      "parts": {
+        "nmc-252409": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "news13.jpg",
+      "expected": "nmc-252409",
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": false,
+      "correct_part": null
+    },
+    {
+      "file": "b1.jpg",
+      "expected": "nmc-250793",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250793"
+      ],
+      "parts": {
+        "nmc-250793": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "c2.jpg",
+      "expected": "nmc-247255",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247255"
+      ],
+      "parts": {
+        "nmc-247255": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "e2.jpg",
+      "expected": "nmc-247219",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247219"
+      ],
+      "parts": {
+        "nmc-247219": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "wenwu21-1.jpg",
+      "expected": "nmc-247253",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247253",
+        "nmc-247864"
+      ],
+      "parts": {
+        "nmc-247253": null,
+        "nmc-247864": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "i2.jpg",
+      "expected": "nmc-247230",
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247230"
+      ],
+      "parts": {
+        "nmc-247230": null
+      },
+      "correct_object": true,
+      "correct_part": null
+    },
+    {
+      "file": "henan-pot-2009.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-owl-2008.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250872"
+      ],
+      "parts": {
+        "nmc-250872": null
+      },
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-flute-2025.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "cam-bell.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "pot-01.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-owl-2021.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250872"
+      ],
+      "parts": {
+        "nmc-250872": null
+      },
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-flute-2026.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "nmc-owl.jpg",
+      "expected": "nmc-250872",
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": false,
+      "correct_part": null
+    },
+    {
+      "file": "cam-owl.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-250872",
+        "nmc-250965"
+      ],
+      "parts": {
+        "nmc-250872": null,
+        "nmc-250965": null
+      },
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-jin-todd.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "white-cup.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "met-cup.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-jin-2026.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-sword.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-vase.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-gold.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-ding.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "henan-mural.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "nmc-ding.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247255"
+      ],
+      "parts": {
+        "nmc-247255": null
+      },
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "ningxia-horse.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "lotus-pillow.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "kehuang-ding.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "confirm",
+      "choices": [
+        "nmc-247375"
+      ],
+      "parts": {
+        "nmc-247375": null
+      },
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "puppet-pillow.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "dragon-inkstone.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "silver-pot.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "jiahu-shell.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "eleven-faces.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    },
+    {
+      "file": "bronze-beast.jpg",
+      "expected": null,
+      "expected_part": null,
+      "box": null,
+      "status": "unmatched",
+      "choices": [],
+      "parts": {},
+      "correct_object": null,
+      "correct_part": null
+    }
+  ]
+}
