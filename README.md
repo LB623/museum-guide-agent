@@ -29,6 +29,7 @@ macOS 对应命令为 `.venv/bin/python -m backend.semantic`。该命令下载�
 
 - 进入「本次参观」可以按时间、主题和首站规划行程。这里按讲解时长安排次序，未提供展柜实时导航。
 - 在档案中切换结构特写，也可以圈选参考图或拍摄图的局部再提问。可切换讲解风格、探索关联图谱、对比两至三件藏品，最后按本次参观足迹导出纪念卡。
+- 点回答下方的「换个讲法」可展开风格选项，按 Esc 收起。同一条提问中，选回已有风格会直接显示该版回答和出处，无需再次调用模型。
 - 配置 DeepSeek 后，复杂偏好解析、讲解、改讲、对比问答和可选的纪念文字润色会用到在线服务，可能产生费用。圈选时会发送对应图片及圈选区域。请勿上传含隐私的信息。
 
 ## 在设置中计算 Qwen 图像向量
@@ -56,7 +57,7 @@ macOS 对应命令为 `.venv/bin/python -m backend.semantic`。该命令下载�
 项目采用 [shadcn/ui](https://github.com/shadcn-ui/ui) 的 Vue 移植版 [shadcn-vue](https://www.shadcn-vue.com/docs/installation/vite)。[组件源码](frontend/src/components/ui) 随项目保存，日常安装用 `npm ci` 读取锁文件，构建时不下载组件模板。
 
 - 页面从 `@/components/ui/button` 等目录直接导入 `Button`、`Input`、`NativeSelect`、`Badge` 和 `Spinner`。通用外观在组件内维护，亮色和深色沿用 [现有配色](frontend/src/style.css)，统一在 [ui.css](frontend/src/ui.css) 映射。
-- 按钮默认不提交表单。提交时写 `type="submit"`，图标按钮用 `variant="ghost" size="icon"` 并提供可访问名称。搜索等已有外框的输入区用 `variant="inline"`。下拉框用 `v-model` 保存选择，添加文物、换个讲法等一次性操作用 `@pick`，操作后自动复位。
+- 按钮默认不提交表单。提交时写 `type="submit"`，图标按钮用 `variant="ghost" size="icon"` 并提供可访问名称。搜索等已有外框的输入区用 `variant="inline"`。下拉框用 `v-model` 保存选择，添加或替换文物等一次性操作用 `@pick`，操作后自动复位。
 - [生成配置](frontend/components.json) 固定为 New York 风格和 Neutral 基色。在 `frontend` 目录执行 `npm.cmd run ui -- view separator` 查看模板，执行 `npm.cmd run ui -- add separator` 添加组件。将 `separator` 换成所需组件名。脚本固定了 CLI 版本，但远端模板可能更新，已有定制组件应先比较差异再升级。检查并保留组件源码与锁文件变更。
 
 ## 维护与复验

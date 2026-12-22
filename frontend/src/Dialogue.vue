@@ -3,8 +3,8 @@ import {Button} from '@/components/ui/button'
 import {Input} from '@/components/ui/input'
 import {NativeSelect} from '@/components/ui/native-select'
 import {Spinner} from '@/components/ui/spinner'
-import {computed,nextTick,onUnmounted,ref,shallowRef} from 'vue'
-import {ArrowUp,ArrowUpRight,ExternalLink,ImagePlus,MessagesSquare,Sparkles} from '@lucide/vue'
+import {computed,nextTick,onUnmounted,ref,shallowRef,useId} from 'vue'
+import {ArrowUp,ArrowUpRight,AudioLines,Check,ChevronDown,ExternalLink,ImagePlus,MessagesSquare,Sparkles} from '@lucide/vue'
 import {checked,post,ask,ApiError,useGallery,type Answer,type Detail,type Part,type Selection} from './store'
 import {useVisit,styles,promptFor,type Style} from './visit'
 
@@ -47,6 +47,34 @@ const chatMode=!online?'local':withSearch?'deepseek_with_search':'deepseek'
 const provider=withSearch?'百炼与 DeepSeek':'DeepSeek'
 function bottom(){nextTick(()=>{if(transcript.value)transcript.value.scrollTop=transcript.value.scrollHeight})}
 
+const choosing=shallowRef<Turn>()
+const chooserId=useId()
+let styleTrigger:HTMLButtonElement|undefined
+async function toggleStyles(turn:Turn,event:MouseEvent){
+  styleTrigger=event.currentTarget as HTMLButtonElement
+  choosing.value=choosing.value===turn?undefined:turn
+  await nextTick()
+  document.getElementById(chooserId)?.scrollIntoView({block:'nearest'})
+}
+function dismissStyles(event:KeyboardEvent){
+  if(!choosing.value)return
+  event.preventDefault()
+  event.stopPropagation()
+  choosing.value=undefined
+  styleTrigger?.focus()
+}
+function chooseStyle(turn:Turn,style:Style){
+  s.style=style
+  const index=turn.versions.findIndex(v=>v.style===style)
+  if(index<0){
+    void send(turn,style,true)
+    return
+  }
+  turn.active=index
+  choosing.value=undefined
+  styleTrigger?.focus()
+}
+
 function start(q:string,automatic=false,draft?:PhotoDraft){
   q=q.trim()
   if(!q||expired.value||sending.value||(draft?needsBox.value:blank.value))return
@@ -79,6 +107,7 @@ function retry(turn:Turn){
 }
 async function send(turn:Turn,style:Style,rewrite:boolean){
   if(expired.value||sending.value)return
+  choosing.value=undefined
   const q=turn.question
   turn.failed=undefined
   const version:Version={question:q,text:'',sources:[],passages:[],error:'',style}
@@ -162,11 +191,24 @@ onUnmounted(()=>{
       <div v-if="current(a).text" class="bubble">{{current(a).text}}</div>
       <div v-else-if="!current(a).error&&!expired" class="working"><Spinner :size="16"/>正在查阅馆藏资料…</div>
       <div v-if="current(a).error" class="error">{{current(a).error}} <Button variant="link" v-if="!sending&&!expired" @click="retry(a)">重试</Button></div>
-      <div v-if="current(a).turn_id&&online" class="flex items-center flex-wrap gap-2 mt-2">
-        <Button variant="plain" v-for="(v,j) in a.versions" :key="j" :disabled="sending" :aria-pressed="a.active===j" class="version" @click="a.active=j">{{j===0?'原答 · ':''}}{{v.style}}</Button>
-        <label v-if="!expired" class="link">换个讲法<NativeSelect variant="inline" class="version" aria-label="换个讲法" :disabled="sending" @pick="s.style=$event as Style;send(a,s.style,true)">
-          <option disabled value="">选择风格</option><option v-for="k in styles" :key="k">{{k}}</option>
-        </NativeSelect></label>
+      <div v-if="current(a).turn_id&&online" class="answer-tools" @keydown.esc="dismissStyles">
+        <div class="answer-bar">
+          <span v-if="a.versions.length===1" class="answer-style"><AudioLines :size="15"/>{{current(a).style}}</span>
+          <div v-else class="versions" role="group" aria-label="回答版本">
+            <Button variant="plain" v-for="(v,j) in a.versions" :key="v.style" :disabled="sending" :aria-pressed="a.active===j"
+              @click="a.active=j;choosing=undefined">{{j===0?'原答 · ':''}}{{v.style}}</Button>
+          </div>
+          <Button v-if="!expired" variant="plain" class="rewrite" :disabled="sending" :aria-expanded="choosing===a"
+            :aria-controls="choosing===a?chooserId:undefined" @click="toggleStyles(a,$event)">
+            换个讲法<ChevronDown :size="15"/>
+          </Button>
+        </div>
+        <div v-if="choosing===a" :id="chooserId" class="style-choices" role="group" aria-label="改讲风格">
+          <Button variant="plain" v-for="k in styles" :key="k" :aria-current="k===current(a).style?'true':undefined"
+            :title="a.versions.some(v=>v.style===k)?'查看已有回答':'生成新回答'" @click="chooseStyle(a,k)">
+            <Check v-if="k===current(a).style" :size="14"/>{{k}}
+          </Button>
+        </div>
       </div>
       <div v-if="a.failed" class="error" role="alert">{{a.failed.message}} <Button variant="link" :disabled="sending||!!expired" @click="send(a,a.failed.style,true)">重试改讲</Button></div>
       <div v-if="current(a).sources.length" class="references">
@@ -205,9 +247,29 @@ onUnmounted(()=>{
 </section>
 </template>
 <style scoped>
-.version{font-size:.8125rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--pine);min-height:34px;padding:4px 9px}
-.version[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:transparent;font-weight:600}
+.answer-tools{margin-top:8px;font-size:.83rem;line-height:1.5}
+.answer-bar,.versions,.answer-style,.rewrite,.style-choices button{display:flex;align-items:center;gap:6px}
+.answer-bar,.versions{flex-wrap:wrap}
+.answer-bar{gap:6px 12px}
+.answer-style{color:var(--muted);padding-left:2px}
+.answer-tools button{min-height:34px;padding:5px 10px;border-radius:10px;max-width:100%;color:var(--pine)}
+.answer-tools button:focus-visible{outline-width:2px;outline-offset:1px}
+.answer-tools button:enabled:hover,.rewrite[aria-expanded=true]{background:var(--soft)}
+.rewrite{flex:none;justify-content:center}
+.rewrite svg{transition:transform .2s var(--ease)}
+.rewrite[aria-expanded=true] svg{transform:rotate(180deg)}
+.versions button{color:var(--muted);border:1px solid var(--line)}
+.versions button[aria-pressed=true],.style-choices button[aria-current]{
+  color:var(--pine);font-weight:600;border-color:transparent;
+  background:color-mix(in srgb,var(--pine) 12%,var(--surface))
+}
+.style-choices{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(6.4rem,30%)),1fr));
+  gap:6px;padding:6px;margin:6px 0 12px;border:1px solid var(--line);border-radius:16px;
+  background:var(--surface);scroll-margin-block:6px
+}
+.style-choices button{justify-content:center;color:var(--ink);min-height:38px;padding-inline:6px}
 .talk-title .field{min-height:36px;max-width:8rem}
 .talk-title{flex-wrap:wrap}
-@media(pointer:coarse){.version,.talk-title .field{min-height:44px}}
+@media(pointer:coarse){.answer-tools button,.talk-title .field{min-height:44px}}
 </style>
