@@ -19,11 +19,13 @@ async function submit(p:Page,text:string){
   await button(p,'发送').click()
 }
 type Chat={id:string,question:string,style:string,region?:{image_id:string,x:number},rewrite_of?:string}
-async function mockChat(p:Page,results:(number|Promise<number>)[],answer=(n:number)=>'回答'+n){
+async function mockChat(p:Page,results:(number|Promise<number>|'chat_language')[],answer=(n:number)=>'回答'+n){
   const bodies:Chat[]=[]
   await p.route('**/api/chat',async route=>{
     bodies.push(route.request().postDataJSON())
     const n=bodies.length,status=await results[n-1]
+    if(status==='chat_language')return route.fulfill({contentType:'text/event-stream',body:
+      'event: error\ndata: {"code":"chat_language","message":"没有收到英文讲解，请重试。"}\n\n'})
     if(status!==200)return route.fulfill({status:status??500,json:{detail:'请求失败'}})
     const event={turn_id:bodies[n-1].rewrite_of||'t'+n,passages:[],sources:[]}
     return route.fulfill({contentType:'text/event-stream',body:
@@ -181,11 +183,14 @@ test('repeated questions retain the right region, answers and session after expi
   await expect(change(p)).toHaveCount(2)
   await p.locator('.angles button').nth(1).click()
   await rewrite(p,'儿童')
+  await expect(button(p,'新建会话并重试')).toBeVisible()
+  await expect(p.getByLabel('讲解风格')).toBeEnabled()
+  await p.getByLabel('讲解风格').selectOption('快速浏览')
   await button(p,'新建会话并重试').click()
-  await expect(button(p,'儿童')).toBeVisible()
+  await expect(button(p,'快速浏览')).toBeVisible()
   expect(sent[0].region).not.toEqual(sent[1].region)
   expect(sent[2].rewrite_of).toBe('t1')
-  expect(sent[3]).toMatchObject({region:sent[0].region,style:'儿童',question:'这里是什么？'})
+  expect(sent[3]).toMatchObject({region:sent[0].region,style:'快速浏览',question:'这里是什么？'})
   expect(sent[3].id).not.toBe(sent[0].id)
   expect(sent[3].rewrite_of).toBeUndefined()
   await button(p,'原答 · 普通游客').first().click()
@@ -214,14 +219,18 @@ test('a fresh photo needs a fresh crop and recovered rewrites retain the origina
   await expect(p.getByAltText('局部预览')).toHaveCount(0)
   await expect(button(p,'发送')).toBeDisabled()
   await draw(p,0.55)
+  await p.getByLabel('讲解风格').selectOption('普通游客')
   await button(p,'发送').click()
-  await expect(button(p,'儿童')).toBeVisible()
-  expect(sent[2]).toMatchObject({id:'photo-2',region:{image_id:'visitor'},style:'儿童'})
+  await expect(p.locator('.turn .bubble')).toHaveText('回答3')
+  expect(sent[2]).toMatchObject({id:'photo-2',region:{image_id:'visitor'},style:'普通游客'})
   expect(sent[2].region).not.toEqual(sent[0].region)
   expect(sent[2].rewrite_of).toBeUndefined()
   await button(p,'原答 · 普通游客').click()
   await expect(p.locator('.turn .bubble')).toHaveText('回答1')
   await expect(p.locator('.query img')).toHaveCount(0)
+  await rewrite(p,'普通游客')
+  await expect(p.locator('.turn .bubble')).toHaveText('回答3')
+  await expect(p.locator('.query img')).toHaveCount(1)
   await rewrite(p,'专业')
   await expect(button(p,'专业')).toBeVisible()
   expect(sent[3].rewrite_of).toBe('t3')
@@ -253,7 +262,44 @@ test('first photo question counts once after recovery, changing objects discards
   await expect(ledger(p)).toHaveText('1')
 })
 
-test('a late failure or successful retry never replaces the next draft',async({page:p})=>{
+test('resending a prefilled question after a language error uses the selected style once',async({page:p})=>{
+  const sent=await mockChat(p,['chat_language',200])
+  await archive(p)
+  await p.getByLabel('讲解风格').selectOption('英文')
+  await button(p,'讲讲它的来历').click()
+  await expect(input(p)).toHaveValue('讲讲它的来历')
+  await p.getByLabel('讲解风格').selectOption('普通游客')
+  await button(p,'发送').click()
+  await expect(p.locator('.turn .bubble')).toHaveText('回答2')
+  expect(sent[0]).toMatchObject({question:'讲讲它的来历',style:'英文'})
+  expect(sent[1]).toEqual({...sent[0],style:'普通游客'})
+  await expect(input(p)).toHaveValue('')
+  await expect(p.locator('.turn')).toHaveCount(1)
+  await expect(p.locator('.answer-style')).toHaveText('普通游客')
+  await expect(button(p,'重试')).toHaveCount(0)
+})
+
+test('retrying a rewrite uses the current style and reuses a matching version',async({page:p})=>{
+  const sent=await mockChat(p,[200,503,200,503])
+  await archive(p)
+  await submit(p,'它有多大？')
+  await rewrite(p,'英文')
+  await expect(button(p,'重试改讲')).toBeVisible()
+  await p.getByLabel('讲解风格').selectOption('专业')
+  await button(p,'重试改讲').click()
+  await expect(p.locator('.bubble')).toHaveText('回答3')
+  expect(sent[2]).toEqual({...sent[1],style:'专业',rewrite_of:'t1'})
+  await rewrite(p,'英文')
+  await expect(button(p,'重试改讲')).toBeVisible()
+  await p.getByLabel('讲解风格').selectOption('普通游客')
+  await button(p,'重试改讲').click()
+  await expect(p.locator('.bubble')).toHaveText('回答1')
+  await expect(button(p,'重试改讲')).toHaveCount(0)
+  await expect(p.getByRole('group',{name:'回答版本'}).getByRole('button')).toHaveText(['原答 · 普通游客','专业'])
+  expect(sent).toHaveLength(4)
+})
+
+test('retry uses the selected style without replacing the next draft or changing the region',async({page:p})=>{
   let fail!:(status:number)=>void
   const sent=await mockChat(p,[new Promise<number>(resolve=>{fail=resolve}),200])
   await archive(p)
@@ -270,7 +316,7 @@ test('a late failure or successful retry never replaces the next draft',async({p
   await p.getByLabel('讲解风格').selectOption('专业')
   await button(p,'重试').click()
   await expect(change(p)).toBeVisible()
-  expect(sent[1]).toEqual(sent[0])
+  expect(sent[1]).toEqual({...sent[0],style:'专业'})
   await expect(input(p)).toHaveValue('问题乙')
   await button(p,'本次参观').click()
   await expect(ledger(p)).toHaveText('1')
