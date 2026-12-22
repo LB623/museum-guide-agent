@@ -1,31 +1,53 @@
-.tool-sheet{--inset:1.75rem;width:min(680px,94vw);min-width:0;padding:0 var(--inset) var(--inset);line-height:1.7;font-size:.9rem}
+.tool-sheet{
+  --inset:clamp(1rem,3vw,2rem);
+  --photo-shadow:0 2px 5px #102d2208,0 0 0 1px #0f31270a;
+  width:min(680px,94vw);min-width:0;padding:0 var(--inset) var(--inset);
+  line-height:1.75;font-size:.9375rem;overflow-wrap:anywhere;
+}
 .tool-sheet>.dialog-title{
   position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);
-  margin:0 calc(-1 * var(--inset)) 1.35rem;padding:1rem var(--inset);
+  margin:0 calc(-1 * var(--inset)) 1.5rem;padding:1.125rem var(--inset);
+}
+.tool-sheet .field{transition:border-color .18s,box-shadow .2s}
+.tool-sheet .field:hover:enabled{border-color:color-mix(in srgb,var(--pine) 35%,var(--line))}
+.tool-sheet .field:focus{
+  border-color:var(--pine);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pine) 16%,transparent);
+}
+.tool-sheet :is(.notice,.error){animation:show-note .26s var(--ease)}
+@keyframes show-note{from{opacity:.2;transform:translateY(-4px)}}
+@supports (backdrop-filter:blur(18px)){
+  @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
+    .tool-sheet>.dialog-title{
+      background:color-mix(in srgb,var(--surface) 88%,transparent);
+      backdrop-filter:blur(18px) saturate(1.3);
+    }
+  }
 }
 .work-dialog{scrollbar-width:thin;max-height:91dvh;scroll-padding-top:5.5rem}
-.muted{font-size:.83rem;line-height:1.7;color:var(--muted);font-weight:400}
+.muted{font-size:.875rem;line-height:1.7;color:var(--muted);font-weight:400}
 input[type=checkbox]{accent-color:var(--accent)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .pair>*{min-width:0}
 .pair select{margin-top:.3rem}
-.section-name{margin:1.5rem 0 .75rem;font-size:1.1rem;color:var(--ink)}
+.section-name{margin:1.75rem 0 .75rem;font-size:1.2rem;color:var(--ink)}
 .tray{
   position:sticky;z-index:4;bottom:calc(1.25rem + var(--nav-space));margin:0 auto 1.5rem;
-  padding:.62rem .75rem .62rem 1rem;border-radius:1.5rem;
+  padding:.62rem .75rem .62rem 1rem;border-radius:2rem;
   width:max-content;max-width:96%;display:flex;align-items:center;gap:1rem;
-  font-size:.86rem;color:#fff;background:#103b34f5;box-shadow:0 6px 24px #0c231d36;
+  font-size:.9rem;color:#fff;background:#103b34f5;box-shadow:0 8px 26px #0c231d36,inset 0 1px 1px #ffffff24;
 }
-.tray img{height:2rem;width:2rem;object-fit:contain;background:#fff;border-radius:.55rem;margin-right:.25rem}
+.tray img{height:2.2rem;width:2.2rem;object-fit:contain;background:#fff;border-radius:50%;margin-right:.25rem;padding:3px}
 .tray .small-btn{background:#efdbac;color:#162f29;border:none;flex:none}
 .tray .small-btn:hover:not(:disabled){background:#ffedc7}
 .tray button:focus-visible{outline-color:#efdbac}
 .tray>div>button{width:2rem;min-height:2.2rem;display:grid;place-items:center;border-radius:50%;flex:none}
 .tray>div>button:hover{background:#ffffff20}
-.tray>div{min-width:0}
+.tray>div{min-width:0;animation:place-item .35s var(--settle)}
+@keyframes place-item{from{opacity:.2;transform:translateY(4px) scale(.95)}}
 .tray span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container site (max-width:45rem){
-  .tool-sheet{--inset:1rem}
+  .tool-sheet{--inset:min(1rem,5vw)}
   .tool-sheet>.dialog-title{gap:.35rem;padding-block:.65rem;margin-bottom:1rem}
   .tool-sheet .dialog-title h2{font-size:1.2rem}
   .tray{gap:.4rem;padding:.45rem .65rem;bottom:calc(var(--nav-space) + .5rem)}
@@ -40,10 +62,13 @@ input[type=checkbox]{accent-color:var(--accent)}
   .tray .small-btn{padding-inline:.6rem}
 }
 @container site (max-width:19rem){
+  .tool-sheet .icon{width:44px;height:44px;min-width:44px;min-height:44px}
+  .tool-sheet .dialog-title h2{font-size:1rem;text-wrap:balance}
+  .tool-sheet .dialog-title>div{gap:.25rem}
   .tray{flex-wrap:wrap;justify-content:center}
   .tray img,.tray>div>button{width:35px}
   .tray>div>button{min-height:44px}
   .tray .small-btn{width:100%}
   .pair{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-transparency:reduce){.tray{background:#103b34}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.tray{background:#103b34}}

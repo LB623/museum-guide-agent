@@ -1,0 +1,170 @@
+/* The cover, the resting edge of the catalogue and its scroll anchor share
+   the same geometry. The anchor itself never moves under a transform. */
+main:has(> .prologue){
+  --lip:calc(var(--nav-space) + clamp(6rem,11.5svh,7.5rem));
+  --pin:0px;
+  --hold:0px;
+}
+.prologue{margin-top:calc(-1 * var(--bar-height))}
+.prologue::after{display:block;content:"";height:var(--pin)}
+.prologue+.catalogue{
+  position:relative;isolation:isolate;min-height:calc(100svh - var(--bar-height));
+  margin-top:calc(var(--hold) - var(--pin) - var(--lip));
+  scroll-margin-top:clamp(-2.5rem,calc(0rem - 2.5vw),-1.25rem);
+}
+.catalogue:focus{outline:none}
+.prologue+.catalogue::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:0;left:calc(50% - 50cqw);width:100cqw;height:min(120svh,100%);
+  background:linear-gradient(var(--surface),var(--paper) 7rem);border-radius:clamp(1.7rem,3vw,3.5rem) clamp(1.7rem,3vw,3.5rem) 0 0;
+  box-shadow:inset 0 1px 0 #ffffff42;
+}
+@container site (max-width:45rem){
+  main:has(> .prologue){--lip:calc(var(--nav-space) + clamp(0px,100svh - 36rem,4.25rem))}
+  /* Leave room above the bottom navigation for the comparison tray and the pager. */
+  main:has(+ .tray){--lip:calc(var(--nav-space) + 4.5rem);--min-art:8rem}
+}
+
+/* A native scroll timeline keeps the wheel, touch gestures and keyboard in
+   sync. The sticky element is constrained to its own short opening scene. */
+@supports (animation-timeline:scroll(root)) and (animation-range:0px 1svh){
+  @media(prefers-reduced-motion:no-preference){
+    main:has(> .prologue:not(.oversize)){
+      --stage-position:sticky;
+      --pin:78svh;
+      --hold:24svh;
+    }
+    .prologue:not(.oversize){
+      .landscape,.exhibit,.hero-text,.hero-actions,.pager,.explore{
+        animation:var(--cue) linear both;
+        animation-timeline:scroll(root);
+        animation-range:0px var(--end);
+      }
+      .landscape{--cue:approach-horizon;--end:80svh}
+      .hero-text{--cue:leave-label;--end:34svh}
+      .hero-actions{--cue:leave-controls;--end:21svh}
+      .pager,.explore{--cue:leave-controls;--end:14svh}
+      .exhibit{--cue:study;--end:76svh}
+
+      /* The sheet barely moves while the object fills the stage. Its edge
+         and heading accelerate together, then the controls settle in. */
+      &+.catalogue{
+        &::before,.heading,.categories{
+          animation:var(--cue) linear both;
+          animation-timeline:scroll(root);
+          animation-range:0px 48svh;
+        }
+        &::before{--cue:open-sheet}
+        .heading{--cue:open-heading}
+        .categories{--cue:open-categories}
+        .cards article:nth-child(-n+4){
+          animation:spread linear backwards;
+          animation-timeline:view(block 0px);
+          animation-range:entry 0% entry 95%;
+        }
+      }
+    }
+    @container site (width <= max(42rem,min(96svh,70rem))){
+      .prologue:not(.oversize){
+        .labels,.pager>button,.position{
+          animation:leave-controls linear both;
+          animation-timeline:scroll(root);
+          animation-range:0px 20svh;
+        }
+        .labels{animation-name:portrait-label;animation-range:0px 52svh}
+        .hero-actions{--cue:portrait-controls;--end:16svh}
+        .exhibit{--cue:study-portrait}
+        .landscape{--cue:portrait-horizon}
+      }
+    }
+    @container site (width > 65rem){
+      .cards article:nth-child(1){--fold:3}
+      .cards article:nth-child(2){--fold:1}
+      .cards article:nth-child(3){--fold:-1}
+      .cards article:nth-child(4){--fold:-3}
+    }
+    @container site (45rem < width <= 65rem){
+      .cards article:first-child{--fold:2}
+      .cards article:nth-child(3){--fold:-2}
+    }
+    @container site (width <= 45rem){
+      .cards article:nth-child(odd){--fold:1.5}
+      .cards article:nth-child(even){--fold:-1.5}
+    }
+  }
+}
+
+@keyframes leave-controls{
+  0%{opacity:1;translate:0 0}
+  70%{pointer-events:auto}
+  90%,100%{opacity:0;translate:0 -2rem;pointer-events:none}
+}
+@keyframes leave-label{
+  0%{opacity:1;translate:0 0}
+  52%{pointer-events:auto}
+  62%{opacity:0;pointer-events:none}
+  100%{opacity:0;translate:-12% -10svh;pointer-events:none}
+}
+@keyframes approach-horizon{
+  0%{transform:none;animation-timing-function:ease-in-out}
+  45%{transform:scale(1.2) translateX(-7%);opacity:1}
+  100%{transform:scale(1.27) translate(-8%,-8%);opacity:.24}
+}
+@keyframes study{
+  0%{translate:0 0;scale:1;animation-timing-function:cubic-bezier(.35,.05,.56,1)}
+  40%{translate:var(--to-center) 0;scale:1.11;opacity:1;animation-timing-function:ease-in}
+  56%{translate:var(--to-center) -4svh;scale:.95;opacity:1}
+  78%{pointer-events:auto}
+  94%,100%{translate:var(--to-center) -18svh;scale:.55;opacity:0;pointer-events:none}
+}
+@keyframes portrait-controls{
+  68%{pointer-events:auto}
+  to{opacity:0;translate:0 .8rem;pointer-events:none}
+}
+@keyframes portrait-label{
+  0%{translate:0 0}
+  56%{translate:0 9svh;opacity:1}
+  96%,100%{translate:0 1svh;opacity:0}
+}
+@keyframes portrait-horizon{
+  0%{transform:none}
+  40%{transform:scale(1.14) translateY(6%);opacity:1}
+  100%{transform:scale(1.24) translateY(-10%);opacity:.24}
+}
+@keyframes study-portrait{
+  0%{translate:0 0;scale:1}
+  38%{translate:0 5svh;scale:1.13;opacity:1}
+  55%{translate:0 1svh;scale:1.08;opacity:1}
+  78%{pointer-events:auto}
+  94%,100%{translate:0 -12svh;scale:.65;opacity:0;pointer-events:none}
+}
+@keyframes open-sheet{
+  from{
+    transform:translateY(calc(-1 * var(--hold))) scaleX(.93);
+    opacity:.79;animation-timing-function:cubic-bezier(.36,.68,.61,1);
+  }
+  to{transform:none;opacity:1}
+}
+@keyframes open-heading{
+  from{
+    transform:translateY(calc(-1 * var(--hold))) scale(.94);
+    opacity:.6;animation-timing-function:cubic-bezier(.36,.68,.61,1);
+  }
+  to{transform:none;opacity:1}
+}
+@keyframes open-categories{
+  from{
+    transform:translateY(calc(-1 * var(--hold) + 3rem)) scale(.9);
+    opacity:0;animation-timing-function:cubic-bezier(.36,.68,.61,1);
+  }
+  to{transform:none;opacity:1}
+}
+@keyframes spread{
+  from{
+    translate:calc(var(--fold,0) * 15%) 1.4rem;
+    rotate:calc(var(--fold,0) * -1.4deg);
+    scale:.84;opacity:.4;
+    animation-timing-function:cubic-bezier(.34,.42,.4,1);
+  }
+  to{translate:0;rotate:0deg;scale:1;opacity:1}
+}

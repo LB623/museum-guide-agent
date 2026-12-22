@@ -19,7 +19,7 @@ async function submit(p:Page,text:string){
   await button(p,'发送').click()
 }
 type Chat={id:string,question:string,style:string,region?:{image_id:string,x:number},rewrite_of?:string}
-async function mockChat(p:Page,results:(number|Promise<number>)[]){
+async function mockChat(p:Page,results:(number|Promise<number>)[],answer=(n:number)=>'回答'+n){
   const bodies:Chat[]=[]
   await p.route('**/api/chat',async route=>{
     bodies.push(route.request().postDataJSON())
@@ -27,7 +27,7 @@ async function mockChat(p:Page,results:(number|Promise<number>)[]){
     if(status!==200)return route.fulfill({status:status??500,json:{detail:'请求失败'}})
     const event={turn_id:bodies[n-1].rewrite_of||'t'+n,passages:[],sources:[]}
     return route.fulfill({contentType:'text/event-stream',body:
-      'event: delta\ndata: {"text":"回答'+n+'"}\n\nevent: done\ndata: '+JSON.stringify(event)+'\n\n'})
+      'event: delta\ndata: '+JSON.stringify({text:answer(n)})+'\n\nevent: done\ndata: '+JSON.stringify(event)+'\n\n'})
   })
   return bodies
 }
@@ -61,6 +61,65 @@ test.beforeEach(async({page})=>{
   await enableMockChat(page)
   await page.goto('/')
   await expect(page.locator('article')).toHaveCount(count)
+})
+
+test('late sources follow a long answer unless the visitor scrolled up',async({page:p})=>{
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await archive(p)
+  // Release the SSE completion separately, after Vue has rendered the long delta.
+  await p.evaluate(()=>{
+    const original=window.fetch.bind(window)
+    window.fetch=async(...args)=>{
+      if(args[0]!=='/api/chat')return original(...args)
+      const encoder=new TextEncoder()
+      return new Response(new ReadableStream({start(stream){
+        const send=(event:string,data:object)=>stream.enqueue(encoder.encode('event: '+event+'\ndata: '+JSON.stringify(data)+'\n\n'))
+        send('delta',{text:'四羊方尊的四角各有一只羊。'.repeat(60)})
+        window.addEventListener('finish-answer',()=>{
+          send('done',{turn_id:'t',passages:[],sources:[{title:'国博档案',url:'https://www.chnmuseum.cn/'}]})
+          stream.close()
+        },{once:true})
+      }}),{headers:{'Content-Type':'text/event-stream'}})
+    }
+  })
+  const pane=p.locator('.transcript')
+  const gap=()=>pane.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)
+  for(const scrollUp of [false,true]){
+    await submit(p,'四羊方尊为何得名？')
+    await expect(p.locator('.turn').last().locator('.bubble')).toContainText('四角')
+    await expect.poll(gap).toBeLessThanOrEqual(1)
+    if(scrollUp)await pane.evaluate(el=>el.scrollTop=0)
+    await p.evaluate(()=>window.dispatchEvent(new Event('finish-answer')))
+    await expect(p.locator('.turn').last().locator('.references')).toContainText('国博档案')
+    if(scrollUp)expect(await pane.evaluate(el=>el.scrollTop)).toBe(0)
+    else{
+      await expect.poll(gap).toBeLessThanOrEqual(1)
+      await expect(change(p)).toBeInViewport({ratio:1})
+      await expect(p.locator('.references')).toBeInViewport({ratio:1})
+    }
+  }
+})
+
+test('rewriting an earlier answer keeps progress and the result at that turn',async({page:p})=>{
+  let finish!:(status:number)=>void
+  const sent=await mockChat(p,[200,200,200,200,200,200,new Promise<number>(resolve=>{finish=resolve})],
+    n=>n===1?'四羊方尊的四角各有一只羊。'.repeat(80):'回答'+n)
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await archive(p)
+  for(let n=1;n<=6;n++){
+    await submit(p,'问题'+n)
+    await expect(change(p)).toHaveCount(n)
+  }
+  const first=p.locator('.turn').first()
+  // The short replacement must stay visible even without native scroll anchoring.
+  await p.locator('.transcript').evaluate(el=>{el.style.overflowAnchor='none';el.scrollTop=0})
+  await rewrite(p,'儿童')
+  await expect(first.locator('.working')).toBeInViewport()
+  finish(200)
+  await expect(first.locator('.bubble')).toHaveText('回答7')
+  await expect(first.locator('.bubble')).toBeInViewport({ratio:1})
+  await expect(p.locator('.turn').last()).not.toBeInViewport()
+  expect(sent[6].rewrite_of).toBe('t1')
 })
 
 test('inline styles stay inside the answer and Escape closes only the choices',async({page:p})=>{

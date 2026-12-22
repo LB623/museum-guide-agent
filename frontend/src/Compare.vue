@@ -31,6 +31,14 @@ function swap(index:number){
   ;[order[index],order[other]]=[order[other],order[index]]
 }
 watch([ids,retry],async(_,__,cleanup)=>{
+  // Reorder already loaded columns in place, without collapsing a scrolled table.
+  if(details.value.length>1&&details.value.length===s.compare.length){
+    const loaded=new Map(details.value.map(a=>[a.id,a]))
+    if(s.compare.every(id=>loaded.has(id))){
+      details.value=s.compare.map(id=>loaded.get(id)!)
+      return
+    }
+  }
   details.value=[];error.value=''
   const controller=new AbortController(),signal=controller.signal
   cleanup(()=>controller.abort())
@@ -91,7 +99,7 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
     <table :style="{'--columns':t.selected.length}" aria-label="文物对比">
       <thead ref="header"><tr><th scope="col">文物</th>
         <th v-for="(a,i) in t.selected" :key="a.id" scope="col">
-          <div class="object"><img :src="a.cover" alt=""><span>{{a.name}}</span></div>
+          <div class="object" :key="i"><img :src="a.cover" alt=""><span>{{a.name}}</span></div>
           <div class="column-actions">
             <NativeSelect variant="inline" class="replace" :disabled="!!replacing" :aria-label="'替换'+titleOf(a)" @pick="s.compare.splice(i,1,$event)">
               <option disabled value="">替换</option><option v-for="b in available" :key="b.id" :value="b.id">{{titleOf(b)}}</option>
@@ -129,23 +137,38 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
 </section>
 </template>
 <style scoped>
-.compare{width:min(960px,94vw)}
+.compare{width:min(1024px,94vw)}
+.compare h2 small{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}
 .compare-tools{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:18px 0}
 .add{position:relative;min-width:0}
 .add svg{position:absolute;top:50%;left:14px;translate:0 -50%;color:var(--pine);pointer-events:none}
 .add .field{width:100%;max-width:18rem;padding-left:36px}
-.difference{display:flex;align-items:center;gap:8px;cursor:pointer}
-.difference input{width:17px;height:17px}
+.difference{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.9rem}
+.difference input{cursor:pointer;width:18px;height:18px}
+@media(forced-colors:none){
+  .difference input{
+    appearance:none;width:2.2rem;height:1.35rem;padding:3px;display:flex;align-items:center;
+    background:color-mix(in srgb,var(--muted) 70%,var(--soft));border-radius:999px;
+    transition:background-color .22s;
+  }
+  .difference input::before{
+    content:'';width:calc(1.35rem - 6px);aspect-ratio:1;background:var(--surface);
+    box-shadow:0 1px 3px #021b1233;border-radius:50%;transition:transform .28s var(--settle),background-color .2s;
+  }
+  .difference input:checked{background:var(--accent)}
+  .difference input:checked::before{transform:translateX(.85rem);background:var(--on-accent)}
+}
 .difference,.compare-tools .link{min-height:40px}
+.compare-tools .link:hover:enabled{color:var(--heart)}
 .matrix{
-  --label:85px;--column:max(188px,9rem);
-  max-height:max(300px,52dvh);overflow:auto;scrollbar-width:thin;border-radius:17px;
-  box-shadow:0 0 0 1px var(--line);scroll-padding-left:var(--label)
+  --label:108px;--column:max(188px,9rem);
+  max-height:max(300px,53dvh);overflow:auto;scrollbar-width:thin;border-radius:20px;
+  box-shadow:0 0 0 1px var(--line);scroll-padding-left:var(--label);
 }
 table{width:100%;min-width:calc(var(--label) + var(--columns) * var(--column));font-size:.9rem;line-height:1.75;text-align:left;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-th,td{padding:12px 16px;vertical-align:top;overflow-wrap:anywhere}
-th{color:var(--muted);font-weight:500}
-thead th{background:var(--soft);vertical-align:bottom}
+th,td{padding:14px 16px;vertical-align:top;overflow-wrap:anywhere;transition:background-color .18s}
+th{color:var(--muted);font-weight:550}
+thead th{background:var(--soft);vertical-align:bottom;border-bottom:1px solid var(--line)}
 @media(min-height:491px){
   .pinned{scroll-padding-top:var(--header-height)}
   .pinned thead th{position:sticky;top:0;z-index:1}
@@ -153,10 +176,12 @@ thead th{background:var(--soft);vertical-align:bottom}
 tr>th:first-child{width:var(--label);left:0;position:sticky}
 thead th:first-child{z-index:2;vertical-align:middle}
 tbody th{background:var(--paper)}
-tbody tr:hover>*{background:var(--soft)}
+@media(hover:hover){tbody tr:hover>*{background:var(--soft)}}
+tbody tr:focus-within>*{background:var(--soft)}
 tbody tr+tr>*{border-top:1px solid var(--line)}
-.object{display:flex;align-items:center;gap:12px;font:700 1.1rem/1.45 var(--serif);color:var(--ink);text-wrap:balance}
-.object img{flex:none;width:60px;height:64px;object-fit:contain;background:#fff;padding:4px;border-radius:11px}
+.object{display:flex;align-items:center;gap:14px;font:700 1.15rem/1.45 var(--serif);color:var(--ink);text-wrap:balance;animation:place-art .32s var(--ease)}
+@keyframes place-art{from{opacity:.4;transform:translateY(4px)}}
+.object img{flex:none;width:68px;height:68px;object-fit:contain;background:#fff;padding:5px;border-radius:14px;box-shadow:var(--photo-shadow)}
 .column-actions{display:flex;align-items:center;gap:4px;margin-top:10px;color:var(--pine)}
 .column-actions button{display:grid;place-items:center;width:36px;min-height:36px;border-radius:50%}
 .column-actions button:hover{background:var(--surface)}
@@ -167,7 +192,7 @@ td a:hover{text-decoration:underline}
 td a svg{display:inline-block}
 td small{display:block;color:var(--muted);font-size:.77rem;margin-top:4px}
 .track{background:var(--soft);border-radius:5px;margin:8px 0}
-.bar{height:6px;background:var(--accent);border-radius:inherit;transform-origin:left;animation:measure .4s var(--ease)}
+.bar{height:6px;background:var(--accent);border-radius:inherit;transform-origin:left;animation:measure .48s var(--ease);transition:width .32s var(--ease)}
 @keyframes measure{from{transform:scaleX(0)}}
 .loading{display:flex;align-items:center;gap:10px;padding:20px}
 .conversation{margin-top:20px;border-radius:18px;min-height:380px;overflow:hidden;border:0}
@@ -180,7 +205,7 @@ td small{display:block;color:var(--muted);font-size:.77rem;margin-top:4px}
   th,td{padding:10px 8px;font-size:.84rem}
   .object{display:block;font-size:.92rem}
   .object span{display:block;min-height:2lh}
-  .object img{margin-bottom:6px;width:46px;height:48px}
+  .object img{margin-bottom:8px;width:54px;height:54px}
   .column-actions{gap:0}
   .column-actions button{width:34px;min-height:40px}
   .replace{width:54px;min-height:40px;padding-inline:2px}
@@ -188,12 +213,15 @@ td small{display:block;color:var(--muted);font-size:.77rem;margin-top:4px}
 }
 @media(max-width:540px){
   .compare-tools{margin:12px 0;column-gap:9px}
-  .add{flex:1 1 7.25rem}
+  .add{flex:1 1 8rem}
   .add svg{left:10px}
   .add .field{max-width:none;padding-inline:29px 6px;font-size:.9rem}
   .matrix{--column:max(132px,5.5rem);--label:52px}
   th,td{padding-inline:6px}
   .column-actions button{width:33px}
+}
+@container site (max-width:24rem){
+  .add{flex-basis:100%}
 }
 @media(max-width:370px){
   .matrix{--label:44px;--column:max(110px,5.5rem)}

@@ -192,42 +192,16 @@ async function view(card:Card){
     <div v-else class="empty" role="status"><Spinner/>正在打开档案</div>
   </template>
   <template v-else>
-    <p v-if="!result" class="intro">拍摄全貌或局部，保留轮廓和独特纹样。</p>
+    <p v-if="!result" class="intro">拍摄全貌或局部，保留清晰的轮廓与纹样。</p>
     <p class="notice" v-if="draft">待恢复的问题　{{draft.question}} <Button variant="link" @click="draft=undefined">放弃草稿</Button></p>
     <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="e=>{const el=e.target as HTMLInputElement;pick(el.files?.[0]);el.value=''}">
     <Button variant="plain" v-if="!result" class="drop" :class="{dragging}" @click="chooseFile" :disabled="busy" @dragover.prevent="dragging=true" @dragleave="dragging=false" @drop.prevent="drop">
-      <template v-if="!photo"><ImagePlus :size="42"/><b>选择照片或拖放至此</b><span>JPG、PNG、WebP · 最大 10 MB</span></template>
+      <template v-if="!photo">
+        <ImagePlus :size="36"/><b>{{dragging?'松开即可预览':'选择照片或拖放至此'}}</b>
+        <span>JPG、PNG、WebP · 最大 10 MB</span>
+      </template>
       <template v-else><img :src="photo" alt="待识别照片"><b v-if="!busy">重新选择</b></template>
     </Button>
-    <div v-if="examples.length&&!result&&!photo" class="examples">
-      <div class="flex items-center justify-between gap-2">
-        <strong>图录样例</strong>
-        <span>中国国家博物馆</span>
-      </div>
-      <div class="grid grid-cols-4 gap-3 mt-2">
-        <div v-for="(item,i) in examples.slice(0,4)" :key="item.path" class="relative">
-          <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择图录样例 '+(i+1)+' '+item.name" :title="item.name" :aria-busy="loadingSample===item.path" @click="sample(item)">
-            <img :src="item.path" alt="">{{item.name.endsWith(' · 整体')?'整体':'局部'}}
-            <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
-          </Button>
-          <a class="sample-source" :href="item.url" :aria-label="'图录样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
-        </div>
-      </div>
-      <div v-if="examples.length>4" class="flex items-center justify-between gap-2 mt-3">
-        <strong>展厅实拍</strong>
-        <span>含相似馆藏与库外物品</span>
-      </div>
-      <div class="grid grid-cols-4 gap-3 mt-2">
-        <div v-for="(item,i) in examples.slice(4)" :key="item.path" class="relative">
-          <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择实拍样例 '+(i+1)" :aria-busy="loadingSample===item.path" @click="sample(item)">
-            <img :src="item.path" :alt="item.description">
-            <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
-          </Button>
-          <p class="mt-1">{{item.description}}</p><a class="underline" target="_blank" rel="noreferrer" :href="item.license">{{item.credit}} · 许可</a>
-          <a class="sample-source" :href="item.url" :aria-label="'实拍样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
-        </div>
-      </div>
-    </div>
     <section v-if="result?.status==='confirm'" class="confirm-list" aria-label="核对相似藏品">
       <div class="confirm-head">
         <img :src="photo" alt="本次上传的照片">
@@ -273,6 +247,35 @@ async function view(card:Card){
       <Button variant="outline" class="flex-1" v-else-if="result.status==='confirm'" @click="clearVisit()" :disabled="busy">都不是 / 无法判断</Button>
       <Button class="flex-1" v-else @click="clearVisit();chooseFile()" :disabled="busy"><RefreshCw :size="18"/>换张照片</Button>
       <Button variant="secondary" @click="emit('browse')">浏览馆藏</Button>
+    </div>
+    <div v-if="examples.length&&!result&&!photo" class="examples">
+      <div class="flex items-center justify-between gap-2">
+        <strong>图录样例</strong>
+        <span>中国国家博物馆</span>
+      </div>
+      <div class="grid grid-cols-4 gap-3 mt-2">
+        <div v-for="(item,i) in examples.slice(0,4)" :key="item.path" class="relative">
+          <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择图录样例 '+(i+1)+' '+item.name" :title="item.name" :aria-busy="loadingSample===item.path" @click="sample(item)">
+            <img :src="item.path" alt="">{{item.name.endsWith(' · 整体')?'整体':'局部'}}
+            <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
+          </Button>
+          <a class="sample-source" :href="item.url" :aria-label="'图录样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
+        </div>
+      </div>
+      <div v-if="examples.length>4" class="flex items-center justify-between gap-2 mt-5">
+        <strong>展厅实拍</strong>
+        <span>含相似馆藏与库外物品</span>
+      </div>
+      <div class="grid grid-cols-4 gap-3 mt-2">
+        <div v-for="(item,i) in examples.slice(4)" :key="item.path" class="relative">
+          <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择实拍样例 '+(i+1)" :aria-busy="loadingSample===item.path" @click="sample(item)">
+            <img :src="item.path" :alt="item.description">
+            <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
+          </Button>
+          <p class="mt-1">{{item.description}}</p><a class="underline" target="_blank" rel="noreferrer" :href="item.license">{{item.credit}} · 许可</a>
+          <a class="sample-source" :href="item.url" :aria-label="'实拍样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
+        </div>
+      </div>
     </div>
   </template>
 </div>

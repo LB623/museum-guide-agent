@@ -1,64 +1,78 @@
 <script setup lang="ts">
-// Each ridge is drawn once. Nearer layers sit lower and rise toward the right edge.
-function ridge(phase:number, base:number) {
-  let path='M0 460'
-  for(let x=0;x<=1440;x+=2){
-    const t=x/105+phase
-    const edge=Math.pow(Math.abs(x-920)/520,1.7)
-    const detail=40*Math.sin(t)+12*Math.sin(2.7*t)+7*Math.sin(5.1*t)+
-      4*Math.cos(12*t)+2.1*Math.sin(27*t)+1.6*Math.sin(51*t)+Math.sin(97*t)
-    const y=base+detail-Math.min(edge,1.1)*(x<920?12:127)
-    path+='L'+x+' '+y.toFixed(1)
-  }
-  return path+'V460Z'
-}
-const layers=[ridge(1,278),ridge(5,330),ridge(3,370),ridge(6.4,418)]
-// Interpolating the control points forms fine, crossing gold filaments.
+defineProps<{index:number}>()
+
+// Two bundles of gilt thread follow the shoreline, fading into the painting.
 function thread(n:number) {
-  const t=n/30
-  return `M-5 ${320-t*86} C180 ${403+t*35} 300 ${441-t*93} 520 ${395+70*t}
-    S840 ${246+234*t} 1080 ${328+48*t} S1350 ${363-80*t} 1445 ${183-87*t}`
+  const t=n/18
+  return `M-10 ${421+t*95} C175 ${556-t*46} 310 ${501+t*88} 524 ${556-t*32}
+    S866 ${556-125*t} 994 ${559-t*10} S1280 ${611-63*t} 1450 ${465+t*103}`
 }
 </script>
 
 <template>
-  <svg class="landscape" aria-hidden="true" viewBox="0 0 1440 460" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="gilt" x2="1" y2=".03">
-        <stop stop-color="#f0c789" stop-opacity=".8"/>
-        <stop offset=".15" stop-color="#e3c790" stop-opacity=".16"/>
-        <stop offset=".38" stop-color="#ffe4a8" stop-opacity=".96"/>
-        <stop offset=".55" stop-color="#c6aa70" stop-opacity=".36"/>
-        <stop offset=".75" stop-color="#ffedc5" stop-opacity=".12"/>
-        <stop offset="1" stop-color="#fadc97"/>
-      </linearGradient>
-      <linearGradient id="slope" x1="0" y1="0" x2=".15" y2="1">
-        <stop stop-color="#91ac97" stop-opacity=".63"/>
-        <stop offset=".55" stop-color="#264a42" stop-opacity=".48"/>
-        <stop offset="1" stop-color="#173b37" stop-opacity="0"/>
-      </linearGradient>
-      <filter id="mist" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".006 .017" numOctaves="4" seed="31"/>
-        <feColorMatrix type="saturate" values="0"/>
-      </filter>
-      <filter id="grain" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="2" seed="7"/>
-      </filter>
-    </defs>
-    <g>
-      <path v-for="(d,i) in layers" :key="i" :d="d" :fill="['url(#slope)','#254c44','#163b37','#0b2926'][i]" :opacity=".54+i*.13"/>
-    </g>
-    <rect width="100%" height="100%" filter="url(#mist)" style="mix-blend-mode:soft-light" opacity=".42"/>
-    <rect width="100%" height="100%" filter="url(#grain)" style="mix-blend-mode:overlay" opacity=".14"/>
-    <g fill="none" stroke="url(#gilt)" stroke-width=".7">
-      <path v-for="n in 30" :key="n" :d="thread(n)" :opacity="n%10===1?.8:.35"/>
-    </g>
-  </svg>
+  <div class="landscape" aria-hidden="true">
+    <div class="painting" :style="{'--drift':index - 2}"></div>
+    <div class="wash" :data-light="index"></div>
+    <svg class="threads" viewBox="0 0 1440 600" preserveAspectRatio="none" fill="none">
+      <defs>
+        <linearGradient id="gilt" x2="1" y2="0">
+          <stop stop-color="#f0c789"/>
+          <stop offset=".19" stop-color="#ffdf93" stop-opacity=".32"/>
+          <stop offset=".36" stop-color="#ffe5b4"/>
+          <stop offset=".51" stop-color="#ffe1a2" stop-opacity="0"/>
+          <stop offset=".85" stop-color="#dfc792" stop-opacity="0"/>
+          <stop offset="1" stop-color="#fadc97"/>
+        </linearGradient>
+      </defs>
+      <path v-for="n in 18" :key="n" :d="thread(n)" stroke="url(#gilt)" stroke-width=".75" :opacity="n%7===1?.8:.28"/>
+    </svg>
+  </div>
 </template>
 
 <style scoped>
-.landscape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(107deg,#0008,#0002 24%,#000 57%)}
-@container site (max-width:42rem){
-  .landscape{width:175%;height:68%;left:-60%;mask-image:linear-gradient(#000 65%,transparent)}
+.landscape,.wash,.painting,.threads{position:absolute;inset:0;pointer-events:none}
+.landscape{overflow:clip;background:#092e2b}
+.landscape::after{
+  content:"";position:absolute;inset:0 0 auto;height:calc(var(--bar-height) + 3rem);
+  background:linear-gradient(#0319176b,#0319174a 50%,transparent);
+}
+.painting{
+  inset:0 -3% var(--lip);
+  background:url(/mountains.webp) 70% center / max(100%,134svh) 100% no-repeat;
+  transform:translateX(calc(var(--drift) * -.9%));
+  transition:transform 1.15s var(--settle);
+}
+.wash{
+  bottom:var(--lip);
+  background:
+    linear-gradient(180deg,#061f20e6,transparent 31%,transparent 70%,#092e2b),
+    linear-gradient(94deg,#082e2bea 0%,#0b312ee6 15%,#0c3430bd 32%,#072c2b26 57%,transparent 72%);
+}
+.wash::after{
+  content:"";position:absolute;inset:0;mix-blend-mode:soft-light;
+  background-color:#2e726d;transition:background-color .85s ease;
+}
+.wash[data-light="1"]::after{background-color:#c07f49}
+.wash[data-light="2"]::after{background-color:#a67251}
+.wash[data-light="3"]::after{background-color:#bb7342}
+.wash[data-light="4"]::after{background-color:#278a82}
+.threads{width:100%;height:calc(100% - var(--lip));opacity:.73}
+@container site (width <= max(42rem,min(96svh,70rem))){
+  .landscape{background:#092e2b}
+  .painting{width:205%;left:-94%;height:var(--horizon);background-size:100% 100%;mask-image:linear-gradient(#000 90%,transparent)}
+  .wash{height:var(--horizon);background:linear-gradient(#051f20ed,transparent 47%,#082d2a22 66%,#092e2b)}
+  .wash::after{mask-image:linear-gradient(#000 80%,transparent)}
+  .threads{top:auto;bottom:var(--lip);width:155%;left:-18%;height:48%;opacity:.45}
+}
+@media(prefers-reduced-motion:no-preference){
+  .painting{animation:unfold 1.45s var(--settle) both}
+  @keyframes unfold{from{scale:1.045;opacity:.62}}
+}
+@media(prefers-reduced-motion:reduce){
+  .painting{transform:none}
+}
+@media(prefers-contrast:more){
+  .wash{background:#021e1bc9}
+  .threads{display:none}
 }
 </style>
