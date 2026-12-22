@@ -12,6 +12,19 @@ const details=ref<Detail[]>([]),error=ref(''),different=ref(false),retry=ref(0)
 const available=computed(()=>g.cards.filter(a=>!s.compare.includes(a.id)))
 const ids=computed(()=>s.compare.join())
 const replacing=computed(()=>t.byId.get(t.replacing))
+const matrix=ref<HTMLElement>(),header=ref<HTMLTableSectionElement>(),pinnedHeight=ref(0)
+// Long titles can wrap after a font, viewport or selection change. Leave at least
+// a third of the scroll area for data, and keep keyboard focus below a pinned header.
+watch([matrix,header],([box,head],_,cleanup)=>{
+  if(!box||!head)return
+  const observer=new ResizeObserver(()=>{
+    const height=head.offsetHeight
+    pinnedHeight.value=height<=box.clientHeight*2/3?height:0
+  })
+  observer.observe(box)
+  observer.observe(head)
+  cleanup(()=>observer.disconnect())
+},{flush:'post'})
 function swap(index:number){
   const order=s.compare
   const other=index?index-1:1
@@ -73,9 +86,10 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
   </div>
   <p v-if="s.compare.length<2" class="muted mb-4">选两到三件文物，逐项查看馆方档案和出处。</p>
   <p v-if="error" class="error" role="alert">{{error}} <Button variant="link" @click="retry++">重试</Button></p>
-  <div v-if="t.selected.length" class="matrix" role="region" aria-label="档案对照表" tabindex="0">
+  <div v-if="t.selected.length" ref="matrix" class="matrix" role="region" aria-label="档案对照表" tabindex="0"
+    :class="{pinned:pinnedHeight}" :style="{'--header-height':pinnedHeight+'px'}">
     <table :style="{'--columns':t.selected.length}" aria-label="文物对比">
-      <thead><tr><th scope="col">文物</th>
+      <thead ref="header"><tr><th scope="col">文物</th>
         <th v-for="(a,i) in t.selected" :key="a.id" scope="col">
           <div class="object"><img :src="a.cover" alt=""><span>{{a.name}}</span></div>
           <div class="column-actions">
@@ -123,11 +137,19 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
 .difference{display:flex;align-items:center;gap:8px;cursor:pointer}
 .difference input{width:17px;height:17px}
 .difference,.compare-tools .link{min-height:40px}
-.matrix{max-height:max(300px,52dvh);overflow:auto;scrollbar-width:thin;border-radius:17px;box-shadow:0 0 0 1px var(--line);scroll-padding:158px 0 0 var(--label);--label:85px;--column:188px}
+.matrix{
+  --label:85px;--column:max(188px,9rem);
+  max-height:max(300px,52dvh);overflow:auto;scrollbar-width:thin;border-radius:17px;
+  box-shadow:0 0 0 1px var(--line);scroll-padding-left:var(--label)
+}
 table{width:100%;min-width:calc(var(--label) + var(--columns) * var(--column));font-size:.9rem;line-height:1.75;text-align:left;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 th,td{padding:12px 16px;vertical-align:top;overflow-wrap:anywhere}
 th{color:var(--muted);font-weight:500}
-thead th{background:var(--soft);position:sticky;top:0;z-index:1;vertical-align:bottom}
+thead th{background:var(--soft);vertical-align:bottom}
+@media(min-height:491px){
+  .pinned{scroll-padding-top:var(--header-height)}
+  .pinned thead th{position:sticky;top:0;z-index:1}
+}
 tr>th:first-child{width:var(--label);left:0;position:sticky}
 thead th:first-child{z-index:2;vertical-align:middle}
 tbody th{background:var(--paper)}
@@ -138,7 +160,7 @@ tbody tr+tr>*{border-top:1px solid var(--line)}
 .column-actions{display:flex;align-items:center;gap:4px;margin-top:10px;color:var(--pine)}
 .column-actions button{display:grid;place-items:center;width:36px;min-height:36px;border-radius:50%}
 .column-actions button:hover{background:var(--surface)}
-.replace{font-size:.8125rem;width:64px;min-height:36px;background:var(--surface);border-radius:10px;padding:3px 5px}
+.replace{font-size:.8125rem;width:64px;min-width:3.25em;min-height:36px;background:var(--surface);border-radius:10px;padding:3px 5px}
 .replace:hover{box-shadow:0 0 0 1px var(--pine)}
 td a{display:block;color:var(--pine);font-size:.8125rem;margin-top:5px}
 td a:hover{text-decoration:underline}
@@ -148,9 +170,13 @@ td small{display:block;color:var(--muted);font-size:.77rem;margin-top:4px}
 .bar{height:6px;background:var(--accent);border-radius:inherit;transform-origin:left;animation:measure .4s var(--ease)}
 @keyframes measure{from{transform:scaleX(0)}}
 .loading{display:flex;align-items:center;gap:10px;padding:20px}
-.conversation{margin-top:20px;border-radius:18px;height:380px;overflow:hidden;border:0}
+.conversation{margin-top:20px;border-radius:18px;min-height:380px;overflow:hidden;border:0}
+/* Let the dialog grow with wrapped controls while the transcript scrolls independently. */
+.conversation :deep(.transcript){flex:1 0 10rem}
+.conversation :deep(.talk-title label){max-width:100%;flex-wrap:wrap}
+.conversation :deep(.talk-title select){max-width:100%}
 @media(max-width:790px){
-  .matrix{--column:138px;--label:56px;scroll-padding-top:194px}
+  .matrix{--column:max(138px,5.5rem);--label:56px}
   th,td{padding:10px 8px;font-size:.84rem}
   .object{display:block;font-size:.92rem}
   .object span{display:block;min-height:2lh}
@@ -158,22 +184,21 @@ td small{display:block;color:var(--muted);font-size:.77rem;margin-top:4px}
   .column-actions{gap:0}
   .column-actions button{width:34px;min-height:40px}
   .replace{width:54px;min-height:40px;padding-inline:2px}
-  .conversation{height:425px}
+  .conversation{min-height:425px}
 }
 @media(max-width:540px){
   .compare-tools{margin:12px 0;column-gap:9px}
   .add{flex:1 1 7.25rem}
   .add svg{left:10px}
   .add .field{max-width:none;padding-inline:29px 6px;font-size:.9rem}
-  .matrix{--column:132px;--label:52px}
+  .matrix{--column:max(132px,5.5rem);--label:52px}
   th,td{padding-inline:6px}
   .column-actions button{width:33px}
 }
 @media(max-width:370px){
-  .matrix{--label:44px;--column:110px}
+  .matrix{--label:44px;--column:max(110px,5.5rem)}
   .column-actions{margin-inline:-5px}
   .column-actions button{width:30px}
   .replace{width:48px;font-size:.78rem}
 }
-@media(max-height:490px){thead th{position:static}thead th:first-child{top:auto}}
 </style>
