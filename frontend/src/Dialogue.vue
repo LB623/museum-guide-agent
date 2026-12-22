@@ -11,17 +11,19 @@ import {useVisit,styles,promptFor,type Style} from './visit'
 type Version=Answer & {style:Style,previousPhoto?:boolean}
 type Turn={
   question:string,selection?:Selection,part?:Part|null,versions:Version[],active:number,automatic:boolean,
-  serverTurn?:string,pendingStyle?:Style,failed?:{message:string,style:Style}
+  serverTurn?:string,pendingStyle?:Style,failed?:string
 }
-type Attempt={turn:Turn,style:Style,rewrite:boolean}
+type Attempt={turn:Turn,rewrite:boolean}
 // Only the open guide holds this draft. Never carry a visitor image, preview or box across uploads.
 export type PhotoDraft={
-  artifactId:string,question:string,style:Style,automatic:boolean,imageId?:string,part?:Part|null,
+  artifactId:string,question:string,automatic:boolean,imageId?:string,part?:Part|null,
   versions:Version[],active:number,nextQuestion:string
 }
 const props=defineProps<{items:Detail[],photo?:string,visitId?:string,selection?:Selection,part?:Part|null,drawing?:boolean,draft?:PhotoDraft}>()
 const emit=defineEmits<{expired:[draft:PhotoDraft],busy:[value:boolean],back:[]}>()
 const current=(a:Turn)=>a.versions[a.active]
+// An earlier photo's answers remain readable but cannot answer a new crop.
+const versionFor=(a:Turn,style:Style)=>a.versions.findIndex(v=>v.style===style&&!v.previousPhoto)
 const gallery=useGallery(),visit=useVisit(),s=visit.state
 const comparing=props.items.length>1
 const item=props.items[0]
@@ -82,25 +84,13 @@ function dismissStyles(event:KeyboardEvent){
   choosing.value=undefined
   styleTrigger?.focus()
 }
-function chooseStyle(turn:Turn,style:Style){
-  s.style=style
-  const index=turn.versions.findIndex(v=>v.style===style)
-  if(index<0){
-    void send(turn,style,true)
-    return
-  }
-  turn.active=index
-  choosing.value=undefined
-  styleTrigger?.focus()
-}
-
 function start(q:string,automatic=false,draft?:PhotoDraft){
   q=q.trim()
   if(!q||expired.value||sending.value||(draft?needsBox.value:blank.value))return
   const selection=draft&&!draft.imageId?undefined:props.selection
   turns.value.push({question:q,selection,part:draft?draft.part:props.part,versions:draft?.versions||[],active:draft?.active||0,automatic})
   const turn=turns.value[turns.value.length-1]
-  void send(turn,draft?.style||s.style,!!draft?.versions.length)
+  void send(turn,!!draft?.versions.length)
 }
 function resumePhoto(){
   const draft=recovery.value
@@ -122,13 +112,21 @@ function retry(turn:Turn){
     question.value=''
     retryDraft.value=undefined
   }
-  void send(turn,current(turn).style,false)
+  void send(turn)
 }
-async function send(turn:Turn,style:Style,rewrite:boolean){
+async function send(turn:Turn,rewrite=false){
   if(expired.value||sending.value)return
+  const style=s.style
+  const cached=rewrite?versionFor(turn,style):-1
+  turn.failed=undefined
+  if(cached>=0){
+    turn.active=cached
+    if(choosing.value===turn)styleTrigger?.focus()
+    choosing.value=undefined
+    return
+  }
   choosing.value=undefined
   const q=turn.question
-  turn.failed=undefined
   const version:Version={question:q,text:'',sources:[],passages:[],error:'',style}
   if(rewrite)turn.pendingStyle=style
   else turn.versions[turn.active]=version
@@ -160,8 +158,8 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
       token.value=''
       // A server turn belongs to one session. Keep the displayed answers and their sources.
       for(const a of turns.value)a.serverTurn=undefined
-      expired.value={turn,style,rewrite}
-    }else if(rewrite)turn.failed={message:(e as Error).message,style}
+      expired.value={turn,rewrite}
+    }else if(rewrite)turn.failed=(e as Error).message
     else{
       answer.error=(e as Error).message
       if(!question.value){
@@ -173,15 +171,15 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
 }
 function retryExpired(){
   if(!expired.value)return
-  const {turn,style,rewrite}=expired.value
+  const {turn,rewrite}=expired.value
   if(props.photo){
-    emit('expired',{artifactId:item.id,question:turn.question,style,automatic:turn.automatic,part:turn.part,
+    emit('expired',{artifactId:item.id,question:turn.question,automatic:turn.automatic,part:turn.part,
       imageId:turn.selection?.region.image_id,nextQuestion:question.value,active:turn.active,
       versions:rewrite?turn.versions.map(v=>({...v,previousPhoto:true})):[]})
     return
   }
   expired.value=undefined
-  void send(turn,style,rewrite)
+  void send(turn,rewrite)
 }
 onUnmounted(()=>{
   controller.abort()
@@ -192,7 +190,7 @@ onUnmounted(()=>{
 <section class="conversation" tabindex="-1" :aria-label="comparing?'对比讲解':online?'智能讲解员':'馆藏问答'">
   <div class="talk-title flex items-center justify-between gap-2">
     <span class="flex items-center gap-2"><Sparkles v-if="online" :size="20"/><MessagesSquare v-else :size="20"/>{{comparing?'对比讲解':online?'智能讲解员':'馆藏问答'}}</span>
-    <label v-if="online" class="muted flex items-center gap-2">讲解风格<NativeSelect v-model="s.style" :disabled="sending||!!expired" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></NativeSelect></label>
+    <label v-if="online" class="muted flex items-center gap-2">讲解风格<NativeSelect v-model="s.style" :disabled="sending" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></NativeSelect></label>
     <Button variant="link" v-if="!comparing" class="jump" @click="emit('back')">返回档案 <ArrowUp :size="14"/></Button>
   </div>
   <div class="transcript" ref="transcript" aria-live="polite">
@@ -229,8 +227,8 @@ onUnmounted(()=>{
         <div class="answer-bar">
           <span v-if="a.versions.length===1" class="answer-style"><AudioLines :size="15"/>{{current(a).style}}</span>
           <div v-else class="versions" role="group" aria-label="回答版本">
-            <Button variant="plain" v-for="(v,j) in a.versions" :key="v.style" :disabled="sending" :aria-pressed="a.active===j"
-              @click="a.active=j;choosing=undefined">{{j===0?'原答 · ':''}}{{v.style}}</Button>
+            <Button variant="plain" v-for="(v,j) in a.versions" :key="j" :disabled="sending" :aria-pressed="a.active===j"
+              @click="a.active=j;choosing=undefined">{{j===0?'原答 · ':v.previousPhoto?'上次照片 · ':''}}{{v.style}}</Button>
           </div>
           <Button v-if="!expired" variant="plain" class="rewrite" :disabled="sending" :aria-expanded="choosing===a"
             :aria-controls="choosing===a?chooserId:undefined" @click="toggleStyles(a,$event)">
@@ -238,14 +236,14 @@ onUnmounted(()=>{
           </Button>
         </div>
         <div v-if="choosing===a" :id="chooserId" class="style-choices" role="group" aria-label="改讲风格">
-          <Button variant="plain" v-for="k in styles" :key="k" :aria-current="k===current(a).style?'true':undefined"
-            :title="a.versions.some(v=>v.style===k)?'查看已有回答':'生成新回答'" @click="chooseStyle(a,k)">
-            <Check v-if="k===current(a).style" :size="14"/>{{k}}
+          <Button variant="plain" v-for="k in styles" :key="k" :aria-current="versionFor(a,k)===a.active?'true':undefined"
+            :title="versionFor(a,k)>=0?'查看已有回答':'生成新回答'" @click="s.style=k;send(a,true)">
+            <Check v-if="versionFor(a,k)===a.active" :size="14"/>{{k}}
           </Button>
         </div>
       </div>
       <div v-if="a.pendingStyle" ref="rewriteNotice" class="working"><Spinner :size="16"/>正在用{{a.pendingStyle}}风格改讲…</div>
-      <div v-if="a.failed" class="error" role="alert">{{a.failed.message}} <Button variant="link" :disabled="sending||!!expired" @click="send(a,a.failed.style,true)">重试改讲</Button></div>
+      <div v-if="a.failed" class="error" role="alert">{{a.failed}} <Button variant="link" :disabled="sending||!!expired" @click="send(a,true)">重试改讲</Button></div>
       <div v-if="current(a).sources.length" class="references">
         <details><summary>查阅依据 · {{current(a).passages.length}} 段</summary>
           <blockquote v-for="(p,j) in current(a).passages" :key="j"><strong v-if="p.artifact_name">{{p.artifact_name}}　</strong>{{p.text}} <a class="underline" target="_blank" rel="noreferrer" :href="p.url">原文</a></blockquote></details>
@@ -255,12 +253,12 @@ onUnmounted(()=>{
   </div>
   <div v-if="expired" class="expired">
     <p role="alert">导览会话已过期。{{photo?'请重新识别照片。':'新会话将按原问题'+(expired.turn.selection?'和原选区':'')+'重新生成讲解。'}}</p>
-    <p>问题草稿　{{expired.turn.question}} · {{expired.style}}</p>
+    <p>问题草稿　{{expired.turn.question}} · {{s.style}}</p>
     <Button @click="retryExpired"><ImagePlus v-if="photo" :size="18"/>{{photo?'重新选择照片':'新建会话并重试'}}</Button>
   </div>
   <form v-else @submit.prevent="submit">
     <div v-if="recovery" class="notice mb-2">
-      <div>已恢复{{recovery.versions.length?'改讲':'问题'}}草稿 · {{recovery.style}}</div>
+      <div>已恢复{{recovery.versions.length?'改讲':'问题'}}草稿 · {{s.style}}</div>
       <div v-if="needsBox" role="status">请在{{recovery.imageId==='visitor'?'新照片':'原馆藏参考图'}}上重新圈选后发送。</div>
       <details v-if="recovery.versions.length"><summary>查看上次回答</summary>{{recovery.versions[recovery.active].text}}</details>
       <Button variant="link" v-if="!restoring" type="button" :disabled="needsBox||sending" @click="resumePhoto">继续提问「{{recovery.question}}」</Button>
