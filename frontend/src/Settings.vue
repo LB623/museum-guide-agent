@@ -116,8 +116,10 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
 <template>
   <main class="shell preferences">
     <Button variant="plain" type="button" class="back-link" @click="emit('back')"><ArrowLeft :size="16"/>返回馆藏</Button>
-    <h1>模型设置</h1>
-    <p class="lead">Qwen 识图与 DeepSeek 讲解可分别开启。未配置云服务时，仍可在本机识图和查阅档案。</p>
+    <div class="settings-intro">
+      <h1>模型设置</h1>
+      <p class="lead">识图和讲解可以分别开启。未配置云服务时，仍可在本机识图和查阅档案。</p>
+    </div>
     <div v-if="loadError" class="empty" role="alert">{{loadError}}<Button @click="load">重新加载</Button></div>
     <div v-else-if="!config" class="empty" role="status"><Spinner/>正在读取配置</div>
     <div v-else class="settings-grid">
@@ -125,7 +127,7 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
         autocomplete="off" @submit.prevent="forms[p.id].key.trim()&&!forms[p.id].confirm&&operate(p.id,'save')">
         <div class="provider-head">
           <span class="provider-icon"><component :is="p.icon" :size="24"/></span>
-          <h2>{{p.name}}</h2>
+          <h2>{{p.name}} <span>{{p.id==='embedding'?'识图':'讲解'}}</span></h2>
           <span :class="['state',config[p.id].source]">
             <CheckCircle2 v-if="['env','local'].includes(config[p.id].source)" :size="15"/>
             <CircleAlert v-else-if="config[p.id].source==='error'" :size="15"/>
@@ -139,7 +141,7 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
             <label :for="'key-'+p.id">{{p.name}} API Key</label>
             <a :href="p.url" rel="noreferrer" target="_blank" :aria-label="'获取密钥（'+p.name+'，在新标签页打开）'">获取密钥 <ExternalLink :size="14"/></a>
           </div>
-          <div class="key-input">
+          <div class="key-input" :class="{filled:forms[p.id].key.trim()}">
             <KeyRound :size="18"/>
             <Input variant="inline" :id="'key-'+p.id" type="password" v-model="forms[p.id].key" autocomplete="new-password"
               autocapitalize="none" :spellcheck="false" :disabled="!!forms[p.id].busy||forms[p.id].confirm"
@@ -207,11 +209,11 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
 <style scoped>
 .preferences{
   --danger:#aa352b;
-  --panel-pad:clamp(1.25rem,2.2vw,2rem);
+  --panel-pad:clamp(1.25rem,2.4vw,2.125rem);
   --gap:clamp(1rem,1.6vw,1.5rem);
-  max-width:1080px;
+  max-width:1120px;
   min-height:calc(100dvh - 10rem);
-  padding:1.5rem 0 3rem;
+  padding:1rem 0 3.5rem;
   overflow-wrap:anywhere;
 }
 .back-link,.label-row a,.remove,.key-input,.feedback,.state,.index-title h3,.settings-notes{
@@ -227,9 +229,10 @@ onUnmounted(()=>{window.clearTimeout(poll);controller.abort();forms.chat.key='';
 .back-link svg{transition:transform .24s var(--ease)}
 .back-link:hover svg{transform:translateX(-3px)}
 .label-row a:hover,.remove:hover,.remove-confirm button:hover{text-decoration:underline}
-h1{font-size:clamp(1.875rem,3vw,2.375rem);font-weight:650;line-height:1.3;margin:.65rem 0}
+.settings-intro{margin:1rem 0 2rem}
+h1{font-size:clamp(2rem,3.3vw,2.75rem);font-weight:650;line-height:1.3;margin-bottom:.55rem}
 .lead,.summary-text,.settings-notes p,.image-index{font-size:.875rem;line-height:1.75;color:var(--muted);text-wrap:pretty}
-.lead{font-size:.95rem}
+.lead{font-size:1rem}
 .settings-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -238,16 +241,18 @@ h1{font-size:clamp(1.875rem,3vw,2.375rem);font-weight:650;line-height:1.3;margin
 }
 .provider,.image-index{
   background:var(--surface);
-  border-radius:1.5rem;
+  border-radius:1.75rem;
   padding:var(--panel-pad);
-  box-shadow:0 2px 6px #102c2210,0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 52%,transparent);
 }
 .provider{
+  transition:box-shadow .3s;
   display:grid;
   grid-row:span 3;
   grid-template-rows:auto 1fr auto;
   grid-template-rows:subgrid;
 }
+.provider:focus-within{box-shadow:var(--elevation)}
 .provider-head,.provider fieldset{container-type:inline-size}
 .provider-head{
   display:grid;
@@ -259,14 +264,20 @@ h1{font-size:clamp(1.875rem,3vw,2.375rem);font-weight:650;line-height:1.3;margin
   width:3rem;height:3rem;
   display:grid;place-items:center;
   grid-row:span 2;
-  color:var(--pine);background:var(--soft);
+  color:var(--pine);background:var(--soft);transition:color .24s,background-color .24s;
   border-radius:.9375rem;
 }
+.provider:focus-within .provider-icon{background:var(--pine);color:var(--on-accent)}
 .provider-head h2{font-size:1.4rem;letter-spacing:-.025em;font-weight:650;line-height:1.3}
-.provider-head code{grid-column:2/-1;font-size:.8125rem;color:var(--muted)}
-.state{font-size:.8125rem;gap:.3rem;color:var(--pine);justify-content:end}
-.state.none{color:var(--muted)}
-.summary-text{margin:1.125rem 0 .625rem}
+.provider-head h2 span{font-size:.95rem;letter-spacing:.025em;font-weight:500;color:var(--muted)}
+.provider-head code{grid-column:2/-1;font-size:.8125rem;color:var(--muted);margin-top:.2rem}
+.state{
+  justify-self:end;flex-wrap:wrap;
+  font-size:.8125rem;gap:.3rem;color:var(--pine);background:var(--soft);
+  padding:.28rem .65rem;border-radius:1rem;transition:color .2s,background .2s;
+}
+.state.none{color:var(--muted);background:var(--paper)}
+.summary-text{margin:1.25rem 0 .9rem;font-size:.92rem;line-height:1.82}
 .provider fieldset{min-width:0}
 .label-row,.key-actions,.index-title{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 .label-row,.index-title{justify-content:space-between}
@@ -285,6 +296,7 @@ h1{font-size:clamp(1.875rem,3vw,2.375rem);font-weight:650;line-height:1.3;margin
   border-color:var(--pine);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--pine) 14%,transparent);
 }
+.key-input.filled:not(:focus-within){border-color:color-mix(in srgb,var(--pine) 38%,var(--line))}
 .key-input input{
   min-height:46px;
   padding-right:.75rem;
@@ -333,11 +345,14 @@ progress::-webkit-progress-value{background:var(--pine);border-radius:1rem}
 progress::-moz-progress-bar{background:var(--pine);border-radius:1rem}
 .image-index .link{text-decoration:underline}
 .image-index .btn{min-width:10.5rem}
-.settings-notes{align-items:start;gap:.625rem;color:var(--pine);margin:0 .25rem}
+.settings-notes{align-items:start;gap:.75rem;color:var(--pine);margin:2rem .5rem}
 .settings-notes h3{font-weight:600;font-size:.9375rem;margin-bottom:.375rem}
 .settings-notes p{font-size:.8125rem}
 @media(prefers-reduced-motion:no-preference){
-  .settings-grid{animation:reveal .34s var(--ease)}
+  .settings-intro,.provider,.image-index,.settings-notes{animation:reveal .44s var(--settle) both}
+  .provider{animation-delay:.045s}
+  .provider+.provider{animation-delay:.085s}
+  .image-index,.settings-notes{animation-delay:.12s}
   .remove-confirm,.feedback{animation:reveal .2s var(--ease)}
   progress::-webkit-progress-value{transition:width .5s var(--ease)}
   @keyframes reveal{from{transform:translateY(6px);opacity:0}}
@@ -353,6 +368,7 @@ progress::-moz-progress-bar{background:var(--pine);border-radius:1rem}
 }
 @media(max-width:54rem){
   .preferences{max-width:38rem;padding-top:.75rem}
+  .settings-intro{margin:.7rem 0 1.5rem}
   .settings-grid{grid-template-columns:minmax(0,1fr);margin:1.25rem 0}
   .provider+.provider{margin-top:var(--gap)}
   .image-index{grid-template-columns:minmax(0,1fr);gap:1rem}
@@ -366,12 +382,13 @@ progress::-moz-progress-bar{background:var(--pine);border-radius:1rem}
 @container(max-width:21rem){
   .provider-icon{width:2.5rem;height:2.5rem}
   .provider-head h2{font-size:1.1875rem}
+  .provider-head h2 span{display:none}
   .provider-head code,.state{font-size:.75rem}
   .key-actions{gap:.375rem}
   .preferences .key-actions .btn{padding-inline:.8rem}
 }
 @container(max-width:18.5rem){
-  .state{grid-column:2/-1;grid-row:3;justify-content:start;margin-top:.25rem}
+  .state{grid-column:2/-1;grid-row:3;justify-self:start;margin-top:.25rem}
   .key-actions .btn{flex:1}
   .remove{min-width:44px;justify-content:center}
   .remove svg,.test-key .lucide-unplug{display:none}

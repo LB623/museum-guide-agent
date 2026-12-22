@@ -4,7 +4,7 @@ import {Input} from '@/components/ui/input'
 import {NativeSelect} from '@/components/ui/native-select'
 import {Spinner} from '@/components/ui/spinner'
 import {computed,nextTick,onUnmounted,ref,shallowRef,useId} from 'vue'
-import {ArrowUp,ArrowUpRight,AudioLines,Check,ChevronDown,ExternalLink,ImagePlus,MessagesSquare,Sparkles} from '@lucide/vue'
+import {ArrowUp,ArrowUpRight,AudioLines,Check,ChevronDown,ExternalLink,Focus,ImagePlus,MessagesSquare,Sparkles} from '@lucide/vue'
 import {checked,post,ask,ApiError,useGallery,type Answer,type Detail,type Part,type Selection} from './store'
 import {useVisit,styles,promptFor,type Style} from './visit'
 
@@ -45,7 +45,12 @@ const online=!!gallery.status?.configured.chat
 const withSearch=online&&!comparing&&gallery.status?.configured.embedding&&gallery.status.passages
 const chatMode=!online?'local':withSearch?'deepseek_with_search':'deepseek'
 const provider=withSearch?'百炼与 DeepSeek':'DeepSeek'
-function bottom(){nextTick(()=>{if(transcript.value)transcript.value.scrollTop=transcript.value.scrollHeight})}
+function bottom(force=false){
+  const pane=transcript.value
+  // Don't pull a visitor back down while they're reading earlier answers.
+  if(!pane||(!force&&pane.scrollHeight-pane.clientHeight-pane.scrollTop>52))return
+  nextTick(()=>{pane.scrollTop=pane.scrollHeight})
+}
 
 const choosing=shallowRef<Turn>()
 const chooserId=useId()
@@ -116,7 +121,7 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
   const answer=pendingVersion.value||current(turn)
   sending.value=true
   emit('busy',true)
-  bottom()
+  bottom(true)
   try{
     if(!token.value){
       if(props.photo)throw new ApiError(410,'请重新识别照片。')
@@ -174,9 +179,19 @@ onUnmounted(()=>{
   <div class="transcript" ref="transcript" aria-live="polite">
     <div v-if="photo&&!expired&&(!selection||selection.region.image_id==='visitor')" class="photo-context flex gap-3 items-center"><img :src="photo" alt="本次导览照片">{{online?'本次讲解将结合你的照片':'本次匹配 · '+item.name}}</div>
     <p class="muted mb-3" v-if="!online&&(comparing||selection)">圈选和对比问答需先在设置中配置 DeepSeek。</p>
-    <p class="intro-question">{{comparing?'只对比当前所选文物，可逐件核对依据。':'想了解'+(part?.name||item.name)+'的哪些细节？'}}</p>
-    <div class="prompts" v-if="!turns.length&&!expired&&!recovery">
-      <Button variant="plain" v-for="p in prompts" :key="p" @click="start(p,comparing&&p==='总结异同')" :disabled="blank">{{p}} <ArrowUpRight :size="17"/></Button>
+    <div class="inquiry" v-if="!turns.length&&!expired&&!recovery">
+      <svg v-if="!comparing" class="cloud-mark" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 136 44" aria-hidden="true">
+        <g v-for="side in [1,-1]" :key="side" :transform="side===1?'':'translate(136 0) scale(-1 1)'">
+          <path d="M3 26h25c8 0 9-11 2-11-5 0-5 7-1 7M19 30h9c12 0 16-19 27-19 9 0 10 13 1 13-6 0-6-8-1-8"/>
+          <path d="M35 33c7-2 10-10 11-13 0 6 4 9 10 9M17 22h5" opacity=".6"/>
+        </g>
+        <path d="M68 20c0 7 3 10 8 11-4 0-8 4-8 9 0-5-4-9-8-9 5-1 8-4 8-11Z" fill="currentColor" stroke="none"/>
+        <circle cx="68" cy="10" r="3.8" fill="var(--gilt)" stroke="none"/>
+      </svg>
+      <p class="intro-question" :key="part?.id">{{comparing?'只对比当前所选文物，可逐件核对依据。':part?'细看「'+part.name+'」':'想从哪里看起？'}}</p>
+      <div class="prompts">
+        <Button variant="plain" v-for="p in prompts" :key="p" @click="start(p,comparing&&p==='总结异同')" :disabled="blank">{{p}} <ArrowUpRight :size="17"/></Button>
+      </div>
     </div>
     <div class="turn" v-for="(a,n) in turns" :key="n">
       <div class="query">
@@ -188,7 +203,7 @@ onUnmounted(()=>{
         <small v-else-if="a.part">{{a.part.name}}</small>
         {{a.question}}
       </div>
-      <div v-if="current(a).text" class="bubble">{{current(a).text}}</div>
+      <div v-if="current(a).text" class="bubble" :key="a.active">{{current(a).text}}</div>
       <div v-else-if="!current(a).error&&!expired" class="working"><Spinner :size="16"/>正在查阅馆藏资料…</div>
       <div v-if="current(a).error" class="error">{{current(a).error}} <Button variant="link" v-if="!sending&&!expired" @click="retry(a)">重试</Button></div>
       <div v-if="current(a).turn_id&&online" class="answer-tools" @keydown.esc="dismissStyles">
@@ -232,11 +247,11 @@ onUnmounted(()=>{
       <Button variant="link" v-if="!restoring" type="button" :disabled="needsBox||sending" @click="resumePhoto">继续提问「{{recovery.question}}」</Button>
       <Button variant="link" type="button" :disabled="sending" @click="recovery=undefined">作为新问题提问</Button>
     </div>
-    <div v-if="selection" class="flex items-center gap-3 mb-2">
+    <div v-if="selection" class="question-preview flex items-center gap-3 mb-2">
       <img :src="selection.preview" alt="局部预览" class="rounded max-w-18 max-h-14">
       <Button variant="outline" size="sm" type="button" :disabled="sending" @click="restoring&&question.trim()==='讲讲这里'?resumePhoto():start('讲讲这里')">讲讲这里</Button>
     </div>
-    <div v-if="!comparing" class="talk-focus">正在询问 · {{selection?.caption||part?.name||item.name}}</div>
+    <div v-if="!comparing" class="talk-focus"><Focus :size="15"/><span :key="selection?.caption||part?.id">正在询问 · {{selection?.caption||part?.name||item.name}}</span></div>
     <div class="composer flex items-center gap-3">
       <Input variant="inline" maxlength="500" :placeholder="blank?'请先框选或取消圈选':comparing?'想比较什么？':'关于这件文物，问点什么…'" v-model="question" @input="retryDraft=undefined" aria-label="向讲解员提问" class="flex-1 min-w-0"/>
       <Button type="submit" size="icon" :disabled="!canSubmit" aria-label="发送"><ArrowUp :size="20"/></Button>

@@ -3,7 +3,7 @@ import {Button} from '@/components/ui/button'
 import {Input} from '@/components/ui/input'
 import {NativeSelect} from '@/components/ui/native-select'
 import {computed, nextTick, ref} from 'vue'
-import {Check, ArrowUp, ArrowDown, ArrowRight, Route, X, Repeat2, BookOpen, Ticket, RefreshCw, ChevronRight} from '@lucide/vue'
+import {Check, ArrowUp, ArrowDown, ArrowRight, Route, X, Repeat2, BookOpen, Ticket, RefreshCw, ChevronRight, Clock3} from '@lucide/vue'
 import {type Card, useGallery, checked, post} from './store'
 import {useVisit, titleOf, stopFor, type Plan} from './visit'
 import {matches, planIntent, themeLabel} from './planIntent'
@@ -133,9 +133,13 @@ function replaceStop(id:string){
 <section class="tool-sheet trip">
   <header class="dialog-title"><h2>{{edit?'帮我规划':'本次参观'}}</h2><Button variant="ghost" size="icon" aria-label="关闭" @click="t.show('')"><X/></Button></header>
   <form v-if="edit" @submit.prevent="generate" novalidate>
-    <label class="intro block" for="tour-request">想看什么，有多少时间？可以写下想法，也可以直接选择。</label>
+    <label class="request-label" for="tour-request">想看什么，有多少时间？</label>
     <fieldset :disabled="pending">
-      <Input id="tour-request" class="w-full request" v-model="text" @input="newRequest" maxlength="240" aria-label="导览需求" placeholder="例如，十分钟看青铜器"/>
+      <div class="request">
+        <Route :size="20" aria-hidden="true"/>
+        <Input id="tour-request" class="w-full" v-model="text" @input="newRequest" maxlength="240" aria-label="导览需求" placeholder="例如，十分钟看青铜器"/>
+      </div>
+      <p class="muted request-note">也可以直接选择下方的时长、主题和首站。</p>
       <p class="field-name">讲解时长 <span class="muted">不含步行时间</span></p>
       <div class="duration">
         <div class="segments" role="group" aria-label="推荐时长" :style="{'--selected':durations.indexOf(budget)}">
@@ -162,20 +166,30 @@ function replaceStop(id:string){
     <p v-if="info" class="intro">{{info}}</p>
   </form>
   <template v-else>
-    <div class="ledger"><span>看过 <b>{{t.visited.length}}</b> 件</span><span>已提问 <b>{{s.questions}}</b> 次</span>
-      <Button variant="outline" size="sm" @click="t.show('report')"><Ticket :size="16"/>生成纪念卡</Button></div>
+    <div class="ledger">
+      <!-- Repeat the engraved ring from the keepsake. -->
+      <svg viewBox="-155 -155 310 310" aria-hidden="true" fill="none">
+        <circle v-for="r in [73,79,121,127,139]" :key="r" :r="r"/>
+        <path v-for="i in 28" :key="i" :transform="'rotate('+360*i/28+')'" d="M0 83 10 93V111L0 119 -10 111V93Z M-4 94H4V107H-4Z"/>
+      </svg>
+      <span>看过 <b>{{t.visited.length}}</b> 件</span><span>已提问 <b>{{s.questions}}</b> 次</span>
+      <Button variant="outline" size="sm" @click="t.show('report')"><Ticket :size="17"/>生成纪念卡</Button>
+    </div>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <Button @click="editPlan"><Route :size="17"/>{{s.plan.stops.length?'调整计划':'帮我规划'}}</Button>
       <Button variant="link" v-if="!resetting" @click="resetting=true"><RefreshCw :size="15"/>开始新参观</Button>
     </div>
-    <div class="notice" v-if="resetting" role="alert">清除本次进度、对比和问答记录？收藏会保留。<div class="mt-2 flex gap-3"><Button variant="outline" size="sm" @click="emit('reset')">确认开始新参观</Button><Button variant="plain" @click="resetting=false">取消</Button></div></div>
+    <div class="notice" v-if="resetting" role="alert">清除本次进度、对比和问答记录？收藏会保留。<div class="mt-2 flex flex-wrap gap-3"><Button variant="outline" size="sm" @click="emit('reset')">确认开始新参观</Button><Button variant="plain" @click="resetting=false">取消</Button></div></div>
   </template>
   <section v-if="(preview||!edit)&&displayed.stops.length">
-    <h3 ref="summary" class="section-name itinerary-heading" aria-live="polite">{{themeLabel(displayed.theme)}} <span>{{left.length?'还剩 '+total+' 分钟':'计划已完成'}}</span></h3>
-    <p v-for="stop in complete" :key="stop.id" class="muted flex items-center gap-2 mb-2"><Check :size="16"/>{{titleOf(t.byId.get(stop.id)!)}}　已完成</p>
+    <h3 ref="summary" class="section-name itinerary-heading" aria-live="polite">{{themeLabel(displayed.theme)}} <span><Clock3 v-if="left.length" :size="16" aria-hidden="true"/>{{left.length?'还剩 '+total+' 分钟':'计划已完成'}}</span></h3>
+    <div v-if="!edit" class="progress" role="progressbar" aria-label="已完成的站数" :aria-valuenow="complete.length" :aria-valuemax="displayed.stops.length">
+      <span :style="{transform:'scaleX('+complete.length/displayed.stops.length+')'}"></span>
+    </div>
+    <p v-for="stop in complete" :key="stop.id" class="muted done"><Check :size="16"/>{{titleOf(t.byId.get(stop.id)!)}}　已完成</p>
     <TransitionGroup name="station" tag="ol" class="stations">
       <li class="stop" v-for="(stop,i) in left" :key="stop.id" :aria-labelledby="'stop-'+stop.id">
-        <img :src="t.byId.get(stop.id)?.cover" alt="" loading="lazy">
+        <div class="stop-art"><img :src="t.byId.get(stop.id)?.cover" alt="" loading="lazy"><span aria-hidden="true">{{i+complete.length+1}}</span></div>
         <div class="stop-title">
           <strong :id="'stop-'+stop.id">{{titleOf(t.byId.get(stop.id)!)}}</strong>
           <span class="muted">{{stop.minutes}} 分钟</span>
@@ -185,7 +199,7 @@ function replaceStop(id:string){
           <Button variant="ghost" size="icon" :disabled="i===left.length-1" aria-label="下移" :aria-describedby="'stop-'+stop.id" @click="move(stop.id,1)"><ArrowDown :size="16"/></Button>
         </div>
         <div class="stop-detail">
-          <p class="muted">{{stop.why}}</p><p class="mt-1">{{stop.question}}</p>
+          <p class="muted">{{stop.why}}</p><p class="question">{{stop.question}}</p>
           <div v-if="!edit" class="stop-actions">
             <Button variant="outline" size="sm" @click="emit('open',t.byId.get(stop.id)!)"><BookOpen :size="15"/>查看档案</Button>
             <Button variant="link" @click="t.done(stop.id)">已看完</Button><Button variant="link" @click="skip(stop.id)">跳过</Button>
@@ -214,38 +228,72 @@ function replaceStop(id:string){
 </template>
 <style scoped>
 .trip{font-variant-numeric:tabular-nums}
+.trip form,.ledger,.stations{animation:trip-in .34s var(--ease)}
+@keyframes trip-in{from{opacity:.35;transform:translateY(5px)}}
 fieldset,.field-name label{min-width:0}
-.request{margin-top:12px}
-.field-name{margin:18px 0 6px;font-weight:600}
+.request-label{display:block;font:700 clamp(1.16rem,3.8vw,1.4rem)/1.5 var(--serif);letter-spacing:.02em;text-wrap:balance}
+.request{position:relative;color:var(--muted);margin-top:12px}
+.request svg{position:absolute;left:1rem;top:50%;translate:0 -50%;color:var(--pine);pointer-events:none}
+.request input{padding-left:3rem;min-height:3.25rem;font-size:1rem;background:var(--paper);border-radius:1rem}
+.request input:focus{background:var(--surface)}
+.request-note{margin-top:6px}
+.field-name{margin:22px 0 7px;font-weight:600}
 .field-name .muted{margin-left:6px}
 .duration{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.duration label{display:flex;align-items:center;gap:8px;color:var(--muted);white-space:nowrap}
+.duration label{display:flex;align-items:center;gap:8px;color:var(--muted);white-space:nowrap;min-width:0}
 .duration input{width:5.5rem}
-.segments{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,1fr);flex:1 1 14rem;padding:3px;background:var(--soft);border-radius:13px}
-.segments::before{content:'';position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);background:var(--surface);border-radius:10px;box-shadow:0 1px 5px #081f151f;transform:translateX(calc(max(0,var(--selected)) * 100%));transition:transform .32s var(--ease),opacity .16s;z-index:-1}
+.segments{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 14rem;padding:3px;background:var(--soft);border-radius:14px}
+.segments::before{
+  content:'';position:absolute;z-index:-1;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);
+  background:var(--surface);border-radius:11px;box-shadow:0 2px 6px #081f1514,0 0 0 1px #081f1508;
+  transform:translateX(calc(max(0,var(--selected)) * 100%));transition:transform .38s var(--settle),opacity .16s;
+}
 .segments:not(:has([aria-pressed=true]))::before{opacity:0}
-.segments button{min-height:36px;border-radius:10px;color:var(--muted)}
+.segments button{min-height:38px;border-radius:11px;color:var(--muted)}
 .segments button[aria-pressed=true]{color:var(--pine);font-weight:650}
 .segments button:hover{color:var(--ink)}
-.pair{margin-bottom:15px}
+.pair{margin-bottom:18px}
 .pair select{font-weight:400;text-overflow:ellipsis}
-.plan-actions,.confirm{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}
-.ledger{display:flex;align-items:center;flex-wrap:wrap;gap:20px;background:var(--soft);border-radius:18px;margin:20px 0;padding:20px;color:var(--muted)}
-.ledger b{font-size:1.6rem;font-weight:600;line-height:1.2;color:var(--pine)}
-.ledger button{margin-left:auto}
+.plan-actions,.confirm{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:24px}
+.ledger{
+  isolation:isolate;position:relative;display:flex;align-items:center;flex-wrap:wrap;
+  gap:1.75rem;overflow:hidden;border-radius:20px;margin:0 0 24px;padding:1.75rem;
+  color:#f5f1e4;background:linear-gradient(110deg,#123932,#1d5346);
+}
+.ledger>svg{position:absolute;z-index:-1;right:-2rem;top:50%;translate:0 -50%;width:17rem;stroke:#edd39b;opacity:.22;stroke-width:1.1}
+.ledger span{display:flex;align-items:baseline;gap:.42rem}
+.ledger b{font-size:2rem;font-weight:550;line-height:1.2;color:#ffe6b3}
+.ledger button{margin-left:auto;background:#f8e3b4;color:#17372f;border:none}
+.ledger button:hover:enabled{background:#ffedc9}
+.ledger :focus-visible{outline-color:#ffe6b3}
 .itinerary-heading,.footprint-title{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
-.itinerary-heading span{font:500 .875rem/1.6 system-ui,sans-serif;color:var(--muted);white-space:nowrap}
-.stop{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
-.stop img,.footprints img{object-fit:contain;border-radius:12px;background:#fff;padding:4px}
-.stop img{width:78px;height:88px;grid-row:1/3;align-self:start}
+.itinerary-heading span{display:flex;align-items:center;gap:6px;font:500 .875rem/1.6 system-ui,sans-serif;color:var(--pine)}
+.progress{height:4px;background:var(--soft);border-radius:2px;margin-bottom:1rem}
+.progress span{display:block;height:100%;transform-origin:left;border-radius:inherit;background:var(--accent);transition:transform .48s var(--ease)}
+.done{display:flex;align-items:center;gap:8px;margin:8px 0;animation:mark-done .28s var(--ease)}
+.done svg{color:var(--pine)}
+@keyframes mark-done{from{opacity:0;transform:translateY(5px)}}
+.stop{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.stop img,.footprints img{object-fit:contain;border-radius:12px;background:#fff;padding:4px;box-shadow:var(--photo-shadow)}
+.stop-art{position:relative;grid-row:1/3;align-self:start;margin-top:5px}
+.stop-art img{width:100%;aspect-ratio:1;padding:8%}
+.stop-art span{
+  position:absolute;top:-5px;left:-4px;display:grid;place-items:center;
+  min-width:1.4rem;padding-inline:4px;border-radius:99px;color:var(--pine);background:var(--soft);
+  font-size:.78rem;font-weight:600;line-height:1.4rem;
+}
+.stop:first-child .stop-art span{color:var(--on-accent);background:var(--accent)}
 .stop-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px}
-.stop-title strong{font:700 1.1rem/1.5 var(--serif)}
+.stop-title strong{font:700 1.18rem/1.5 var(--serif)}
 .stop-detail{grid-column:2/-1}
-.stop-actions{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:10px}
+.question{margin-top:6px;font-weight:500}
+.stop-actions{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:14px}
 .stop-actions .link{min-height:36px}
-.station-move{transition:transform .32s var(--ease)}
-.station-enter-active{transition:transform .25s var(--ease),opacity .18s}
-.station-enter-from{opacity:0;transform:translateY(5px)}
+.station-move{transition:transform .4s var(--settle)}
+.station-enter-active{transition:transform .34s var(--ease),opacity .24s}
+.station-enter-from{opacity:0;transform:translateY(7px)}
+.confirm svg,.footprints svg{transition:transform .35s var(--ease)}
+.confirm button:hover svg,.footprints button:hover svg{transform:translateX(3px)}
 .footprint-title{margin:20px 0 8px}
 .footprint-title h3{margin:0}
 .footprints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 14px}
@@ -259,12 +307,14 @@ fieldset,.field-name label{min-width:0}
 }
 @media(max-width:550px){
   .stop{grid-template-columns:54px minmax(0,1fr) auto;gap:10px}
-  .stop img{grid-row:auto;width:54px;height:58px}
+  .stop-art{grid-row:auto}
+  .stop-art span{min-width:1.1rem;line-height:1.1rem;font-size:.7rem}
   .stop-detail{grid-column:1/-1}
   .stop-title{flex-direction:column}
   .stop-title strong{font-size:1rem}
   .stop-actions{column-gap:12px}
-  .ledger{gap:12px 18px;padding:16px}
+  .ledger{gap:16px 20px;padding:20px}
+  .ledger b{font-size:1.75rem}
   .ledger button,.confirm button,.plan-actions:has(:only-child) button{width:100%}
   .plan-actions .btn{padding-inline:12px;flex:1}
   .segments button,.stop-actions .link,.trip .icon{min-height:44px}
@@ -272,8 +322,17 @@ fieldset,.field-name label{min-width:0}
   .duration input{flex:1;min-width:0}
 }
 @media(max-width:380px){
+  .ledger{padding:16px;gap:14px}
   .stop-actions{gap:4px 10px}
   .stop-actions .small-btn{padding-inline:9px}
   .stop-actions svg{display:none}
+}
+@container site (max-width:19rem){
+  .request svg{left:14px}
+  .request input{padding-left:44px;min-height:2.75rem}
+  .duration input{padding-inline:8px}
+  .confirm{position:static;box-shadow:none}
+  .stop{grid-template-columns:54px minmax(0,1fr)}
+  .stop-title+.flex{grid-column:1/-1;justify-content:end}
 }
 </style>

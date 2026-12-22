@@ -95,22 +95,22 @@ function move(e:PointerEvent){
             </template>
           </div>
         </div>
-        <div class="controls flex"><Button variant="ghost" size="icon" aria-label="缩小" :disabled="zoom<=.45" @click="zoom=Math.max(.45,zoom-.15)"><Minus :size="17"/></Button><Button variant="ghost" size="icon" aria-label="回到中心" @click="recenter"><Locate :size="17"/></Button><Button variant="ghost" size="icon" aria-label="放大" :disabled="zoom>=2" @click="zoom=Math.min(2,zoom+.15)"><Plus :size="17"/></Button></div>
+        <div class="controls flex" role="group" aria-label="图谱视图"><Button variant="ghost" size="icon" aria-label="缩小" :disabled="zoom<=.45" @click="zoom=Math.max(.45,zoom-.15)"><Minus :size="17"/></Button><Button variant="ghost" size="icon" aria-label="回到中心" @click="recenter"><Locate :size="17"/></Button><Button variant="ghost" size="icon" aria-label="放大" :disabled="zoom>=2" @click="zoom=Math.min(2,zoom+.15)"><Plus :size="17"/></Button></div>
       </div>
       <div class="list" v-else>
-        <h3><img :src="center.cover" alt="">{{center.name}}</h3>
+        <h3 :key="center.id"><img :src="center.cover" alt="">{{center.name}}</h3>
         <Button variant="plain" v-for="n in nodes" :key="key(n)" :aria-pressed="key(n)===key(focus)" @click="active=key(n)">
           <span>{{n.relation}}</span> {{n.value}}<Check v-if="key(n)===key(focus)" :size="17"/>
         </Button>
       </div>
       <div class="flex flex-wrap gap-2 mt-3 items-center">
         <Button variant="outline" size="sm" @click="emit('open',center)">{{titleOf(center)}} · 查看档案</Button>
-        <Button variant="outline" size="sm" @click="t.add(center.id)">{{t.state.compare.includes(center.id)?'已加入':'加入对比'}}</Button>
+        <Button variant="outline" size="sm" @click="t.add(center.id)"><Check v-if="t.state.compare.includes(center.id)" :size="15"/>{{t.state.compare.includes(center.id)?'已加入':'加入对比'}}</Button>
         <Button variant="link" v-if="t.selected.length" @click="t.show('compare')"><Columns2 :size="15"/>查看对比 · {{t.selected.length}}</Button>
       </div>
     </div>
     <div ref="results" class="related">
-      <h3>{{titleOf(center)}} · {{focus.relation}}</h3>
+      <h3 :key="center.id+key(focus)">{{titleOf(center)}} · {{focus.relation}}</h3>
       <a :href="focus.url" target="_blank" rel="noreferrer">{{focus.evidence}} <ExternalLink :size="13"/></a>
       <p class="muted mt-4" aria-live="polite">{{focus.value}}　另有 {{related.length}} 件关联藏品</p>
       <div v-for="{card,e} in related" :key="card.id" class="row">
@@ -121,7 +121,7 @@ function move(e:PointerEvent){
         <a :href="e!.url" target="_blank" rel="noreferrer">{{e!.evidence}} <ExternalLink :size="13"/></a>
         <div class="flex gap-4">
           <Button variant="link" @click="emit('open',card)">查看档案</Button>
-          <Button variant="link" @click="t.add(card.id)">{{t.state.compare.includes(card.id)?'已加入':'加入对比'}}</Button>
+          <Button variant="link" @click="t.add(card.id)"><Check v-if="t.state.compare.includes(card.id)" :size="15"/>{{t.state.compare.includes(card.id)?'已加入':'加入对比'}}</Button>
         </div>
       </div>
       <Button variant="link" v-if="!related.length" class="mt-4" @click="back">暂无更多关联，返回上一步</Button>
@@ -130,29 +130,38 @@ function move(e:PointerEvent){
 </section>
 </template>
 <style scoped>
-.graph{width:min(1000px,94vw)}
-.workspace{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);gap:24px}
-.plot,.list{position:relative;border-radius:20px;background:var(--soft)}
+.graph{width:min(1050px,94vw)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:clamp(20px,3vw,32px)}
+.plot,.list{position:relative;border-radius:22px;background:var(--soft);animation:change-mode .3s var(--ease)}
+@keyframes change-mode{from{opacity:.45;transform:translateY(5px)}}
 .list{padding:12px}
 .list h3{display:flex;align-items:center;gap:12px;margin:2px 4px 14px;font:700 1.125rem/1.45 var(--serif)}
 .list button{display:flex;gap:18px;align-items:center;text-align:left;padding:10px 14px;border-radius:12px;width:100%;min-height:46px}
 .list button span{min-width:4em;color:var(--muted)}
 .list button svg{margin-left:auto}
-.list button[aria-pressed=true]{background:var(--surface);color:var(--pine);font-weight:600}
+.list button[aria-pressed=true]{background:var(--surface);color:var(--pine);font-weight:600;box-shadow:var(--photo-shadow)}
 .list button:hover{color:var(--pine)}
-.plot{height:clamp(320px,54dvh,436px);background-image:radial-gradient(color-mix(in srgb,var(--pine) 14%,transparent) 1px,transparent 1px);background-size:19px 19px}
-.pan{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.plot{
+  height:clamp(320px,54dvh,436px);
+  background-image:
+    radial-gradient(color-mix(in srgb,var(--pine) 12%,transparent) 1px,transparent 1px),
+    radial-gradient(ellipse at center,color-mix(in srgb,var(--surface) 55%,transparent),transparent 75%);
+  background-size:20px 20px,100% 100%;background-position:center;
+}
+.pan{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;border-radius:inherit}
 .pan.dragging{cursor:grabbing}
-.plane{position:absolute;top:50%;left:50%;transition:transform .28s var(--ease)}
+.plane{position:absolute;top:50%;left:50%;transition:transform .34s var(--ease)}
 .dragging .plane{transition:none}
 .plane>svg{position:absolute;left:-300px;top:-215px}
-.plane line{stroke:var(--muted);opacity:.5;stroke-dasharray:4 4;transition:opacity .2s}
-.plane .selected{stroke:var(--pine);stroke-width:2;stroke-dasharray:none;opacity:1}
+.plane line{stroke:var(--muted);opacity:.5;stroke-dasharray:4 4;transition:opacity .2s,stroke .2s}
+.plane .selected{stroke:var(--pine);stroke-width:2;stroke-dasharray:214;opacity:1;animation:connect .38s var(--ease)}
+@keyframes connect{from{stroke-dashoffset:180}}
 .node{position:absolute;translate:-50% -50%;background:var(--surface);white-space:nowrap;color:var(--ink)}
-.core,.entity,.controls{box-shadow:0 2px 8px #0b201510}
-.core{width:126px;min-height:114px;white-space:normal;padding:10px 5px;border-radius:24px;font-weight:650;line-height:1.35;text-wrap:balance}
-.core img,.row img,.list img{object-fit:contain;background:#fff;border-radius:12px;padding:3px}
-.core img{width:64px;height:64px;margin:0 auto 6px;animation:reveal .25s var(--ease)}
+.core,.entity,.controls{box-shadow:0 3px 10px #0b20150d,0 0 0 1px #0b201508}
+.core{width:126px;min-height:114px;white-space:normal;padding:10px 5px;border-radius:24px;font:700 1rem/1.35 var(--serif);text-wrap:balance}
+.core img,.row img,.list img{object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.core img{width:64px;height:64px;margin:0 auto 6px}
+.core img,.list h3,.related h3,.entity small svg,.list button svg{animation:reveal .32s var(--ease)}
 @keyframes reveal{from{opacity:.3;transform:scale(.93)}}
 .edge{font-size:13px;background:var(--soft);border-radius:10px;color:var(--muted);padding:6px}
 .edge[aria-pressed=true]{color:var(--pine);font-weight:600}
@@ -163,7 +172,7 @@ function move(e:PointerEvent){
 .entity[data-type="人物"]{border-radius:44px 44px 9px 9px}
 .entity[data-type="用途"]{border-radius:99px}
 .entity[data-type="地点"]{border-radius:5px}
-.entity[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.entity[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 10px #0b201512,0 0 0 5px color-mix(in srgb,var(--accent) 9%,transparent)}
 .core:hover,.entity:hover{box-shadow:0 0 0 2px var(--pine)}
 .controls{position:absolute;bottom:12px;right:12px;background:var(--surface);border-radius:99px;padding:3px}
 .plot.compact{height:398px}
@@ -176,22 +185,26 @@ function move(e:PointerEvent){
 .compact .entity{font-size:14px;min-width:74px;padding:6px}
 .compact .entity.side{width:74px;white-space:normal}
 .related{max-height:calc(clamp(320px,54dvh,436px) + 56px);overflow:auto;padding:4px 10px 4px 4px;scrollbar-width:thin}
-.related h3{font-size:1.2rem;line-height:1.5}
+.related h3{font:700 1.25rem/1.5 var(--serif)}
+.related h3,.list h3{transform-origin:left}
 .related a{display:inline-block;font-size:.8125rem;color:var(--muted);line-height:2.2}
 .related a:hover{color:var(--pine);text-decoration:underline}
 .related a svg{display:inline-block}
 .row{border-top:1px solid var(--line);padding:14px 0 8px}
 .row:first-of-type{margin-top:12px}
-.row img,.list img{width:52px;height:52px;flex:none}
+.row img,.list img{width:56px;height:56px;flex:none;box-shadow:var(--photo-shadow)}
 .row .link{min-height:32px}
 .related-item{display:flex;width:100%;align-items:center;gap:12px;text-align:left;border-radius:10px}
 .related-item:hover{color:var(--pine)}
-.related-item strong{font:700 1.03rem/1.55 var(--serif)}
+.related-item strong{font:700 1.08rem/1.55 var(--serif)}
+.related-item svg{transition:transform .28s var(--ease)}
+.related-item:hover svg{transform:translateX(3px)}
 .related-item span{display:flex;align-items:center;white-space:nowrap;margin-left:auto;color:var(--pine);font-size:.8125rem}
 @media(max-width:890px){
   .workspace{grid-template-columns:minmax(0,1fr);margin-top:16px}
   .related{max-height:none;padding-inline:4px}
-  .row .link{min-height:42px}
+  .row .link,.controls .icon{min-height:44px}
+  .controls .icon{width:44px}
 }
 @media(max-width:460px){
   .dialog-title>div{gap:2px}
@@ -200,4 +213,11 @@ function move(e:PointerEvent){
   .dialog-title .small-btn svg{display:none}
 }
 @media(max-width:360px){.graph .dialog-title h2{font-size:1.125rem}}
+@container site (max-width:19rem){
+  .graph .dialog-title{flex-wrap:wrap}
+  .graph .dialog-title>div:last-child{margin-left:auto}
+  .list button{display:grid;grid-template-columns:1fr auto;gap:0 8px}
+  .list button span{grid-column:1/-1;font-size:.8rem}
+  .related-item{flex-wrap:wrap}
+}
 </style>

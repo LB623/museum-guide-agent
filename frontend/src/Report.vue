@@ -130,9 +130,9 @@ watchPostEffect(()=>{
     <div class="review">
       <h3>{{badge}}</h3>
       <p class="stats">{{summary}}</p>
-      <p class="muted">{{periods.join('、')}}</p>
-      <p class="my-4" aria-live="polite">{{prose||local}}</p>
-      <p class="muted">{{recommendation}}</p>
+      <p class="muted">所涉时期　{{periods.join('、')}}</p>
+      <p class="recap" aria-live="polite"><span :key="prose">{{prose||local}}</span></p>
+      <p class="muted suggestion">{{recommendation}}</p>
       <details><summary>完整足迹 · {{t.visited.length}} 件 <ChevronDown :size="17"/></summary>
         <ol aria-label="完整足迹" tabindex="0"><li v-for="c in t.visited" :key="c.id">{{c.name}}</li></ol>
       </details>
@@ -145,18 +145,38 @@ watchPostEffect(()=>{
 </section>
 </template>
 <style scoped>
-.report{width:min(860px,94vw)}
+.report{width:min(900px,94vw)}
 .empty svg{color:var(--pine)}
-.preview{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:26px;line-height:1.8}
-canvas{width:100%;height:auto;margin-block:auto;border-radius:12px;box-shadow:0 14px 28px -9px #0d292338,0 2px 5px #10241a10;animation:print-in .42s var(--ease)}
-@keyframes print-in{from{transform:translateY(8px) scale(.98);opacity:.45}}
-h3{font:700 1.75rem/1.4 var(--serif);color:var(--pine)}
-.stats{font-weight:550;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.preview{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:start;line-height:1.8}
+canvas{
+  width:100%;height:auto;margin-block:auto;border-radius:14px;
+  box-shadow:0 18px 32px -12px #0d292342,0 3px 8px #10241a10;
+  animation:print-in .54s var(--settle);
+}
+@keyframes print-in{from{transform:translateY(12px) scale(.97);opacity:.4}}
+.review{align-self:center}
+h3{font:700 1.9rem/1.4 var(--serif);color:var(--pine);letter-spacing:.035em}
+.stats{font-weight:550;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.recap{margin:1rem 0}
+.recap span{display:block;animation:show-recap .3s var(--ease)}
+@keyframes show-recap{from{opacity:.25;transform:translateY(3px)}}
+.suggestion{padding-left:1em;border-left:2px solid color-mix(in srgb,var(--pine) 32%,var(--soft))}
 details{margin:18px 0;border-block:1px solid var(--line)}
 summary{color:var(--pine);display:flex;align-items:center;justify-content:space-between;min-height:46px;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary svg{transition:transform .24s var(--ease)}
 details[open] summary svg{transform:rotate(180deg)}
+@supports (interpolate-size:allow-keywords){
+  details::details-content{
+    interpolate-size:allow-keywords;
+    overflow:clip;block-size:0;opacity:0;
+    transition:block-size .3s var(--ease),opacity .24s,content-visibility .3s allow-discrete;
+  }
+  details[open]::details-content{block-size:auto;opacity:1}
+  @media(prefers-reduced-motion:reduce){
+    details::details-content{transition:none}
+  }
+}
 ol{color:var(--ink);font-size:.875rem;max-height:152px;overflow:auto;scrollbar-width:thin;padding:4px 10px 4px 2rem;list-style:decimal;margin:0 0 12px}
 li{padding-left:6px}
 li::marker{color:var(--muted);font-variant-numeric:tabular-nums}
