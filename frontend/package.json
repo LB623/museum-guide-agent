@@ -3,22 +3,28 @@
  "version": "1.0.0",
  "private": true,
  "type": "module",
+ "engines": { "node": ">=22.12.0" },
  "scripts": {
   "dev": "vite",
   "build": "vue-tsc --noEmit && vite build",
   "preview": "vite preview",
-  "test:e2e": "playwright test"
+  "test:e2e": "playwright test",
+  "ui": "npx --yes shadcn-vue@2.9.0"
  },
  "dependencies": {
-  "lucide-vue-next": "^0.525.0",
+  "@lucide/vue": "1.94.0",
+  "class-variance-authority": "0.7.1",
+  "cn": "0.5.2",
   "pinia": "^3.0.3",
-  "vue": "^3.5.17"
+  "reka-ui": "2.12.0",
+  "vue": "3.5.48"
  },
  "devDependencies": {
   "@playwright/test": "^1.66.1",
-  "@tailwindcss/vite": "^4.1.0",
+  "@tailwindcss/vite": "4.3.5",
+  "@types/node": "22.20.8",
   "@vitejs/plugin-vue": "^6.0.0",
-  "tailwindcss": "^4.1.0",
+  "tailwindcss": "4.3.5",
   "typescript": "~5.9.2",
   "vite": "^7.1.0",
   "vue-tsc": "^3.0.0"

@@ -51,6 +51,14 @@ macOS 对应命令为 `.venv/bin/python -m backend.semantic`。该命令下载�
 - 本地追问根据当前文物与选中部位查找已整理的字段和说明。它能答资料范围内的常见问题，不能自动推断未记载的寓意、价格和真伪。会话空闲约 30 分钟失效，最多保留 48 个会话，上传图片只在会话内存中使用。
 - **云服务可选**。原有密钥设置会保留。若配置 DeepSeek，提问会发送当前问题、必要的对话历史、文物资料及本次识别照片。如需额外建立文本向量，请停服后运行“更新索引.cmd”，该命令把待处理的图片和文字发送给百炼，可能产生费用。文本库就绪后可用于问答资料排序。完全本地使用时请保持两项密钥未配置。密钥从 Windows 当前用户的加密存储或后端环境变量读取，见 [.env.example](.env.example)。请勿分发 .env、runtime 或用户凭据。
 
+## 前端组件库
+
+项目采用 [shadcn/ui](https://github.com/shadcn-ui/ui) 的 Vue 移植版 [shadcn-vue](https://www.shadcn-vue.com/docs/installation/vite)。[组件源码](frontend/src/components/ui) 随项目保存，日常安装用 `npm ci` 读取锁文件，构建时不下载组件模板。
+
+- 页面从 `@/components/ui/button` 等目录直接导入 `Button`、`Input`、`NativeSelect`、`Badge` 和 `Spinner`。通用外观在组件内维护，亮色和深色沿用 [现有配色](frontend/src/style.css)，统一在 [ui.css](frontend/src/ui.css) 映射。
+- 按钮默认不提交表单。提交时写 `type="submit"`，图标按钮用 `variant="ghost" size="icon"` 并提供可访问名称。搜索等已有外框的输入区用 `variant="inline"`。下拉框用 `v-model` 保存选择，添加文物、换个讲法等一次性操作用 `@pick`，操作后自动复位。
+- [生成配置](frontend/components.json) 固定为 New York 风格和 Neutral 基色。在 `frontend` 目录执行 `npm.cmd run ui -- view separator` 查看模板，执行 `npm.cmd run ui -- add separator` 添加组件。将 `separator` 换成所需组件名。脚本固定了 CLI 版本，但远端模板可能更新，已有定制组件应先比较差异再升级。检查并保留组件源码与锁文件变更。
+
 ## 维护与复验
 
 在项目根目录打开 PowerShell。以下示例只更新离线索引，不调用付费接口。

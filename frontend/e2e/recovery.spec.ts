@@ -165,6 +165,23 @@ test('a late failure or successful retry never replaces the next draft',async({p
   await expect(ledger(p)).toHaveText('1')
 })
 
+test('comparison keeps answers and the provider notice readable at 200% text',async({page:p})=>{
+  await mockChat(p,[200])
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await p.setViewportSize({width:390,height:844})
+  await p.evaluate(()=>{document.documentElement.style.fontSize='200%'})
+  await p.locator('[data-artifact="'+ids.houmuwu+'"] .card-compare').click()
+  await p.locator('.tray .small-btn').click()
+  await p.getByLabel('添加文物').selectOption(ids.eagle)
+  await submit(p,'它们有什么不同？')
+  const answer=p.getByText('回答1',{exact:true})
+  await expect(answer).toBeVisible()
+  await answer.evaluate(el=>el.scrollIntoView({block:'center'}))
+  await expect(answer).toBeInViewport({ratio:0.99})
+  await p.getByRole('dialog',{name:'参观工具'}).evaluate(el=>{el.scrollTop=el.scrollHeight})
+  await expect(p.getByText(/将发往 DeepSeek/)).toBeInViewport({ratio:0.99})
+})
+
 test('automatic comparison retries and rewrites stay out of the question total',async({page:p})=>{
   await mockChat(p,[410,200,200,200])
   for(const id of [ids.siyang,ids.houmuwu])await p.locator('[data-artifact="'+id+'"] .card-compare').click()

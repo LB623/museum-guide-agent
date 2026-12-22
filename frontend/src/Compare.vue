@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import {Button} from '@/components/ui/button'
+import {NativeSelect} from '@/components/ui/native-select'
+import {Spinner} from '@/components/ui/spinner'
 import {computed,ref,watch} from 'vue'
-import {X, ExternalLink, ArrowLeftRight, Plus, Trash2} from 'lucide-vue-next'
+import {X, ExternalLink, ArrowLeftRight, Plus, Trash2} from '@lucide/vue'
 import {useVisit,titleOf} from './visit'
 import {useGallery,checked,type Detail,type Card} from './store'
 import Dialogue from './Dialogue.vue'
@@ -9,12 +12,19 @@ const details=ref<Detail[]>([]),error=ref(''),different=ref(false),retry=ref(0)
 const available=computed(()=>g.cards.filter(a=>!s.compare.includes(a.id)))
 const ids=computed(()=>s.compare.join())
 const replacing=computed(()=>t.byId.get(t.replacing))
-function choose(e:Event,index?:number){
-  const el=e.target as HTMLSelectElement
-  if(index==null)t.add(el.value)
-  else s.compare.splice(index,1,el.value)
-  el.value=''
-}
+const matrix=ref<HTMLElement>(),header=ref<HTMLTableSectionElement>(),pinnedHeight=ref(0)
+// Long titles can wrap after a font, viewport or selection change. Leave at least
+// a third of the scroll area for data, and keep keyboard focus below a pinned header.
+watch([matrix,header],([box,head],_,cleanup)=>{
+  if(!box||!head)return
+  const observer=new ResizeObserver(()=>{
+    const height=head.offsetHeight
+    pinnedHeight.value=height<=box.clientHeight*2/3?height:0
+  })
+  observer.observe(box)
+  observer.observe(head)
+  cleanup(()=>observer.disconnect())
+},{flush:'post'})
 function swap(index:number){
   const order=s.compare
   const other=index?index-1:1
@@ -57,36 +67,37 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
 <section class="tool-sheet compare">
   <header class="dialog-title">
     <h2>文物对比 <small class="muted">{{s.compare.length}} / 3</small></h2>
-    <button class="icon" aria-label="关闭" @click="t.show('')"><X/></button>
+    <Button variant="ghost" size="icon" aria-label="关闭" @click="t.show('')"><X/></Button>
   </header>
   <div class="notice" v-if="replacing" role="alert">
     已选三件，加入{{titleOf(replacing)}}要替换哪一件？
     <div class="flex flex-wrap gap-2 mt-3">
-      <button class="small-btn" v-for="a in t.selected" :key="a.id" @click="replace(a)">替换{{titleOf(a)}}</button>
-      <button class="small-btn" @click="t.replacing=''">取消</button>
+      <Button variant="outline" size="sm" v-for="a in t.selected" :key="a.id" @click="replace(a)">替换{{titleOf(a)}}</Button>
+      <Button variant="outline" size="sm" @click="t.replacing=''">取消</Button>
     </div>
   </div>
-  <div class="flex items-center flex-wrap gap-4 my-4">
-    <label class="flex items-center gap-1"><Plus :size="16"/><select class="field" aria-label="添加文物" :disabled="!!replacing" @change="choose($event)">
-      <option value="" selected disabled>添加文物</option>
+  <div class="compare-tools">
+    <label class="add"><Plus :size="16"/><NativeSelect aria-label="添加文物" :disabled="!!replacing" @pick="t.add($event)">
+      <option value="" disabled>添加文物</option>
       <option v-for="a in available" :key="a.id" :value="a.id">{{titleOf(a)}}</option>
-    </select></label>
-    <label v-if="t.selected.length>1"><input type="checkbox" v-model="different"> 只看差异</label>
-    <button v-if="t.selected.length" class="link ml-auto" :disabled="!!replacing" @click="s.compare=[]"><Trash2 :size="14"/>清空</button>
+    </NativeSelect></label>
+    <label v-if="t.selected.length>1" class="difference"><input type="checkbox" v-model="different"> 只看差异</label>
+    <Button variant="link" v-if="t.selected.length" class="ml-auto" :disabled="!!replacing" @click="s.compare=[]"><Trash2 :size="16"/>清空</Button>
   </div>
   <p v-if="s.compare.length<2" class="muted mb-4">选两到三件文物，逐项查看馆方档案和出处。</p>
-  <p v-if="error" class="error" role="alert">{{error}} <button class="link" @click="retry++">重试</button></p>
-  <div v-if="t.selected.length" class="matrix" role="region" aria-label="档案对照表" tabindex="0">
-    <table>
-      <thead><tr><th>文物</th>
-        <th v-for="(a,i) in t.selected" :key="a.id">
+  <p v-if="error" class="error" role="alert">{{error}} <Button variant="link" @click="retry++">重试</Button></p>
+  <div v-if="t.selected.length" ref="matrix" class="matrix" role="region" aria-label="档案对照表" tabindex="0"
+    :class="{pinned:pinnedHeight}" :style="{'--header-height':pinnedHeight+'px'}">
+    <table :style="{'--columns':t.selected.length}" aria-label="文物对比">
+      <thead ref="header"><tr><th scope="col">文物</th>
+        <th v-for="(a,i) in t.selected" :key="a.id" scope="col">
           <div class="object"><img :src="a.cover" alt=""><span>{{a.name}}</span></div>
-          <div class="flex gap-2 items-center mt-2">
-            <select class="replace" :disabled="!!replacing" :aria-label="'替换'+titleOf(a)" @change="choose($event,i)">
-              <option selected disabled value="">替换</option><option v-for="b in available" :key="b.id" :value="b.id">{{titleOf(b)}}</option>
-            </select>
-            <button v-if="s.compare.length>1" :disabled="!!replacing" :aria-label="'交换顺序'+titleOf(a)" @click="swap(i)"><ArrowLeftRight :size="15"/></button>
-            <button :aria-label="'移除'+titleOf(a)" :disabled="!!replacing" @click="s.compare.splice(i,1)"><X :size="17"/></button>
+          <div class="column-actions">
+            <NativeSelect variant="inline" class="replace" :disabled="!!replacing" :aria-label="'替换'+titleOf(a)" @pick="s.compare.splice(i,1,$event)">
+              <option disabled value="">替换</option><option v-for="b in available" :key="b.id" :value="b.id">{{titleOf(b)}}</option>
+            </NativeSelect>
+            <Button variant="plain" v-if="s.compare.length>1" :disabled="!!replacing" title="交换顺序" :aria-label="'交换顺序'+titleOf(a)" @click="swap(i)"><ArrowLeftRight :size="16"/></Button>
+            <Button variant="plain" :aria-label="'移除'+titleOf(a)" title="移除" :disabled="!!replacing" @click="s.compare.splice(i,1)"><X :size="17"/></Button>
           </div>
         </th>
       </tr></thead>
@@ -106,33 +117,88 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
             </template>
           </td>
         </tr>
-        <tr v-for="m in bars" :key="m.type"><th>{{m.type}}</th><td v-for="(v,i) in m.values" :key="i">{{v.label}}<div class="bar" :style="{width:100*v.cm/m.max+'%'}"></div></td></tr>
+        <tr v-for="m in bars" :key="m.type"><th scope="row">{{m.type}}</th><td v-for="(v,i) in m.values" :key="i">{{v.label}}<div class="track"><div class="bar" :style="{width:100*v.cm/m.max+'%'}"></div></div></td></tr>
         <tr><th scope="row">依据</th><td v-for="a in details" :key="a.id">
           <a v-for="src in a.sources" :key="src.url" :href="src.url" target="_blank" rel="noreferrer">{{src.title}} <ExternalLink :size="12"/></a>
         </td></tr>
       </tbody>
     </table>
+    <p v-if="t.selected.length>1&&!details.length&&!error" role="status" class="muted loading"><Spinner :size="17"/>正在加载档案</p>
   </div>
   <Dialogue v-if="details.length>1" :key="ids" :items="details"/>
 </section>
 </template>
 <style scoped>
-.compare{width:min(940px,94vw)}
-.matrix{max-height:50dvh;overflow:auto;border:1px solid var(--line);border-radius:10px}
-table{width:100%;font-size:14px;line-height:1.65;text-align:left;table-layout:fixed}
-th,td{min-width:160px;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--pine);font-weight:500}
-thead th{background:#e8efe7;position:sticky;top:0;z-index:2}
-tr>th:first-child{width:85px;min-width:64px;left:0;position:sticky;background:#f2f3eb}
-thead th:first-child{z-index:3}
-td+td,th+th{border-left:1px solid var(--line)}
-.object{display:flex;align-items:center;gap:12px;font:600 17px var(--serif)}
-.object img{width:54px;height:62px;object-fit:cover;border-radius:6px}
-.replace{font-size:12px;width:57px;border:1px solid #becfbf;border-radius:4px;background:white;padding:2px}
-td a{display:block;color:#82612f;font-size:13px;margin-top:5px}
+.compare{width:min(960px,94vw)}
+.compare-tools{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:18px 0}
+.add{position:relative;min-width:0}
+.add svg{position:absolute;top:50%;left:14px;translate:0 -50%;color:var(--pine);pointer-events:none}
+.add .field{width:100%;max-width:18rem;padding-left:36px}
+.difference{display:flex;align-items:center;gap:8px;cursor:pointer}
+.difference input{width:17px;height:17px}
+.difference,.compare-tools .link{min-height:40px}
+.matrix{
+  --label:85px;--column:max(188px,9rem);
+  max-height:max(300px,52dvh);overflow:auto;scrollbar-width:thin;border-radius:17px;
+  box-shadow:0 0 0 1px var(--line);scroll-padding-left:var(--label)
+}
+table{width:100%;min-width:calc(var(--label) + var(--columns) * var(--column));font-size:.9rem;line-height:1.75;text-align:left;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{padding:12px 16px;vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-weight:500}
+thead th{background:var(--soft);vertical-align:bottom}
+@media(min-height:491px){
+  .pinned{scroll-padding-top:var(--header-height)}
+  .pinned thead th{position:sticky;top:0;z-index:1}
+}
+tr>th:first-child{width:var(--label);left:0;position:sticky}
+thead th:first-child{z-index:2;vertical-align:middle}
+tbody th{background:var(--paper)}
+tbody tr:hover>*{background:var(--soft)}
+tbody tr+tr>*{border-top:1px solid var(--line)}
+.object{display:flex;align-items:center;gap:12px;font:700 1.1rem/1.45 var(--serif);color:var(--ink);text-wrap:balance}
+.object img{flex:none;width:60px;height:64px;object-fit:contain;background:#fff;padding:4px;border-radius:11px}
+.column-actions{display:flex;align-items:center;gap:4px;margin-top:10px;color:var(--pine)}
+.column-actions button{display:grid;place-items:center;width:36px;min-height:36px;border-radius:50%}
+.column-actions button:hover{background:var(--surface)}
+.replace{font-size:.8125rem;width:64px;min-width:3.25em;min-height:36px;background:var(--surface);border-radius:10px;padding:3px 5px}
+.replace:hover{box-shadow:0 0 0 1px var(--pine)}
+td a{display:block;color:var(--pine);font-size:.8125rem;margin-top:5px}
 td a:hover{text-decoration:underline}
 td a svg{display:inline-block}
-.bar{height:6px;background:#479483;border-radius:4px;margin:8px 0}
-.conversation{margin-top:16px;border-radius:12px;height:366px}
-@media(max-width:790px){table{table-layout:auto}th,td{min-width:135px;padding:8px;font-size:13px}tr>th:first-child{width:50px;min-width:50px}.object{display:block;font-size:14px}.object img{margin-bottom:6px;width:43px;height:44px}.conversation{height:425px}}
+td small{display:block;color:var(--muted);font-size:.77rem;margin-top:4px}
+.track{background:var(--soft);border-radius:5px;margin:8px 0}
+.bar{height:6px;background:var(--accent);border-radius:inherit;transform-origin:left;animation:measure .4s var(--ease)}
+@keyframes measure{from{transform:scaleX(0)}}
+.loading{display:flex;align-items:center;gap:10px;padding:20px}
+.conversation{margin-top:20px;border-radius:18px;min-height:380px;overflow:hidden;border:0}
+/* Let the dialog grow with wrapped controls while the transcript scrolls independently. */
+.conversation :deep(.transcript){flex:1 0 10rem}
+.conversation :deep(.talk-title label){max-width:100%;flex-wrap:wrap}
+.conversation :deep(.talk-title select){max-width:100%}
+@media(max-width:790px){
+  .matrix{--column:max(138px,5.5rem);--label:56px}
+  th,td{padding:10px 8px;font-size:.84rem}
+  .object{display:block;font-size:.92rem}
+  .object span{display:block;min-height:2lh}
+  .object img{margin-bottom:6px;width:46px;height:48px}
+  .column-actions{gap:0}
+  .column-actions button{width:34px;min-height:40px}
+  .replace{width:54px;min-height:40px;padding-inline:2px}
+  .conversation{min-height:425px}
+}
+@media(max-width:540px){
+  .compare-tools{margin:12px 0;column-gap:9px}
+  .add{flex:1 1 7.25rem}
+  .add svg{left:10px}
+  .add .field{max-width:none;padding-inline:29px 6px;font-size:.9rem}
+  .matrix{--column:max(132px,5.5rem);--label:52px}
+  th,td{padding-inline:6px}
+  .column-actions button{width:33px}
+}
+@media(max-width:370px){
+  .matrix{--label:44px;--column:max(110px,5.5rem)}
+  .column-actions{margin-inline:-5px}
+  .column-actions button{width:30px}
+  .replace{width:48px;font-size:.78rem}
+}
 </style>

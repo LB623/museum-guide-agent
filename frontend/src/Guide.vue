@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import {Button} from '@/components/ui/button'
+import {Badge} from '@/components/ui/badge'
+import {Spinner} from '@/components/ui/spinner'
 import {computed, onMounted, onUnmounted, ref, shallowRef} from 'vue'
-import {MessagesSquare,Camera,Check,ExternalLink,Heart,ImagePlus,Info,LoaderCircle,RefreshCw,ScanLine,Network,Columns2,Route,X} from 'lucide-vue-next'
+import {MessagesSquare,Camera,Check,ChevronRight,ExternalLink,Heart,ImagePlus,Info,RefreshCw,ScanLine,Network,Columns2,Route,X} from '@lucide/vue'
 import {ApiError,checked,post,useGallery,type Card,type Candidate,type Result,type Selection,type Detail,type Part} from './store'
 import Picture from './Picture.vue'
 import Dialogue, {type PhotoDraft} from './Dialogue.vue'
@@ -20,7 +23,11 @@ const data=ref<Detail>(), result=ref<Result>(), token=ref('')
 const controller=new AbortController(), signal=controller.signal
 const part=ref<Part|null>(null)
 const chat=ref<InstanceType<typeof Dialogue>>(),facts=ref<HTMLElement>()
-function jumpToChat(){chat.value?.$el.scrollIntoView({block:'end'})}
+function jump(target:HTMLElement|undefined,block:ScrollLogicalPosition){
+  target?.focus({preventScroll:true})
+  target?.scrollIntoView({block,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function jumpToChat(){jump(chat.value?.$el,'end')}
 const usesChat=computed(()=>gallery.status?.configured.chat)
 const cloudPhoto=computed(()=>!!gallery.status?.configured.embedding)
 const engineLabel=computed(()=>(result.value?.engine==='qwen'?'百炼 Qwen 识图':'本机识图')+
@@ -178,44 +185,44 @@ async function view(card:Card){
 }
 </script>
 <template>
-<div class="panel upload" v-if="!data">
-  <div class="dialog-title"><h2>识图导览</h2><button class="icon" aria-label="关闭" @click="emit('close')"><X/></button></div>
+<div class="panel upload" :class="{'opening-archive':opening}" v-if="!data">
+  <div class="dialog-title"><h2>{{opening?'馆藏档案':'识图导览'}}</h2><Button variant="ghost" size="icon" aria-label="关闭" @click="emit('close')"><X/></Button></div>
   <template v-if="opening">
-    <div v-if="error" class="empty">{{error}}<button class="btn primary" @click="view(opening)">重试</button></div>
-    <div v-else class="empty"><LoaderCircle class="animate-spin"/>正在打开档案</div>
+    <div v-if="error" class="empty">{{error}}<Button @click="view(opening)">重试</Button></div>
+    <div v-else class="empty" role="status"><Spinner/>正在打开档案</div>
   </template>
   <template v-else>
-    <p v-if="!result" class="intro">拍下文物全貌或一处细节。拍局部时，尽量保留轮廓和独特纹样。</p>
-    <p class="notice" v-if="draft">待恢复的问题　{{draft.question}} <button class="link" @click="draft=undefined">放弃草稿</button></p>
+    <p v-if="!result" class="intro">拍摄全貌或局部，保留轮廓和独特纹样。</p>
+    <p class="notice" v-if="draft">待恢复的问题　{{draft.question}} <Button variant="link" @click="draft=undefined">放弃草稿</Button></p>
     <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="e=>{const el=e.target as HTMLInputElement;pick(el.files?.[0]);el.value=''}">
-    <button v-if="!result" class="drop" :class="{dragging}" @click="chooseFile" :disabled="busy" @dragover.prevent="dragging=true" @dragleave="dragging=false" @drop.prevent="drop">
+    <Button variant="plain" v-if="!result" class="drop" :class="{dragging}" @click="chooseFile" :disabled="busy" @dragover.prevent="dragging=true" @dragleave="dragging=false" @drop.prevent="drop">
       <template v-if="!photo"><ImagePlus :size="42"/><b>选择照片或拖放至此</b><span>JPG、PNG、WebP · 最大 10 MB</span></template>
       <template v-else><img :src="photo" alt="待识别照片"><b v-if="!busy">重新选择</b></template>
-    </button>
+    </Button>
     <div v-if="examples.length&&!result&&!photo" class="examples">
       <div class="flex items-center justify-between gap-2">
-        <strong>试试图录中的整体和局部</strong>
+        <strong>图录样例</strong>
         <span>中国国家博物馆</span>
       </div>
       <div class="grid grid-cols-4 gap-3 mt-2">
         <div v-for="(item,i) in examples.slice(0,4)" :key="item.path" class="relative">
-          <button :disabled="loadingSample===item.path" :aria-label="'选择图录样例 '+(i+1)+' '+item.name" :title="item.name" :aria-busy="loadingSample===item.path" @click="sample(item)">
+          <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择图录样例 '+(i+1)+' '+item.name" :title="item.name" :aria-busy="loadingSample===item.path" @click="sample(item)">
             <img :src="item.path" alt="">{{item.name.endsWith(' · 整体')?'整体':'局部'}}
-            <span v-if="loadingSample===item.path" class="sample-progress"><LoaderCircle class="animate-spin" :size="20"/></span>
-          </button>
+            <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
+          </Button>
           <a class="sample-source" :href="item.url" :aria-label="'图录样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
         </div>
       </div>
       <div v-if="examples.length>4" class="flex items-center justify-between gap-2 mt-3">
-        <strong>试试展厅实拍</strong>
+        <strong>展厅实拍</strong>
         <span>含相似馆藏与库外物品</span>
       </div>
       <div class="grid grid-cols-4 gap-3 mt-2">
         <div v-for="(item,i) in examples.slice(4)" :key="item.path" class="relative">
-          <button :disabled="loadingSample===item.path" :aria-label="'选择实拍样例 '+(i+1)" :aria-busy="loadingSample===item.path" @click="sample(item)">
+          <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择实拍样例 '+(i+1)" :aria-busy="loadingSample===item.path" @click="sample(item)">
             <img :src="item.path" :alt="item.description">
-            <span v-if="loadingSample===item.path" class="sample-progress"><LoaderCircle class="animate-spin" :size="20"/></span>
-          </button>
+            <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
+          </Button>
           <p class="mt-1">{{item.description}}</p><a class="underline" target="_blank" rel="noreferrer" :href="item.license">{{item.credit}} · 许可</a>
           <a class="sample-source" :href="item.url" :aria-label="'实拍样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
         </div>
@@ -235,8 +242,8 @@ async function view(card:Card){
         </div>
         <p v-if="c.warning" class="candidate-note">{{c.warning}}</p>
         <div class="flex gap-2 mt-3 flex-wrap">
-          <button v-if="c.part" class="btn primary flex-1" :disabled="busy" @click="confirmChoice(c,c.part)">确认部位</button>
-          <button class="btn flex-1" :class="c.part?'outline':'primary'" :disabled="busy" @click="confirmChoice(c,null)">{{c.part?'只看整件':'确认文物'}}</button>
+          <Button v-if="c.part" class="flex-1" :disabled="busy" @click="confirmChoice(c,c.part)">确认部位</Button>
+          <Button class="flex-1" :variant="c.part?'outline':'default'" :disabled="busy" @click="confirmChoice(c,null)">{{c.part?'只看整件':'确认文物'}}</Button>
         </div>
       </article>
     </section>
@@ -246,7 +253,7 @@ async function view(card:Card){
       <p>{{result.notice||'请避开反光，拍下文物全貌，或让局部照片包含更多轮廓和独特纹样。'}}</p>
       <p class="engine"><b>{{engineLabel}}</b></p>
     </div>
-    <button v-if="(photo||loadingSample)&&!result&&!busy" class="link change" @click="clearVisit()">清除照片，重新选择</button>
+    <Button variant="link" v-if="(photo||loadingSample)&&!result&&!busy" class="change" @click="clearVisit()">{{photo?'清除照片':'取消加载'}}</Button>
     <p class="error" role="alert" v-if="error">{{error}}</p>
     <p class="privacy flex gap-2" v-if="!result" id="photo-use" aria-live="polite">
       <Info :size="16"/><span>
@@ -259,46 +266,46 @@ async function view(card:Card){
         {{usesChat?'提问时，照片和相关对话资料将发往 DeepSeek。':''}}请勿上传含隐私的照片。
       </span>
     </p>
-    <div class="flex gap-3">
-      <button v-if="!result" class="btn primary flex-1" :disabled="busy" aria-describedby="photo-use" @click="file?recognize():chooseFile()">
-        <LoaderCircle class="animate-spin" v-if="busy"/><Camera v-else :size="19"/>{{busy?(file?'正在检索馆藏…':'正在读取照片…'):file?'开始识别':'选择照片'}}
-      </button>
-      <button class="btn outline flex-1" v-else-if="result.status==='confirm'" @click="clearVisit()" :disabled="busy">都不是 / 无法判断</button>
-      <button class="btn primary flex-1" v-else @click="clearVisit();chooseFile()" :disabled="busy"><RefreshCw :size="18"/>换张照片</button>
-      <button class="btn outline" @click="emit('browse')">浏览馆藏</button>
+    <div class="upload-actions flex gap-3">
+      <Button v-if="!result" class="flex-1" :disabled="busy" aria-describedby="photo-use" @click="file?recognize():chooseFile()">
+        <Spinner v-if="busy"/><Camera v-else :size="19"/>{{busy?(file?'正在检索馆藏…':'正在读取照片…'):file?'开始识别':'选择照片'}}
+      </Button>
+      <Button variant="outline" class="flex-1" v-else-if="result.status==='confirm'" @click="clearVisit()" :disabled="busy">都不是 / 无法判断</Button>
+      <Button class="flex-1" v-else @click="clearVisit();chooseFile()" :disabled="busy"><RefreshCw :size="18"/>换张照片</Button>
+      <Button variant="secondary" @click="emit('browse')">浏览馆藏</Button>
     </div>
   </template>
 </div>
 <div class="panel reader" v-else>
   <div class="dialog-title">
-    <div class="flex items-center gap-2 min-w-0"><span class="read-tag"><Check v-if="photo" :size="16"/>{{photo?match?.part?'局部匹配':'已匹配藏品':'馆藏档案'}}</span><span class="thin">/</span><span class="truncate">{{data.name}}</span></div>
-    <div class="flex items-center gap-2 shrink-0">
-      <button class="link jump" @click="jumpToChat"><MessagesSquare :size="15"/>追问</button>
-      <button v-if="photo" class="link" :disabled="sending" @click="clearVisit">换图</button>
-      <button class="icon" :class="{saved:gallery.saved.includes(data.id)}" aria-label="收藏当前文物" :aria-pressed="gallery.saved.includes(data.id)" @click="gallery.toggle(data.id)"><Heart :size="20"/></button>
-      <button class="icon" @click="emit('close')" aria-label="关闭"><X :size="22"/></button>
+    <div class="breadcrumb flex items-center gap-2 min-w-0"><span class="read-tag"><Check v-if="photo" :size="16"/>{{photo?match?.part?'局部匹配':'已匹配藏品':'馆藏档案'}}</span><ChevronRight :size="15"/><span class="truncate">{{data.name}}</span></div>
+    <div class="reader-tools flex items-center gap-2 shrink-0">
+      <Button variant="link" class="jump" @click="jumpToChat"><MessagesSquare :size="15"/>追问</Button>
+      <Button variant="link" v-if="photo" :disabled="sending" @click="clearVisit">换图</Button>
+      <Button variant="ghost" size="icon" :class="{saved:gallery.saved.includes(data.id)}" aria-label="收藏当前文物" :aria-pressed="gallery.saved.includes(data.id)" @click="gallery.toggle(data.id)"><Heart :size="20"/></Button>
+      <Button variant="ghost" size="icon" @click="emit('close')" aria-label="关闭"><X :size="22"/></Button>
     </div>
   </div>
   <div class="reading">
-    <div class="facts" ref="facts">
+    <div class="facts" ref="facts" tabindex="-1" role="region" :aria-label="data.name+'档案'">
       <p v-if="result" class="engine" role="status"><b>{{engineLabel}}</b><span v-if="result.notice">{{result.notice}}</span></p>
       <Picture :item="data" :photo="photo" :part="part" :selection="selection" @select="v=>selection=v" @drawing="v=>drawing=v" @part="v=>part=v"/>
-      <div class="part-detail" v-if="part" aria-live="polite">
+      <div class="part-detail" v-if="part" :key="part.id" aria-live="polite">
         <h2>{{part.name}}</h2>
-        <div class="tags"><span v-for="tag in part.tags" :key="tag">{{tag}}</span></div>
+        <div class="tags"><Badge variant="secondary" v-for="tag in part.tags" :key="tag">{{tag}}</Badge></div>
         <p class="summary">{{part.text}}</p>
         <a class="external" :href="part.url" target="_blank" rel="noopener noreferrer">部位资料出处 <ExternalLink :size="14"/></a>
-        <button class="link jump" @click="jumpToChat"><MessagesSquare :size="15"/>追问这处细节</button>
-      </div>
-      <div class="actions flex flex-wrap gap-2 mt-3">
-        <button class="small-btn" @click="t.show('graph',data.id)"><Network :size="16"/>探索关联</button>
-        <button class="small-btn" @click="t.add(data.id)"><Columns2 :size="16"/>{{s.compare.includes(data.id)?'查看对比 · '+s.compare.length:'加入对比'}}</button>
-        <button class="small-btn" @click="t.show('visit')"><Route :size="16"/>本次参观</button>
-        <button class="small-btn" v-if="s.plan.stops.some(a=>a.id===data?.id)&&!s.done.includes(data.id)" @click="t.done(data.id)"><Check :size="16"/>已看完</button>
+        <Button variant="link" class="jump" @click="jumpToChat"><MessagesSquare :size="15"/>追问这处细节</Button>
       </div>
       <h2>{{data.name}}</h2>
-      <p class="period">{{data.period}}　·　{{data.category}}　·　{{data.museum}}</p>
+      <p class="period"><span>{{data.period}}</span><span>{{data.category}}</span><span>{{data.museum}}</span></p>
       <p class="summary">{{data.summary}}</p>
+      <div class="actions flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" @click="t.show('graph',data.id)"><Network :size="16"/>探索关联</Button>
+        <Button variant="outline" size="sm" @click="t.add(data.id)"><Columns2 :size="16"/>{{s.compare.includes(data.id)?'查看对比 · '+s.compare.length:'加入对比'}}</Button>
+        <Button variant="outline" size="sm" @click="t.show('visit')"><Route :size="16"/>本次参观</Button>
+        <Button variant="outline" size="sm" v-if="s.plan.stops.some(a=>a.id===data?.id)&&!s.done.includes(data.id)" @click="t.done(data.id)"><Check :size="16"/>已看完</Button>
+      </div>
       <dl>
         <template v-if="data.aliases.length"><dt>别名</dt><dd>{{data.aliases.join('、')}}</dd></template>
         <dt>材质</dt><dd>{{data.material}}</dd>
@@ -310,14 +317,14 @@ async function view(card:Card){
         <dt>出土/来源</dt><dd>{{data.origin||'馆方未列明'}}</dd>
         <dt>收藏单位</dt><dd>{{data.museum}}</dd>
       </dl>
-      <div class="tags"><span v-for="tag in data.tags" :key="tag">{{tag}}</span></div>
+      <div class="tags"><Badge variant="secondary" v-for="tag in data.tags" :key="tag">{{tag}}</Badge></div>
       <p class="notice" v-if="data.warning">{{data.warning}}</p>
       <details><summary>相关资料与出处</summary>
         <blockquote v-for="p in data.passages" :key="p.text">{{p.text}} <a class="underline" :href="p.url" target="_blank" rel="noreferrer">原文</a></blockquote>
       </details>
       <a v-for="s in data.sources" :key="s.url" class="external" :href="s.url" target="_blank" rel="noopener noreferrer">{{s.title}} <ExternalLink :size="14"/></a>
     </div>
-    <Dialogue ref="chat" :part="part" @back="facts?.scrollIntoView({block:'start'})" :items="[data]" :photo="photo" :visit-id="token" :selection="selection" :drawing="drawing" :draft="draft" @expired="recoverPhoto" @busy="v=>sending=v"/>
+    <Dialogue ref="chat" :part="part" @back="jump(facts,'start')" :items="[data]" :photo="photo" :visit-id="token" :selection="selection" :drawing="drawing" :draft="draft" @expired="recoverPhoto" @busy="v=>sending=v"/>
   </div>
 </div>
 </template>

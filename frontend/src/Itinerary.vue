@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue'
-import {Check, ArrowUp, ArrowDown, ArrowRight, Route, X, Repeat2, BookOpen, Ticket, RefreshCw} from 'lucide-vue-next'
+import {Button} from '@/components/ui/button'
+import {Input} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
+import {computed, nextTick, ref} from 'vue'
+import {Check, ArrowUp, ArrowDown, ArrowRight, Route, X, Repeat2, BookOpen, Ticket, RefreshCw, ChevronRight} from '@lucide/vue'
 import {type Card, useGallery, checked, post} from './store'
 import {useVisit, titleOf, stopFor, type Plan} from './visit'
 import {matches, planIntent, themeLabel} from './planIntent'
@@ -9,6 +12,8 @@ const t=useVisit(),g=useGallery(),s=t.state
 const keep=ref(true)
 const edit=computed(()=>t.surface==='plan')
 const text=ref(''), budget=ref(s.plan.budget),theme=ref(s.plan.theme),first=ref('')
+const durations=[5,10,20]
+const summary=ref<HTMLElement>()
 const error=ref(''),info=ref(''),preview=ref<Plan>(),resetting=ref(false),pending=ref(false)
 const themes=computed(()=>[...new Set([...g.categories,...g.dynasties,...g.cards.flatMap(c=>c.tags),
   ...(g.materials.includes('金')?['黄金']:[])])])
@@ -99,6 +104,8 @@ async function generate(){
   preview.value={budget:minutesLeft,theme:theme.value,stops:[...s.plan.stops.filter(p=>s.done.includes(p.id)),...stops]}
   text.value=''
   corrected.clear()
+  await nextTick()
+  summary.value?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 function move(id:string,dir:number){
   const other=left.value[left.value.findIndex(p=>p.id===id)+dir]
@@ -124,75 +131,149 @@ function replaceStop(id:string){
 </script>
 <template>
 <section class="tool-sheet trip">
-  <header class="dialog-title"><h2>{{edit?'帮我规划':'本次参观'}}</h2><button class="icon" aria-label="关闭" @click="t.show('')"><X/></button></header>
+  <header class="dialog-title"><h2>{{edit?'帮我规划':'本次参观'}}</h2><Button variant="ghost" size="icon" aria-label="关闭" @click="t.show('')"><X/></Button></header>
   <form v-if="edit" @submit.prevent="generate" novalidate>
-    <p class="intro">想看什么，有多少时间？按兴趣安排讲解顺序，时长不含步行。</p>
+    <label class="intro block" for="tour-request">想看什么，有多少时间？可以写下想法，也可以直接选择。</label>
     <fieldset :disabled="pending">
-      <input class="field w-full my-3" v-model="text" @input="newRequest" maxlength="240" aria-label="导览需求" placeholder="例如，十分钟看青铜器，四羊方尊先看">
-      <div class="flex gap-2 items-center flex-wrap">
-        <button type="button" class="small-btn" v-for="n in [5,10,20]" :key="n" :aria-pressed="budget===n" @click="budget=n;manual('budget')">{{n}} 分钟</button>
-        <label><input class="field w-21" aria-label="自定义分钟" type="number" min="1" step="1" v-model.number="budget" @input="manual('budget')"> 分钟</label>
+      <Input id="tour-request" class="w-full request" v-model="text" @input="newRequest" maxlength="240" aria-label="导览需求" placeholder="例如，十分钟看青铜器"/>
+      <p class="field-name">讲解时长 <span class="muted">不含步行时间</span></p>
+      <div class="duration">
+        <div class="segments" role="group" aria-label="推荐时长" :style="{'--selected':durations.indexOf(budget)}">
+          <Button variant="plain" type="button" v-for="n in durations" :key="n" :aria-pressed="budget===n" @click="budget=n;manual('budget')">{{n}} 分钟</Button>
+        </div>
+        <label>自定 <Input aria-label="自定义分钟" inputmode="numeric" type="number" min="1" step="1" v-model.number="budget" @input="manual('budget')"/> 分钟</label>
       </div>
-      <div class="pair my-3">
-        <label>主题<select class="field w-full" aria-label="主题" v-model="theme" @change="manual('theme')">
+      <div class="pair field-name">
+        <label>主题<NativeSelect class="w-full" aria-label="主题" v-model="theme" @change="manual('theme')">
           <option :value="[]">全部馆藏</option>
           <option v-if="theme.length&&(theme.length>1||!themes.includes(theme[0]))" :value="theme">{{themeLabel(theme)}}</option>
           <option v-for="k in themes" :key="k" :value="[k]">{{themeLabel([k])}}</option>
-        </select></label>
-        <label>首站<select class="field w-full" aria-label="首站" v-model="first" @change="manual('first')"><option value="">自动选择</option><option v-for="a in choose" :key="a.id" :value="a.id">{{titleOf(a)}}</option></select></label>
+        </NativeSelect></label>
+        <label>首站<NativeSelect class="w-full" aria-label="首站" v-model="first" @change="manual('first')"><option value="">自动选择</option><option v-for="a in choose" :key="a.id" :value="a.id">{{titleOf(a)}}</option></NativeSelect></label>
       </div>
       <label v-if="current" class="mb-3 block"><input type="checkbox" v-model="keep" @change="first='';manual('first')"> 保留正在看的一站（{{titleOf(current)}}）</label>
-      <p class="muted mb-3">可直接手动选。复杂描述可能发给 DeepSeek 解析，请勿填写个人信息。</p>
-      <button class="btn primary" type="submit"><Route :size="17"/>{{pending?'正在理解需求…':s.plan.stops.length?'预览调整':'生成计划'}}</button>
-      <button class="btn" v-if="s.plan.stops.length" @click="t.show('visit');clear()" type="button">保留原计划</button>
+      <p class="muted">复杂描述可能发给 DeepSeek 解析，请勿填写个人信息。</p>
+      <div class="plan-actions">
+        <Button variant="ghost" v-if="s.plan.stops.length" @click="t.show('visit');clear()" type="button">保留原计划</Button>
+        <Button :variant="preview ? 'secondary' : 'default'" type="submit"><Route :size="17"/>{{pending?'正在理解需求…':s.plan.stops.length?'预览调整':'生成计划'}}</Button>
+      </div>
     </fieldset>
-    <p role="alert" v-if="error" class="error">{{error}} <button type="button" class="underline" @click="text=first='';theme=[];newRequest()">清除条件</button></p>
+    <p role="alert" v-if="error" class="error">{{error}} <Button variant="plain" type="button" class="underline" @click="text=first='';theme=[];newRequest()">清除条件</Button></p>
     <p v-if="info" class="intro">{{info}}</p>
   </form>
   <template v-else>
     <div class="ledger"><span>看过 <b>{{t.visited.length}}</b> 件</span><span>已提问 <b>{{s.questions}}</b> 次</span>
-      <button class="small-btn" @click="t.show('report')"><Ticket :size="16"/>生成纪念卡</button></div>
-    <div class="flex items-center justify-between gap-3">
-      <button class="btn primary" @click="editPlan"><Route :size="17"/>{{s.plan.stops.length?'调整计划':'帮我规划'}}</button>
-      <button class="link" v-if="!resetting" @click="resetting=true"><RefreshCw :size="15"/>开始新参观</button>
+      <Button variant="outline" size="sm" @click="t.show('report')"><Ticket :size="16"/>生成纪念卡</Button></div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Button @click="editPlan"><Route :size="17"/>{{s.plan.stops.length?'调整计划':'帮我规划'}}</Button>
+      <Button variant="link" v-if="!resetting" @click="resetting=true"><RefreshCw :size="15"/>开始新参观</Button>
     </div>
-    <div class="notice" v-if="resetting">清除本次进度、对比和问答记录？收藏会保留。<div class="mt-2 flex gap-3"><button class="small-btn" @click="emit('reset')">确认开始新参观</button><button @click="resetting=false">取消</button></div></div>
+    <div class="notice" v-if="resetting" role="alert">清除本次进度、对比和问答记录？收藏会保留。<div class="mt-2 flex gap-3"><Button variant="outline" size="sm" @click="emit('reset')">确认开始新参观</Button><Button variant="plain" @click="resetting=false">取消</Button></div></div>
   </template>
-  <template v-if="(preview||!edit)&&displayed.stops.length">
-    <h3 class="section-name">{{themeLabel(displayed.theme)}}　{{left.length?'还剩 '+total+' 分钟':'计划已完成'}}</h3>
+  <section v-if="(preview||!edit)&&displayed.stops.length">
+    <h3 ref="summary" class="section-name itinerary-heading" aria-live="polite">{{themeLabel(displayed.theme)}} <span>{{left.length?'还剩 '+total+' 分钟':'计划已完成'}}</span></h3>
     <p v-for="stop in complete" :key="stop.id" class="muted flex items-center gap-2 mb-2"><Check :size="16"/>{{titleOf(t.byId.get(stop.id)!)}}　已完成</p>
-    <div class="stop" v-for="(stop,i) in left" :key="stop.id">
-      <img :src="t.byId.get(stop.id)?.cover" alt="">
-      <div class="min-w-0">
-        <div class="flex items-center gap-3"><strong>{{titleOf(t.byId.get(stop.id)!)}}</strong><span class="muted">{{stop.minutes}} 分钟</span>
-        <button class="icon ml-auto" :disabled="!i" aria-label="上移" @click="move(stop.id,-1)"><ArrowUp :size="15"/></button>
-        <button class="icon" :disabled="i===left.length-1" aria-label="下移" @click="move(stop.id,1)"><ArrowDown :size="15"/></button></div>
-        <p class="muted">{{stop.why}}</p><p class="my-1">{{stop.question}}</p>
-        <div v-if="!edit" class="flex gap-3 items-center flex-wrap mt-2">
-          <button class="small-btn" @click="emit('open',t.byId.get(stop.id)!)"><BookOpen :size="15"/>查看档案</button>
-          <button class="link" @click="t.done(stop.id)">已看完</button><button class="link" @click="skip(stop.id)">跳过</button>
-          <button class="link" v-if="choices.length" @click="replaceStop(stop.id)"><Repeat2 :size="13"/>换一件</button>
+    <TransitionGroup name="station" tag="ol" class="stations">
+      <li class="stop" v-for="(stop,i) in left" :key="stop.id" :aria-labelledby="'stop-'+stop.id">
+        <img :src="t.byId.get(stop.id)?.cover" alt="" loading="lazy">
+        <div class="stop-title">
+          <strong :id="'stop-'+stop.id">{{titleOf(t.byId.get(stop.id)!)}}</strong>
+          <span class="muted">{{stop.minutes}} 分钟</span>
         </div>
-      </div>
+        <div v-if="left.length>1" class="flex">
+          <Button variant="ghost" size="icon" :disabled="!i" aria-label="上移" :aria-describedby="'stop-'+stop.id" @click="move(stop.id,-1)"><ArrowUp :size="16"/></Button>
+          <Button variant="ghost" size="icon" :disabled="i===left.length-1" aria-label="下移" :aria-describedby="'stop-'+stop.id" @click="move(stop.id,1)"><ArrowDown :size="16"/></Button>
+        </div>
+        <div class="stop-detail">
+          <p class="muted">{{stop.why}}</p><p class="mt-1">{{stop.question}}</p>
+          <div v-if="!edit" class="stop-actions">
+            <Button variant="outline" size="sm" @click="emit('open',t.byId.get(stop.id)!)"><BookOpen :size="15"/>查看档案</Button>
+            <Button variant="link" @click="t.done(stop.id)">已看完</Button><Button variant="link" @click="skip(stop.id)">跳过</Button>
+            <Button variant="link" v-if="choices.length" @click="replaceStop(stop.id)"><Repeat2 :size="14"/>换一件</Button>
+          </div>
+        </div>
+      </li>
+    </TransitionGroup>
+    <div v-if="preview" class="confirm">
+      <Button @click="apply">确认计划<ArrowRight :size="17"/></Button>
     </div>
-    <button v-if="preview" class="btn primary mt-4" @click="apply">确认计划<ArrowRight :size="17"/></button>
-  </template>
+  </section>
   <template v-if="!edit">
-    <h3 class="section-name">参观足迹</h3>
-    <div class="flex flex-wrap gap-2">
-      <button v-for="a in t.visited" :key="a.id" class="small-btn" @click="emit('open',a)">{{titleOf(a)}}</button>
-      <span class="muted" v-if="!t.visited.length">打开文物档案就会在这里留下足迹。</span>
-      <button class="link" @click="emit('browse')">探索馆藏<ArrowRight :size="16"/></button>
+    <div class="footprint-title">
+      <h3 class="section-name">参观足迹</h3>
+      <Button variant="link" @click="emit('browse')">探索馆藏<ArrowRight :size="16"/></Button>
+    </div>
+    <p class="muted" v-if="!t.visited.length">打开文物档案就会在这里留下足迹。</p>
+    <div v-else class="footprints">
+      <Button variant="plain" v-for="a in t.visited" :key="a.id" @click="emit('open',a)">
+        <img :src="a.cover" alt="" loading="lazy">{{titleOf(a)}}<ChevronRight class="ml-auto" :size="16"/>
+      </Button>
     </div>
   </template>
 </section>
 </template>
 <style scoped>
-.ledger{display:flex;align-items:center;gap:18px;margin:18px 0;padding:15px 0;border-block:1px solid var(--line);flex-wrap:wrap}
-.ledger b{font:26px Georgia;color:var(--pine)}
+.trip{font-variant-numeric:tabular-nums}
+fieldset,.field-name label{min-width:0}
+.request{margin-top:12px}
+.field-name{margin:18px 0 6px;font-weight:600}
+.field-name .muted{margin-left:6px}
+.duration{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.duration label{display:flex;align-items:center;gap:8px;color:var(--muted);white-space:nowrap}
+.duration input{width:5.5rem}
+.segments{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,1fr);flex:1 1 14rem;padding:3px;background:var(--soft);border-radius:13px}
+.segments::before{content:'';position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);background:var(--surface);border-radius:10px;box-shadow:0 1px 5px #081f151f;transform:translateX(calc(max(0,var(--selected)) * 100%));transition:transform .32s var(--ease),opacity .16s;z-index:-1}
+.segments:not(:has([aria-pressed=true]))::before{opacity:0}
+.segments button{min-height:36px;border-radius:10px;color:var(--muted)}
+.segments button[aria-pressed=true]{color:var(--pine);font-weight:650}
+.segments button:hover{color:var(--ink)}
+.pair{margin-bottom:15px}
+.pair select{font-weight:400;text-overflow:ellipsis}
+.plan-actions,.confirm{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}
+.ledger{display:flex;align-items:center;flex-wrap:wrap;gap:20px;background:var(--soft);border-radius:18px;margin:20px 0;padding:20px;color:var(--muted)}
+.ledger b{font-size:1.6rem;font-weight:600;line-height:1.2;color:var(--pine)}
 .ledger button{margin-left:auto}
-.stop{display:grid;grid-template-columns:78px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
-.stop img{width:78px;height:93px;object-fit:cover;border-radius:6px;margin-top:5px}
-.stop .icon{width:23px;height:26px}
-@media(max-width:550px){.stop{display:block}.stop img{display:none}.ledger{gap:8px}.ledger b{font-size:20px}.ledger .small-btn{padding:0 8px}}
+.itinerary-heading,.footprint-title{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.itinerary-heading span{font:500 .875rem/1.6 system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+.stop{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.stop img,.footprints img{object-fit:contain;border-radius:12px;background:#fff;padding:4px}
+.stop img{width:78px;height:88px;grid-row:1/3;align-self:start}
+.stop-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px}
+.stop-title strong{font:700 1.1rem/1.5 var(--serif)}
+.stop-detail{grid-column:2/-1}
+.stop-actions{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:10px}
+.stop-actions .link{min-height:36px}
+.station-move{transition:transform .32s var(--ease)}
+.station-enter-active{transition:transform .25s var(--ease),opacity .18s}
+.station-enter-from{opacity:0;transform:translateY(5px)}
+.footprint-title{margin:20px 0 8px}
+.footprint-title h3{margin:0}
+.footprints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 14px}
+.footprints button{display:flex;align-items:center;gap:12px;padding:8px;text-align:left;border-radius:14px}
+.footprints button:hover{background:var(--soft)}
+.footprints img{width:48px;height:48px;flex:none}
+.footprints svg{color:var(--muted)}
+@media(min-height:600px){
+  .confirm{position:sticky;bottom:0;background:var(--surface);padding-block:12px;margin-top:0;box-shadow:0 -8px 10px var(--surface)}
+  .stations .icon{scroll-margin-block:90px}
+}
+@media(max-width:550px){
+  .stop{grid-template-columns:54px minmax(0,1fr) auto;gap:10px}
+  .stop img{grid-row:auto;width:54px;height:58px}
+  .stop-detail{grid-column:1/-1}
+  .stop-title{flex-direction:column}
+  .stop-title strong{font-size:1rem}
+  .stop-actions{column-gap:12px}
+  .ledger{gap:12px 18px;padding:16px}
+  .ledger button,.confirm button,.plan-actions:has(:only-child) button{width:100%}
+  .plan-actions .btn{padding-inline:12px;flex:1}
+  .segments button,.stop-actions .link,.trip .icon{min-height:44px}
+  .duration label{flex:1 1 10rem}
+  .duration input{flex:1;min-width:0}
+}
+@media(max-width:380px){
+  .stop-actions{gap:4px 10px}
+  .stop-actions .small-btn{padding-inline:9px}
+  .stop-actions svg{display:none}
+}
 </style>

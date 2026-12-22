@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import {Button} from '@/components/ui/button'
 import {computed,ref,watchPostEffect,onUnmounted} from 'vue'
-import {Download,X,Sparkles,ArrowLeft} from 'lucide-vue-next'
+import {Download,X,Sparkles,ArrowLeft,Ticket,ChevronDown} from '@lucide/vue'
 import {checked,post,useGallery,type Card} from './store'
 import {useVisit,titleOf} from './visit'
 const t=useVisit(),g=useGallery(),s=t.state
@@ -120,23 +121,23 @@ watchPostEffect(()=>{
 <template>
 <section class="tool-sheet report">
   <header class="dialog-title">
-    <div class="flex items-center gap-2"><button class="icon" aria-label="返回本次参观" @click="t.show('visit')"><ArrowLeft :size="18"/></button><h2>参观纪念卡</h2></div>
-    <button class="icon" aria-label="关闭" @click="t.show('')"><X/></button>
+    <div class="flex items-center gap-2"><Button variant="ghost" size="icon" aria-label="返回本次参观" @click="t.show('visit')"><ArrowLeft :size="18"/></Button><h2>参观纪念卡</h2></div>
+    <Button variant="ghost" size="icon" aria-label="关闭" @click="t.show('')"><X/></Button>
   </header>
-  <div v-if="!t.visited.length" class="empty">还没有足迹，打开一件文物的档案再来留念吧。<button class="btn primary" @click="emit('browse')">探索馆藏</button></div>
+  <div v-if="!t.visited.length" class="empty"><Ticket :size="38"/>还没有足迹，打开一件文物的档案再来留念吧。<Button @click="emit('browse')">探索馆藏</Button></div>
   <div v-else class="preview">
     <canvas ref="canvas" width="1080" height="1440" role="img" :aria-label="'我的中国国家博物馆之旅，'+summary"></canvas>
-    <div>
+    <div class="review">
       <h3>{{badge}}</h3>
-      <p class="my-2">{{summary}}</p>
+      <p class="stats">{{summary}}</p>
       <p class="muted">{{periods.join('、')}}</p>
-      <p class="my-4">{{prose||local}}</p>
+      <p class="my-4" aria-live="polite">{{prose||local}}</p>
       <p class="muted">{{recommendation}}</p>
-      <details class="my-4"><summary>完整足迹 · {{t.visited.length}} 件</summary>
-        <ol><li v-for="(c,i) in t.visited" :key="c.id">{{i+1}}　{{c.name}}</li></ol>
+      <details><summary>完整足迹 · {{t.visited.length}} 件 <ChevronDown :size="17"/></summary>
+        <ol aria-label="完整足迹" tabindex="0"><li v-for="c in t.visited" :key="c.id">{{c.name}}</li></ol>
       </details>
-      <button class="btn primary w-full" @click="save"><Download :size="18"/>保存 PNG</button>
-      <button class="small-btn mt-3 w-full" v-if="g.status?.configured.chat" :disabled="busy" @click="polish"><Sparkles :size="15"/>{{busy?'正在润色…':'润色回顾文字'}}</button>
+      <Button class="w-full" @click="save"><Download :size="18"/>保存 PNG</Button>
+      <Button variant="outline" size="sm" class="mt-3 w-full" v-if="g.status?.configured.chat" :disabled="busy" @click="polish"><Sparkles :size="15"/>{{busy?'正在润色…':'润色回顾文字'}}</Button>
       <p v-if="fallback" class="notice" role="alert">润色暂不可用或未通过核对，已使用本地文案。</p>
       <p class="muted mt-2">导出在本机完成，不含照片和对话。仅点击润色时将前三件藏品介绍发往 DeepSeek。</p>
     </div>
@@ -144,11 +145,24 @@ watchPostEffect(()=>{
 </section>
 </template>
 <style scoped>
-.report{width:min(815px,94vw)}
-.preview{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:20px;line-height:1.75}
-canvas{width:100%;box-shadow:0 8px 19px #12362a20}
-h3{font-size:25px;color:var(--pine)}
-summary{color:var(--pine)}
-ol{font-size:13px;max-height:130px;overflow:auto}
-@media(max-width:700px){.preview{display:block}canvas{max-width:326px;margin:0 auto 12px}}
+.report{width:min(860px,94vw)}
+.empty svg{color:var(--pine)}
+.preview{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:26px;line-height:1.8}
+canvas{width:100%;height:auto;margin-block:auto;border-radius:12px;box-shadow:0 14px 28px -9px #0d292338,0 2px 5px #10241a10;animation:print-in .42s var(--ease)}
+@keyframes print-in{from{transform:translateY(8px) scale(.98);opacity:.45}}
+h3{font:700 1.75rem/1.4 var(--serif);color:var(--pine)}
+.stats{font-weight:550;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+details{margin:18px 0;border-block:1px solid var(--line)}
+summary{color:var(--pine);display:flex;align-items:center;justify-content:space-between;min-height:46px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform .24s var(--ease)}
+details[open] summary svg{transform:rotate(180deg)}
+ol{color:var(--ink);font-size:.875rem;max-height:152px;overflow:auto;scrollbar-width:thin;padding:4px 10px 4px 2rem;list-style:decimal;margin:0 0 12px}
+li{padding-left:6px}
+li::marker{color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+  .preview{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}
+  canvas{width:min(100%,312px);margin-inline:auto}
+  h3{font-size:1.5rem}
+}
 </style>

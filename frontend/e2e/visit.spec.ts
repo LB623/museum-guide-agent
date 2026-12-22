@@ -92,6 +92,26 @@ test('graph to comparison with evidence, no visit counted by preview, explicit f
   await byName(p,'本次参观').click()
   await expect(p.locator('.ledger')).toContainText('看过 1 件')
 })
+test('comparison rows and sources remain readable below long titles at 200% text',async({page:p})=>{
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await card(p,ids.houmuwu).locator('.card-compare').click()
+  await p.locator('.tray .small-btn').click()
+  const add=p.getByLabel('添加文物')
+  await add.selectOption(full?'nmc-27723':'nmc-252409')
+  await add.selectOption(ids.eagle)
+  const table=p.getByRole('table',{name:'文物对比'})
+  await expect(table.getByRole('columnheader')).toHaveCount(4)
+  await p.evaluate(()=>{document.documentElement.style.fontSize='200%'})
+  for(const width of [320,820]){
+    await p.setViewportSize({width,height:width===320?568:740})
+    // A sticky header can cover a cell that still counts as visible to Playwright.
+    for(const cell of [table.getByRole('cell',{name:'青铜器',exact:true}),table.getByRole('link').first()]){
+      await cell.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}))
+      await cell.click({trial:true,timeout:3000})
+    }
+  }
+})
+
 test('same-region followup, style history, retry and private offline card',async({page:p})=>{
   const sent:any[]=[]
   await enableMockChat(p)

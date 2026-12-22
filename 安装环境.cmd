@@ -5,7 +5,7 @@ pushd "%~dp0" || exit /b 1
 set "PYTHONUTF8=1"
 set "PY=.venv\Scripts\python.exe"
 echo [1/3] 检查 Python 和 Node.js 环境…
-node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a===20 && b>=19 || a===22 && b>=12 || a>22 ? 0 : 1)" >nul 2>&1
+node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a===22 && b>=12 || a>22 ? 0 : 1)" >nul 2>&1
 if errorlevel 1 goto node_missing
 where.exe npm.cmd >nul 2>&1
 if errorlevel 1 goto node_missing
@@ -42,7 +42,7 @@ pause
 popd
 exit /b 0
 :node_missing
-echo 请安装包含 npm 的 Node.js 22.12 或更高版本，也可使用 20.19 以上的 20.x 版本。
+echo 请安装包含 npm 的 Node.js 22.12 或更高版本。
 goto failed
 :python_missing
 echo 请安装 Python 3.12 或更高版本并加入 PATH。如已从其他电脑复制 .venv，请先将该目录改名后重新安装。
