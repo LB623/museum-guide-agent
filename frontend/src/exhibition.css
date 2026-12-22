@@ -21,6 +21,8 @@ main:has(> .prologue){
 }
 @container site (max-width:45rem){
   main:has(> .prologue){--lip:calc(var(--nav-space) + clamp(0px,100svh - 36rem,4.25rem))}
+  /* Leave room above the bottom navigation for the comparison tray and the pager. */
+  main:has(+ .tray){--lip:calc(var(--nav-space) + 4.5rem);--min-art:8rem}
 }
 
 /* A native scroll timeline keeps the wheel, touch gestures and keyboard in

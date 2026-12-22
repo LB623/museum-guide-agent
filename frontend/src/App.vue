@@ -114,7 +114,8 @@ function followFocus(event:FocusEvent){
     if(getComputedStyle(target).pointerEvents==='none')requestAnimationFrame(()=>{
       if(document.activeElement===target)window.scrollTo({top:0,behavior:'instant'})
     })
-  }else if(scrollY<coverEnd){
+  }else if(scrollY<coverEnd&&target.closest('.heading')){
+    // Reveal results when entering search or filters, never when a dialog returns focus to a card.
     gallery.value?.scrollIntoView({behavior:event.relatedTarget?'instant':'smooth'})
   }
 }

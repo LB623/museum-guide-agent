@@ -46,6 +46,45 @@ test('the pinned cover centres the artwork, unfolds the catalogue and rewinds',a
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
 })
 
+test('returning to a visible catalogue card preserves the scroll position',async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.evaluate(()=>window.scrollTo(0,720))
+  const card=page.locator('.card-link').first()
+  await expect(card).toBeInViewport({ratio:1})
+  const before=await page.evaluate(()=>scrollY)
+  await card.click()
+  await expect(page.locator('.facts > h2')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(card).toBeFocused()
+  await expect(page.locator('.reader')).toBeHidden()
+  expect(Math.abs(await page.evaluate(()=>scrollY)-before)).toBeLessThanOrEqual(2)
+  await page.locator('.explore').focus()
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('searchbox')).toBeFocused()
+  await expect(page.getByRole('searchbox')).toBeInViewport({ratio:1})
+  await expect(card).toBeInViewport({ratio:1})
+})
+
+test('the comparison tray leaves the featured pager tappable on short phones',async({page})=>{
+  await page.setViewportSize({width:320,height:568})
+  for(const id of [ids.houmuwu,ids.eagle,ids.siyang]){
+    await page.locator('[data-artifact="'+id+'"] .card-compare').click()
+  }
+  await page.getByRole('button',{name:'馆藏探索'}).click()
+  await expect(page.locator('.tray>div')).toHaveCount(3)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0)
+  const dots=page.locator('.position button')
+  await expect(dots).toHaveCount(5)
+  await expect.poll(()=>dots.evaluateAll(buttons=>buttons.every(button=>{
+    const b=button.getBoundingClientRect()
+    return button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+  }))).toBe(true)
+  await dots.nth(1).click()
+  await expect(page.locator('.exhibit')).toHaveAttribute('data-id',ids.eagle)
+  await expect(page.locator('.tray>div')).toHaveCount(3)
+})
+
 test('a portrait stage follows the scroll and releases it for reduced motion',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   const hero=page.locator('.hero'),art=page.locator('.exhibit')

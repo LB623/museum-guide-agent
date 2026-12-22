@@ -11,7 +11,7 @@ import {useVisit,styles,promptFor,type Style} from './visit'
 type Version=Answer & {style:Style,previousPhoto?:boolean}
 type Turn={
   question:string,selection?:Selection,part?:Part|null,versions:Version[],active:number,automatic:boolean,
-  serverTurn?:string,failed?:{message:string,style:Style}
+  serverTurn?:string,pendingStyle?:Style,failed?:{message:string,style:Style}
 }
 type Attempt={turn:Turn,style:Style,rewrite:boolean}
 // Only the open guide holds this draft. Never carry a visitor image, preview or box across uploads.
@@ -27,7 +27,8 @@ const comparing=props.items.length>1
 const item=props.items[0]
 const token=ref(props.visitId||'')
 const turns=ref<Turn[]>([]),sending=ref(false)
-const transcript=ref<HTMLElement>(),pendingVersion=ref<Version>()
+const transcript=ref<HTMLElement>()
+const rewriteNotice=ref<HTMLElement[]>([])
 const expired=shallowRef<Attempt>(),retryDraft=shallowRef<Turn>()
 const recovery=shallowRef(props.draft)
 const question=ref(props.draft?.nextQuestion||props.draft?.question||'')
@@ -50,6 +51,19 @@ function bottom(force=false){
   // Don't pull a visitor back down while they're reading earlier answers.
   if(!pane||(!force&&pane.scrollHeight-pane.clientHeight-pane.scrollTop>52))return
   nextTick(()=>{pane.scrollTop=pane.scrollHeight})
+}
+function revealRewrite(){
+  // Only one turn can be pending. Leave readers who moved away from it in place.
+  const pane=transcript.value,notice=rewriteNotice.value[0]
+  const row=notice?.parentElement
+  if(!pane||!row)return
+  const view=pane.getBoundingClientRect(),marker=notice.getBoundingClientRect()
+  if(marker.bottom<=view.top||marker.top>=view.bottom)return
+  nextTick(()=>{
+    // A short replacement can end above the viewport without native scroll anchoring.
+    const bubble=row.querySelector('.bubble')
+    if(bubble)pane.scrollTop+=Math.min(0,bubble.getBoundingClientRect().top-view.top-14)
+  })
 }
 
 const choosing=shallowRef<Turn>()
@@ -116,12 +130,13 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
   const q=turn.question
   turn.failed=undefined
   const version:Version={question:q,text:'',sources:[],passages:[],error:'',style}
-  if(rewrite)pendingVersion.value=version
+  if(rewrite)turn.pendingStyle=style
   else turn.versions[turn.active]=version
-  const answer=pendingVersion.value||current(turn)
+  const answer=rewrite?version:current(turn)
+  const follow=!rewrite&&turn===turns.value.at(-1)?bottom:undefined
   sending.value=true
   emit('busy',true)
-  bottom(true)
+  follow?.(true)
   try{
     if(!token.value){
       if(props.photo)throw new ApiError(410,'请重新识别照片。')
@@ -130,10 +145,14 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
       token.value=(await r.json()).id
     }
     await ask({id:token.value,chat_mode:chatMode,artifact_id:item.id,part_id:turn.part?.id??null,question:q,style,region:turn.selection?.region,
-               rewrite_of:rewrite?turn.serverTurn:undefined},answer,signal,bottom)
+               rewrite_of:rewrite?turn.serverTurn:undefined},answer,signal,follow)
     if(signal.aborted)return
     turn.serverTurn=answer.turn_id
-    if(rewrite){turn.versions.push(answer);turn.active=turn.versions.length-1}
+    if(rewrite){
+      turn.versions.push(answer)
+      turn.active=turn.versions.length-1
+      revealRewrite()
+    }
     else if(!turn.automatic)s.questions++
   }catch(e){
     if(signal.aborted)return
@@ -150,7 +169,7 @@ async function send(turn:Turn,style:Style,rewrite:boolean){
         retryDraft.value=turn
       }
     }
-  }finally{pendingVersion.value=undefined;sending.value=false;emit('busy',false);bottom()}
+  }finally{turn.pendingStyle=undefined;sending.value=false;emit('busy',false);follow?.()}
 }
 function retryExpired(){
   if(!expired.value)return
@@ -225,6 +244,7 @@ onUnmounted(()=>{
           </Button>
         </div>
       </div>
+      <div v-if="a.pendingStyle" ref="rewriteNotice" class="working"><Spinner :size="16"/>正在用{{a.pendingStyle}}风格改讲…</div>
       <div v-if="a.failed" class="error" role="alert">{{a.failed.message}} <Button variant="link" :disabled="sending||!!expired" @click="send(a,a.failed.style,true)">重试改讲</Button></div>
       <div v-if="current(a).sources.length" class="references">
         <details><summary>查阅依据 · {{current(a).passages.length}} 段</summary>
@@ -232,7 +252,6 @@ onUnmounted(()=>{
         <a v-for="v in current(a).sources" :key="v.url" class="external" :href="v.url" target="_blank" rel="noreferrer">{{v.title}}<ExternalLink :size="12"/></a>
       </div>
     </div>
-    <div class="working" v-if="pendingVersion"><Spinner :size="16"/>正在用{{pendingVersion.style}}风格改讲…</div>
   </div>
   <div v-if="expired" class="expired">
     <p role="alert">导览会话已过期。{{photo?'请重新识别照片。':'新会话将按原问题'+(expired.turn.selection?'和原选区':'')+'重新生成讲解。'}}</p>

@@ -49,7 +49,7 @@ export async function checked(path:string, init:RequestInit={}){
 export function post(body:unknown,signal?:AbortSignal){
   return {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}
 }
-export async function ask(body:unknown, answer:Answer, signal:AbortSignal, onProgress:()=>void) {
+export async function ask(body:unknown, answer:Answer, signal:AbortSignal, onProgress?:()=>void) {
   const r=await checked('chat',post(body,signal))
   const reader=r.body!.pipeThrough(new TextDecoderStream()).getReader()
   let buf=''
@@ -65,13 +65,15 @@ export async function ask(body:unknown, answer:Answer, signal:AbortSignal, onPro
         const obj=JSON.parse(payload.slice(6))
         if(event==='event: error') throw Error(obj.message)
         if(event==='event: delta') answer.text+=obj.text
-        if(event==='event: done'){
+        const complete=event==='event: done'
+        if(complete){
           answer.turn_id=obj.turn_id
           answer.sources=obj.sources
           answer.passages=obj.passages
-          return
         }
-        onProgress()
+        // Notify before Vue renders the last chunk's controls and references.
+        onProgress?.()
+        if(complete)return
       }
     }
     throw Error('讲解连接中断，请重新提问。')

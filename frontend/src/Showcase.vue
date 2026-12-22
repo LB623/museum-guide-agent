@@ -279,7 +279,7 @@ function swipe(e:TouchEvent){
 }
 @container site (width <= max(42rem,min(96svh,70rem))){
   .hero{
-    --side:min(85cqw,43svh,25rem,max(12rem,var(--available) - 14rem));
+    --side:min(85cqw,43svh,25rem,max(var(--min-art,12rem),var(--available) - 14rem));
     --top-gap:clamp(.25rem,2svh,1.75rem);
     --stage-height:max(var(--available),var(--side) + 13.5rem);
     --horizon:calc(var(--bar-height) + var(--top-gap) + var(--side) + 2rem);
