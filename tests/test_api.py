@@ -702,6 +702,10 @@ async def test_two_image_fallback_never_replays_a_partial_answer(client, models,
 @pytest.mark.parametrize("question,answer", [
     ("讲讲它的来历", "甲器 dates to the Song dynasty."),
     ("它有多高？", "甲器 (甲器别称) — Body height (器身高): 5 cm."),
+    ("上口最大径是多少？", "甲器 — Maximum rim diameter [上口最大径]: 44.4 cm."),
+    ("上口最大径是多少？", "甲器 — 上口最大径 (maximum rim diameter): 44.4 cm."),
+    ("它有多高？", "The Four-Handled Pottery Jar (甲器) stands 5 cm tall."),
+    ("它有多高？", "甲器 — Height: 5 cm. Source: 中国国家博物馆。"),
 ])
 async def test_english_guide_answers_a_chinese_question_in_one_call(client, models, monkeypatch, question, answer):
     token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
@@ -726,6 +730,11 @@ async def test_english_guide_answers_a_chinese_question_in_one_call(client, mode
     ("甲器是宋代的陶罐。", "This is a pottery jar from the Song dynasty."),
     ("甲器的高度是 5 cm，属于宋代陶器。", "This Song dynasty pottery jar is 5 cm tall."),
     ("甲器（Pottery Jar）来自宋代。", "This pottery jar dates to the Song dynasty."),
+    ("甲器（Four-Handled Pottery Jar）属宋代。", "This jar dates to the Song dynasty."),
+    ("Four-Handled Pottery Jar（甲器）属宋代。", "This jar dates to the Song dynasty."),
+    ("甲器属 Song dynasty。", "It dates to the Song dynasty."),
+    ("甲器别称 (four-handled pottery jar) 高 5 cm。", "This jar is 5 cm tall."),
+    ("甲器高 5 cm（50 mm）。", "The height is 5 cm (50 mm)."),
     ("甲器属于 Song dynasty。", "It dates to the Song dynasty."),
 ])
 async def test_english_guide_corrects_only_the_draft_before_publishing(client, models, monkeypatch, draft, english):
@@ -755,6 +764,22 @@ async def test_english_guide_corrects_only_the_draft_before_publishing(client, m
     assert len(visit.turns) == 2 and len(visit.history) == 4
     assert visit.history[-1]["content"] == result[0][1]["text"]
     assert result[-1][1]["passages"][0]["text"] == "甲器资料"
+
+
+async def test_english_translation_with_only_an_english_name_is_not_published(client, models, monkeypatch):
+    main.app.state.records["a"].name = "四羊青铜方尊"
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+
+    async def provider(messages):
+        models.messages.append(messages)
+        yield "四羊青铜方尊属商代。" if len(models.messages) == 1 else "四羊青铜方尊（Four-Ram Square Zun）属商代。"
+
+    monkeypatch.setattr(cloud, "stream_chat", provider)
+    result = events(await ask(client, token, "a", "它是什么朝代的？", style="英文"))
+    assert [kind for kind, _ in result] == ["error"] and result[0][1]["code"] == "chat_language"
+    assert len(models.messages) == 2
+    visit = main.app.state.visits.items[token]
+    assert not visit.turns and not visit.history
 
 
 @pytest.mark.parametrize("draft,translation", [

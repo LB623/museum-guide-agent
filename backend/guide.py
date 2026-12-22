@@ -297,14 +297,21 @@ async def _stream(instruction, history, question, images):
 
 
 def _looks_english(text: str, records: list[Artifact]) -> bool:
-    # Exclude names and original labels such as "Body height (器身高)".
+    # An English gloss after a Chinese object name is not the explanation.
+    text = text.replace(MUSEUM, " ")
+    gloss = r"\s*[(（\[【]\s*[A-Za-z][A-Za-z0-9 .,'’–-]*[)）\]】]"
     for a in records:
         for name in sorted([a.name, *a.aliases], key=len, reverse=True):
-            text = text.replace(name, " ")
-    text = re.sub(r"(?<=[A-Za-z])\s*[(（][\u3400-\u9fff]+[)）]", " ", text)
-    # Count words, not letters: long English names or units can occur in Chinese prose.
+            text = re.sub(re.escape(name) + f"(?:{gloss})?", " ", text)
+    # A measurement can read "Height [高]" or "高 (Height): 5 cm".
+    text = re.sub(r"(?<=[A-Za-z])\s*[(（\[【]\s*[\u3400-\u9fff]+\s*[)）\]】]", " ", text)
+    text = re.sub(r"[\u3400-\u9fff]+(?=" + gloss + r"\s*[:：]\s*\d)", " ", text)
+    text = re.sub(r"(?<=\d)\s*(?:mm|cm|kg)(?![A-Za-z])", " ", text, flags=re.I)
     words = re.findall(r"[A-Za-z]{2,}", text)
     han = re.findall(r"[\u3400-\u9fff]", text)
+    if han:
+        # Capitalized names such as "Four-Ram Square Zun" can occur in Chinese prose.
+        words = [word for word in words if word.islower()]
     return len(words) > len(han)
 
 
