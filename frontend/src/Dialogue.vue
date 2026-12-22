@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import {Button} from '@/components/ui/button'
+import {Input} from '@/components/ui/input'
+import {NativeSelect} from '@/components/ui/native-select'
+import {Spinner} from '@/components/ui/spinner'
 import {computed,nextTick,onUnmounted,ref,shallowRef} from 'vue'
-import {ArrowUp,ExternalLink,ImagePlus,LoaderCircle,MessagesSquare,Sparkles} from 'lucide-vue-next'
+import {ArrowUp,ArrowUpRight,ExternalLink,ImagePlus,MessagesSquare,Sparkles} from '@lucide/vue'
 import {checked,post,ask,ApiError,useGallery,type Answer,type Detail,type Part,type Selection} from './store'
 import {useVisit,styles,promptFor,type Style} from './visit'
 
@@ -132,18 +136,18 @@ onUnmounted(()=>{
 })
 </script>
 <template>
-<section class="conversation">
+<section class="conversation" tabindex="-1" :aria-label="comparing?'对比讲解':online?'智能讲解员':'馆藏问答'">
   <div class="talk-title flex items-center justify-between gap-2">
-    <span class="flex items-center gap-2"><Sparkles :size="18"/>{{comparing?'对比讲解':online?'智能讲解员':'馆藏问答'}}</span>
-    <label v-if="online" class="muted flex items-center gap-2">讲解风格<select class="field" v-model="s.style" :disabled="sending||!!expired" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></select></label>
-    <button v-if="!comparing" class="link jump" @click="emit('back')">返回档案 <ArrowUp :size="14"/></button>
+    <span class="flex items-center gap-2"><Sparkles v-if="online" :size="20"/><MessagesSquare v-else :size="20"/>{{comparing?'对比讲解':online?'智能讲解员':'馆藏问答'}}</span>
+    <label v-if="online" class="muted flex items-center gap-2">讲解风格<NativeSelect v-model="s.style" :disabled="sending||!!expired" aria-label="讲解风格"><option v-for="k in styles" :key="k">{{k}}</option></NativeSelect></label>
+    <Button variant="link" v-if="!comparing" class="jump" @click="emit('back')">返回档案 <ArrowUp :size="14"/></Button>
   </div>
   <div class="transcript" ref="transcript" aria-live="polite">
     <div v-if="photo&&!expired&&(!selection||selection.region.image_id==='visitor')" class="photo-context flex gap-3 items-center"><img :src="photo" alt="本次导览照片">{{online?'本次讲解将结合你的照片':'本次匹配 · '+item.name}}</div>
     <p class="muted mb-3" v-if="!online&&(comparing||selection)">圈选和对比问答需先在设置中配置 DeepSeek。</p>
-    <div class="bubble">{{comparing?'只对比当前所选文物，可逐件核对依据。':'想了解'+(part?.name||item.name)+'的哪些细节？'}}</div>
+    <p class="intro-question">{{comparing?'只对比当前所选文物，可逐件核对依据。':'想了解'+(part?.name||item.name)+'的哪些细节？'}}</p>
     <div class="prompts" v-if="!turns.length&&!expired&&!recovery">
-      <button v-for="p in prompts" :key="p" @click="start(p,comparing&&p==='总结异同')" :disabled="blank">{{p}} <ArrowUp :size="14"/></button>
+      <Button variant="plain" v-for="p in prompts" :key="p" @click="start(p,comparing&&p==='总结异同')" :disabled="blank">{{p}} <ArrowUpRight :size="17"/></Button>
     </div>
     <div class="turn" v-for="(a,n) in turns" :key="n">
       <div class="query">
@@ -156,44 +160,44 @@ onUnmounted(()=>{
         {{a.question}}
       </div>
       <div v-if="current(a).text" class="bubble">{{current(a).text}}</div>
-      <div v-else-if="!current(a).error&&!expired" class="working"><LoaderCircle class="animate-spin" :size="16"/>正在查阅馆藏资料…</div>
-      <div v-if="current(a).error" class="error">{{current(a).error}} <button v-if="!sending&&!expired" class="link" @click="retry(a)">重试</button></div>
+      <div v-else-if="!current(a).error&&!expired" class="working"><Spinner :size="16"/>正在查阅馆藏资料…</div>
+      <div v-if="current(a).error" class="error">{{current(a).error}} <Button variant="link" v-if="!sending&&!expired" @click="retry(a)">重试</Button></div>
       <div v-if="current(a).turn_id&&online" class="flex items-center flex-wrap gap-2 mt-2">
-        <button v-for="(v,j) in a.versions" :key="j" :disabled="sending" :aria-pressed="a.active===j" class="version" @click="a.active=j">{{j===0?'原答 · ':''}}{{v.style}}</button>
-        <label v-if="!expired" class="link">换个讲法<select class="version" aria-label="换个讲法" :disabled="sending" :value="''" @change="e=>{const el=e.target as HTMLSelectElement;s.style=el.value as Style;el.value='';send(a,s.style,true)}">
+        <Button variant="plain" v-for="(v,j) in a.versions" :key="j" :disabled="sending" :aria-pressed="a.active===j" class="version" @click="a.active=j">{{j===0?'原答 · ':''}}{{v.style}}</Button>
+        <label v-if="!expired" class="link">换个讲法<NativeSelect variant="inline" class="version" aria-label="换个讲法" :disabled="sending" @pick="s.style=$event as Style;send(a,s.style,true)">
           <option disabled value="">选择风格</option><option v-for="k in styles" :key="k">{{k}}</option>
-        </select></label>
+        </NativeSelect></label>
       </div>
-      <div v-if="a.failed" class="error" role="alert">{{a.failed.message}} <button class="link" :disabled="sending||!!expired" @click="send(a,a.failed.style,true)">重试改讲</button></div>
+      <div v-if="a.failed" class="error" role="alert">{{a.failed.message}} <Button variant="link" :disabled="sending||!!expired" @click="send(a,a.failed.style,true)">重试改讲</Button></div>
       <div v-if="current(a).sources.length" class="references">
         <details><summary>查阅依据 · {{current(a).passages.length}} 段</summary>
           <blockquote v-for="(p,j) in current(a).passages" :key="j"><strong v-if="p.artifact_name">{{p.artifact_name}}　</strong>{{p.text}} <a class="underline" target="_blank" rel="noreferrer" :href="p.url">原文</a></blockquote></details>
         <a v-for="v in current(a).sources" :key="v.url" class="external" :href="v.url" target="_blank" rel="noreferrer">{{v.title}}<ExternalLink :size="12"/></a>
       </div>
     </div>
-    <div class="working" v-if="pendingVersion"><LoaderCircle class="animate-spin" :size="16"/>正在用{{pendingVersion.style}}风格改讲…</div>
+    <div class="working" v-if="pendingVersion"><Spinner :size="16"/>正在用{{pendingVersion.style}}风格改讲…</div>
   </div>
   <div v-if="expired" class="expired">
     <p role="alert">导览会话已过期。{{photo?'请重新识别照片。':'新会话将按原问题'+(expired.turn.selection?'和原选区':'')+'重新生成讲解。'}}</p>
     <p>问题草稿　{{expired.turn.question}} · {{expired.style}}</p>
-    <button class="btn primary" @click="retryExpired"><ImagePlus v-if="photo" :size="18"/>{{photo?'重新选择照片':'新建会话并重试'}}</button>
+    <Button @click="retryExpired"><ImagePlus v-if="photo" :size="18"/>{{photo?'重新选择照片':'新建会话并重试'}}</Button>
   </div>
   <form v-else @submit.prevent="submit">
     <div v-if="recovery" class="notice mb-2">
       <div>已恢复{{recovery.versions.length?'改讲':'问题'}}草稿 · {{recovery.style}}</div>
       <div v-if="needsBox" role="status">请在{{recovery.imageId==='visitor'?'新照片':'原馆藏参考图'}}上重新圈选后发送。</div>
       <details v-if="recovery.versions.length"><summary>查看上次回答</summary>{{recovery.versions[recovery.active].text}}</details>
-      <button v-if="!restoring" type="button" class="link" :disabled="needsBox||sending" @click="resumePhoto">继续提问「{{recovery.question}}」</button>
-      <button type="button" class="link" :disabled="sending" @click="recovery=undefined">作为新问题提问</button>
+      <Button variant="link" v-if="!restoring" type="button" :disabled="needsBox||sending" @click="resumePhoto">继续提问「{{recovery.question}}」</Button>
+      <Button variant="link" type="button" :disabled="sending" @click="recovery=undefined">作为新问题提问</Button>
     </div>
     <div v-if="selection" class="flex items-center gap-3 mb-2">
       <img :src="selection.preview" alt="局部预览" class="rounded max-w-18 max-h-14">
-      <button type="button" class="small-btn" :disabled="sending" @click="restoring&&question.trim()==='讲讲这里'?resumePhoto():start('讲讲这里')">讲讲这里</button>
+      <Button variant="outline" size="sm" type="button" :disabled="sending" @click="restoring&&question.trim()==='讲讲这里'?resumePhoto():start('讲讲这里')">讲讲这里</Button>
     </div>
     <div v-if="!comparing" class="talk-focus">正在询问 · {{selection?.caption||part?.name||item.name}}</div>
     <div class="composer flex items-center gap-3">
-      <MessagesSquare :size="19"/><input maxlength="500" :placeholder="blank?'请先框选或取消圈选':comparing?'想比较什么？':'关于这件文物，问点什么…'" v-model="question" @input="retryDraft=undefined" aria-label="向讲解员提问" class="flex-1 min-w-0">
-      <button :disabled="!canSubmit" aria-label="发送"><ArrowUp :size="18"/></button>
+      <Input variant="inline" maxlength="500" :placeholder="blank?'请先框选或取消圈选':comparing?'想比较什么？':'关于这件文物，问点什么…'" v-model="question" @input="retryDraft=undefined" aria-label="向讲解员提问" class="flex-1 min-w-0"/>
+      <Button type="submit" size="icon" :disabled="!canSubmit" aria-label="发送"><ArrowUp :size="20"/></Button>
     </div>
     <p v-if="online">提问及相关资料{{selection?'、整图与选区':photo?'及实拍图':''}}将发往 {{provider}} · AI 讲解仅供参考</p>
     <p v-else>{{comparing||selection?'圈选和对比问答需要 DeepSeek':'本机检索 · 回答来自本件文物的档案和部位讲解'}}</p>
@@ -201,9 +205,9 @@ onUnmounted(()=>{
 </section>
 </template>
 <style scoped>
-.version{font-size:12px;border-radius:5px;border:1px solid #c8d2c9;background:#ffffffa1;color:#37574c;padding:3px 6px}
-.version[aria-pressed=true]{color:white;background:var(--pine)}
-.talk-title .field{min-height:32px;padding:0 5px;max-width:112px}
+.version{font-size:.8125rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--pine);min-height:34px;padding:4px 9px}
+.version[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:transparent;font-weight:600}
+.talk-title .field{min-height:36px;max-width:8rem}
 .talk-title{flex-wrap:wrap}
-@media(max-width:470px){.talk-title{font-size:14px}.talk-title .muted{font-size:12px}}
+@media(pointer:coarse){.version,.talk-title .field{min-height:44px}}
 </style>

@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Bind shadcn's semantic palette to the gallery's light and dark themes. */
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-hover: color-mix(in srgb, var(--accent), var(--surface) 11%);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--soft);
+  --color-secondary-foreground: var(--pine);
+  --color-muted: var(--soft);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--soft);
+  --color-accent-foreground: var(--pine);
+  --color-destructive: var(--heart);
+  --color-destructive-foreground: var(--on-accent);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--pine);
+}
+
+@layer components {
+  .field {
+    min-height: 2.75rem;
+    padding: .38rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    color: var(--ink);
+    background: var(--surface);
+    font-size: .9rem;
+    text-overflow: ellipsis;
+  }
+}
+
+.link, .external {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pine);
+  font-size: .875rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.link:hover, .external:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.small-btn:hover:enabled {
+  border-color: color-mix(in srgb, var(--pine) 45%, var(--line));
+}
+.small-btn[aria-pressed=true]:hover:enabled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+@container site (max-width:45rem) {
+  .small-btn { min-height: 2.65rem }
+  .field { font-size: 1rem }
+}
