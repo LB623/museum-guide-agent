@@ -11,7 +11,10 @@ test('featured artwork and archive stay in sync after quick keyboard navigation'
   await next.focus()
   for(const key of ['ArrowRight','ArrowRight','ArrowLeft'])await page.keyboard.press(key)
   await expect(page.locator('.hero h1')).toHaveText(['鹰形陶鼎'])
-  await expect(page.locator('.art img')).toHaveAttribute('data-id',ids.eagle)
+  // The outgoing image can outlive its title during the crossfade.
+  const artwork=page.locator('.art img')
+  await expect(artwork).toHaveCount(1)
+  await expect(artwork).toHaveAttribute('data-id',ids.eagle)
   await page.getByRole('button',{name:'查看档案',exact:true}).click()
   await expect(page.locator('.facts > h2')).toHaveText('鹰形陶鼎')
   await page.keyboard.press('Escape')
