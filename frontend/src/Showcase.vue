@@ -71,7 +71,7 @@ function swipe(e:TouchEvent){
         <Button variant="plain" class="art" @click="emit('open',selected)" :aria-label="'查看'+selected.name">
           <Transition name="reveal" appear>
             <span class="relic" :key="selected.id">
-              <img :data-id="selected.id" :src="selected.cover" alt="" draggable="false" fetchpriority="high" @load="($event.target as HTMLImageElement).classList.add('ready')">
+              <img :data-id="selected.id" :src="selected.preview" :srcset="selected.preview+' 420w, '+selected.stage+' 960w'" sizes="(max-width: 640px) 82vw, 720px" alt="" draggable="false" fetchpriority="high" @load="($event.target as HTMLImageElement).classList.add('ready')">
             </span>
           </Transition>
         </Button>

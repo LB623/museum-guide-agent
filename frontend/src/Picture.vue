@@ -4,8 +4,8 @@ import {computed, nextTick, onMounted, onUnmounted, ref, watch} from 'vue'
 import {ChevronLeft, ChevronRight, Crop, Maximize2, Minimize2, X, ExternalLink, ScanLine} from '@lucide/vue'
 import type {Detail, Part, Selection} from './store'
 
-const props=defineProps<{item:Detail, photo:string, selection?:Selection,part:Part|null}>()
-const emit=defineEmits<{select:[selection?:Selection],drawing:[enabled:boolean],part:[value:Part|null]}>()
+const props=defineProps<{item:Detail, photo:string,online:boolean,sharePhoto:boolean, selection?:Selection,part:Part|null}>()
+const emit=defineEmits<{visitor:[value:boolean],select:[selection?:Selection],drawing:[enabled:boolean],part:[value:Part|null]}>()
 const chosen=ref(props.part?.id??props.item.images[0].id)
 const image=ref<HTMLImageElement>()
 const area=ref<HTMLElement>(),zoom=ref<HTMLButtonElement>(),angles=ref<HTMLElement>()
@@ -117,7 +117,9 @@ watch(expanded,async opened=>{
   ],{duration:opened?420:300,easing:getComputedStyle(el).getPropertyValue('--ease').trim()})
 })
 watch(editing,v=>{if(v)finishZoom();emit('drawing',v)})
+watch(()=>props.sharePhoto,allowed=>{if(!allowed&&chosen.value==='visitor')cancel()})
 watch(chosen,()=>{
+  emit('visitor',chosen.value==='visitor')
   cancel()
   expanded.value=locating.value=false
   emit('part',current.value.part)
@@ -217,13 +219,14 @@ function select(r:Rect){
   <div class="image-links flex flex-wrap items-center gap-2">
     <a v-if="current.source" class="caption" :href="current.source" target="_blank" rel="noopener noreferrer"><span>{{part?crop?'同件原图裁剪':'独立实物特写':'国博实物图'}} · </span>查看原图 <ExternalLink :size="12"/></a>
     <Button variant="link" v-if="crop" :aria-pressed="locating" @click="cancel();locating=!locating"><ScanLine :size="16"/>{{locating?'返回局部':'在原图中定位'}}</Button>
-    <Button variant="outline" size="sm" v-if="!locating" :aria-pressed="editing" @click="editing?cancel():edit()">
+    <Button variant="outline" size="sm" v-if="!locating&&online&&(chosen!=='visitor'||sharePhoto)" :aria-pressed="editing" @click="editing?cancel():edit()">
       <X v-if="editing" :size="15"/><Crop v-else :size="15"/>{{editing?'取消圈选':'圈选提问'}}
     </Button>
     <Button variant="outline" size="sm" v-if="selection||anchor" @click="clear();edit()">重画</Button>
-    <Button variant="outline" size="sm" v-for="h in hotspots" :key="h.id" @click="highlight(h)">{{h.name==='羊首与卷角'?'卷角羊头':h.name}}</Button>
+    <Button variant="outline" size="sm" v-for="h in hotspots" :key="h.id" @click="online?highlight(h):chosen=h.id">{{h.name==='羊首与卷角'?'卷角羊头':h.name}}</Button>
     <Button variant="outline" size="sm" v-if="expanded" @click="expanded=false">{{selection?'带选区提问':'返回讲解'}}</Button>
   </div>
+  <p v-if="!online" class="crop-info">本机可切换下方部位阅读档案，圈选提问需启用 DeepSeek。</p>
   <p v-if="locating&&crop" class="crop-info">原图上的裁剪范围（像素）　左上 ({{crop[0]}}, {{crop[1]}})　右下 ({{crop[2]}}, {{crop[3]}})</p>
   <p v-if="editing" role="status" class="crop-info">{{feedback||(selection?'拖动选框调整位置，或在框外重新选择。':anchor?'再选一个对角，完成圈选。':'拖动或点选两个对角。也可用方向键移动，回车确认。')}}</p>
   <div class="angle-strip" v-if="!expanded">

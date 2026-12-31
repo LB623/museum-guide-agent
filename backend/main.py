@@ -1,18 +1,22 @@
-from contextlib import asynccontextmanager, suppress
+from contextlib import aclosing, asynccontextmanager, suppress
+from functools import lru_cache
+from io import BytesIO
+from time import monotonic
 import asyncio
 import json
 import logging
 import re
 
 from fastapi import FastAPI, Form, HTTPException, UploadFile, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from PIL import Image, ImageOps
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import DATA, ROOT, CATALOG_VERSION, MUSEUM, cloud, is_demo
 from .catalog import read_catalog
-from .guide import Question, Visits, guide, housekeeping, souvenir
+from .guide import Question, Visit, Visits, guide, housekeeping, packet, souvenir
 from .image_build import ImageBuild
 from .index import Index, AMBIGUOUS, IMAGES, TEXTS, decide
 from .local import LocalIndex
@@ -147,7 +151,31 @@ def _examples():
 
 @app.get("/api/examples")
 def examples():
-    return [{"path": "/api/examples/" + path.name, **row} for path, row in _examples()]
+    return [{"path": "/api/examples/" + path.name, "preview": "/api/previews/examples/" + path.name, **row}
+            for path, row in _examples()]
+
+
+@lru_cache(maxsize=96)
+def _preview(path, modified, side):
+    with Image.open(path) as image:
+        image.thumbnail((side, side))
+        output = BytesIO()
+        ImageOps.exif_transpose(image).convert("RGB").save(output, "WEBP", quality=78)
+        return output.getvalue()
+
+
+@app.get("/api/previews/{group}/{filename}")
+def preview(group: str, filename: str):
+    path = None
+    if group in ("gallery", "stage") and "nmc/" + filename in app.state.gallery:
+        path = DATA / "nmc" / filename
+    elif group == "examples":
+        path = next((p for p, _ in _examples() if p.name == filename), None)
+    if not path or not path.is_file():
+        raise HTTPException(404, "没有这个预览。")
+    return Response(_preview(path, path.stat().st_mtime_ns, 960 if group == "stage" else 420),
+                    media_type="image/webp",
+                    headers={"Cache-Control": "private, max-age=3600"})
 
 
 @app.get("/api/examples/{filename}")
@@ -237,7 +265,7 @@ def _candidate(key, part_id):
 
 
 @app.post("/api/recognitions")
-async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
+async def recognize(file: UploadFile, allow_cloud: bool = Form(False)):
     content = await file.read(MAX_FILE + 1)
     if len(content) > MAX_FILE:
         raise HTTPException(413, "照片大小不能超过 10 MB。")
@@ -282,14 +310,15 @@ async def recognize(file: UploadFile, allow_cloud: bool = Form(True)):
                 number, use_detail = await cloud.choose_artifact(photo, refs)
                 if number:
                     winner = keys[number - 1]
-                    # A visual vote cannot establish provenance for a lookalike.
-                    if winner in AMBIGUOUS or semantic_only:
-                        keys = [winner]
+                    if not use_detail:
+                        parts[winner] = None
+                    # A second visual opinion may reorder vector suggestions,
+                    # but cannot override the retrieval gate or establish provenance.
+                    if engine == "qwen" or winner in AMBIGUOUS or semantic_only:
+                        keys = [winner, *(k for k in keys if k != winner)]
                         notice = "Qwen 推荐了相似藏品，请核对展签、馆别和照片后再确认。"
                     else:
                         selected = winner
-                        if not use_detail:
-                            parts[selected] = None
                         notice = "Qwen 已比对实物照片和馆藏参考图。"
                 else:
                     # A completed negative comparison is not a service outage.
@@ -356,6 +385,41 @@ def _views(visit, artifact, region):
         raise HTTPException(422, str(exc)) from None
 
 
+CHAT_SECONDS = 60
+
+
+class _GuideResponse(StreamingResponse):
+    def __init__(self, visit: Visit, stream):
+        self.visit = visit
+        super().__init__(stream, media_type="text/event-stream",
+                         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    async def __call__(self, scope, receive, send):
+        # Disconnects can happen before iteration starts or while sending a yielded event.
+        try:
+            async with aclosing(self.body_iterator):
+                await super().__call__(scope, receive, send)
+        finally:
+            self.visit.busy = False
+            self.visit.touched = monotonic()
+
+
+async def _timed_guide(stream, deadline):
+    # Bound the whole turn, including retrieval, retries and any translation.
+    # Never leave the caller's ASGI send inside our cancellation scope.
+    async with aclosing(stream):
+        while True:
+            try:
+                async with asyncio.timeout_at(deadline):
+                    event = await anext(stream)
+            except StopAsyncIteration:
+                return
+            except TimeoutError:
+                yield packet("error", code="chat_timeout", message="本轮讲解超时，请重试。")
+                return
+            yield event
+
+
 @app.post("/api/chat")
 async def chat(body: Question):
     item = app.state.visits.get(body.id)
@@ -375,19 +439,29 @@ async def chat(body: Question):
         raise HTTPException(503, "对比问答、圈选与换讲法需要 DeepSeek，请配置后重新打开档案。")
     if not local and not cloud.configured()["chat"]:
         raise HTTPException(503, "DeepSeek 已停用，请刷新页面后重新提问。")
+    region = original.region if original else body.region
+    use_photo = original.use_photo if original else body.use_photo
+    if (original and original.use_photo and not body.use_photo) or (
+            region and region.image_id == "visitor" and not use_photo):
+        raise HTTPException(409, "请先允许本轮讲解使用实拍图，或选择馆藏参考图。")
+    deadline = asyncio.get_running_loop().time() + CHAT_SECONDS
     item.busy = True
     try:
-        region = original.region if original else body.region
-        images = [] if local else await asyncio.to_thread(_views, item, records[0], region)
+        images = []
+        if not local and (region or (item.photo and use_photo)):
+            async with asyncio.timeout_at(deadline):
+                images = await asyncio.to_thread(_views, item, records[0], region)
+    except TimeoutError:
+        item.busy = False
+        raise HTTPException(504, "准备讲解图片超时，请重试。") from None
     except (Exception, asyncio.CancelledError):
         item.busy = False
         raise
     item.chat_mode = body.chat_mode
     if not original and "part_id" in body.model_fields_set:
         item.parts[item.selected] = body.part_id
-    return StreamingResponse(guide(item, body, records, app.state.index, original, images),
-                             media_type="text/event-stream",
-                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+    stream = guide(item, body, records, app.state.index, original, images)
+    return _GuideResponse(item, _timed_guide(stream, deadline))
 
 
 app.mount("/nmc", StaticFiles(directory=DATA / "nmc", check_dir=False), name="nmc")

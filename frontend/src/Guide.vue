@@ -11,10 +11,11 @@ import {useVisit} from './visit'
 const t=useVisit(),s=t.state
 const selection=ref<Selection>(),drawing=ref(false),sending=ref(false)
 const draft=shallowRef<PhotoDraft>()
+const photoExpired=ref(false)
 const props=defineProps<{initial?:Card}>()
 const emit=defineEmits(['close','browse'])
 const gallery=useGallery()
-type Example={name:string,path:string,url:string,license:string,description:string,credit:string}
+type Example={name:string,path:string,preview:string,url:string,license:string,description:string,credit:string}
 const examples=ref<Example[]>([])
 const loadingSample=ref('')
 let sampleRequest:AbortController|undefined
@@ -29,7 +30,12 @@ function jump(target:HTMLElement|undefined,block:ScrollLogicalPosition){
 }
 function jumpToChat(){jump(chat.value?.$el,'end')}
 const usesChat=computed(()=>gallery.status?.configured.chat)
-const cloudPhoto=computed(()=>!!gallery.status?.configured.embedding)
+const localOnly=ref(false),online=ref(false),visitor=ref(false),sharePhoto=ref(false)
+const cloudPhoto=computed(()=>!localOnly.value&&!!gallery.status?.configured.embedding)
+function chooseSource(isVisitor:boolean){
+  visitor.value=isVisitor
+  sharePhoto.value=false
+}
 const engineLabel=computed(()=>(result.value?.engine==='qwen'?'百炼 Qwen 识图':'本机识图')+
   (result.value?.adjudicated?' · 已尝试 Qwen3-VL-Plus 比对':''))
 const match=computed(()=>result.value?.status==='matched'?result.value.candidates[0]:undefined)
@@ -56,11 +62,12 @@ function clearVisit(){
   if(photo.value) URL.revokeObjectURL(photo.value)
   file.value=undefined
   photo.value=''
+  chooseSource(false)
 }
 function recoverPhoto(pending:PhotoDraft){
   clearVisit()
   draft.value=pending
-  error.value='照片已过期。请重新识别同一件文物，继续上次的问题。'
+  photoExpired.value=true
 }
 onUnmounted(()=>{controller.abort(); clearVisit()})
 onMounted(async()=>{
@@ -165,7 +172,10 @@ async function confirmChoice(card:Candidate,focus:Part|null){
     result.value={...pending,status:'matched',notice:'已由你确认。',candidates:[{...card,part:focus}]}
     await view(card)
   }catch(e){
-    if(e instanceof ApiError&&(e.status===410||e.status===409)){
+    if(e instanceof ApiError&&e.status===410){
+      clearVisit()
+      error.value='本次确认已过期，照片已释放。请选择照片后重新识别。'
+    }else if(e instanceof ApiError&&e.status===409){
       releaseSession()
       error.value='本次确认已失效，请用这张照片重新识别。'
     }else error.value=(e as Error).message
@@ -178,6 +188,7 @@ async function view(card:Card){
     const detail:Detail=await (await checked('artifacts/'+card.id,{signal})).json()
     if(signal.aborted)return
     if(draft.value?.artifactId!==detail.id)draft.value=undefined
+    online.value=!localOnly.value&&!!usesChat.value
     data.value=detail
     part.value=detail.parts.find(p=>p.id===match.value?.part?.id)??null
     t.viewed(detail.id)
@@ -190,6 +201,11 @@ async function view(card:Card){
   <template v-if="opening">
     <div v-if="error" class="empty">{{error}}<Button @click="view(opening)">重试</Button></div>
     <div v-else class="empty" role="status"><Spinner/>正在打开档案</div>
+  </template>
+  <template v-else-if="photoExpired&&draft">
+    <p class="notice" role="alert">照片已过期。请重新识别同一件文物，继续上次的问题。</p>
+    <p class="intro">待恢复的问题　{{draft.question}}</p>
+    <Button @click="photoExpired=false"><ImagePlus :size="18"/>重新选择照片</Button>
   </template>
   <template v-else>
     <p v-if="!result" class="intro">拍摄全貌或局部，保留清晰的轮廓与纹样。</p>
@@ -229,6 +245,9 @@ async function view(card:Card){
     </div>
     <Button variant="link" v-if="(photo||loadingSample)&&!result&&!busy" class="change" @click="clearVisit()">{{photo?'清除照片':'取消加载'}}</Button>
     <p class="error" role="alert" v-if="error">{{error}}</p>
+    <label v-if="!result&&(usesChat||gallery.status?.configured.embedding)" class="flex items-center gap-2 my-2 min-h-11">
+      <input type="checkbox" v-model="localOnly" :disabled="busy">本次仅本机
+    </label>
     <p class="privacy flex gap-2" v-if="!result" id="photo-use" aria-live="polite">
       <Info :size="16"/><span>
         <strong v-if="cloudPhoto">
@@ -237,7 +256,7 @@ async function view(card:Card){
           云端调用可能产生费用。
         </strong>
         <strong v-else>照片在本机识别。</strong>
-        {{usesChat?'提问时，照片和相关对话资料将发往 DeepSeek。':''}}请勿上传含隐私的照片。
+        {{usesChat&&!localOnly?'在线提问将使用 DeepSeek，实拍图需另行勾选。':''}}请勿上传含隐私的照片。
       </span>
     </p>
     <div class="upload-actions flex gap-3">
@@ -256,7 +275,7 @@ async function view(card:Card){
       <div class="grid grid-cols-4 gap-3 mt-2">
         <div v-for="(item,i) in examples.slice(0,4)" :key="item.path" class="relative">
           <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择图录样例 '+(i+1)+' '+item.name" :title="item.name" :aria-busy="loadingSample===item.path" @click="sample(item)">
-            <img :src="item.path" alt="">{{item.name.endsWith(' · 整体')?'整体':'局部'}}
+            <img :src="item.preview" alt="">{{item.name.endsWith(' · 整体')?'整体':'局部'}}
             <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
           </Button>
           <a class="sample-source" :href="item.url" :aria-label="'图录样例出处 '+(i+1)" target="_blank" rel="noreferrer"><ExternalLink :size="12"/></a>
@@ -269,7 +288,7 @@ async function view(card:Card){
       <div class="grid grid-cols-4 gap-3 mt-2">
         <div v-for="(item,i) in examples.slice(4)" :key="item.path" class="relative">
           <Button variant="plain" :disabled="loadingSample===item.path" :aria-label="'选择实拍样例 '+(i+1)" :aria-busy="loadingSample===item.path" @click="sample(item)">
-            <img :src="item.path" :alt="item.description">
+            <img :src="item.preview" :alt="item.description">
             <span v-if="loadingSample===item.path" class="sample-progress"><Spinner :size="20"/></span>
           </Button>
           <p class="mt-1">{{item.description}}</p><a class="underline" target="_blank" rel="noreferrer" :href="item.license">{{item.credit}} · 许可</a>
@@ -292,7 +311,10 @@ async function view(card:Card){
   <div class="reading">
     <div class="facts" ref="facts" tabindex="-1" role="region" :aria-label="data.name+'档案'">
       <p v-if="result" class="engine" role="status"><b>{{engineLabel}}</b><span v-if="result.notice">{{result.notice}}</span></p>
-      <Picture :item="data" :photo="photo" :part="part" :selection="selection" @select="v=>selection=v" @drawing="v=>drawing=v" @part="v=>part=v"/>
+      <label v-if="photo&&online&&visitor" class="flex items-center gap-2 min-h-11">
+        <input type="checkbox" v-model="sharePhoto" :disabled="sending">允许 DeepSeek 使用当前实拍图讲解
+      </label>
+      <Picture :online="online" :share-photo="sharePhoto" @visitor="chooseSource" :item="data" :photo="photo" :part="part" :selection="selection" @select="v=>selection=v" @drawing="v=>drawing=v" @part="v=>part=v"/>
       <div class="part-detail" v-if="part" :key="part.id" aria-live="polite">
         <h2>{{part.name}}</h2>
         <div class="tags"><Badge variant="secondary" v-for="tag in part.tags" :key="tag">{{tag}}</Badge></div>
@@ -316,7 +338,9 @@ async function view(card:Card){
         <dt>用途</dt><dd>{{data.usage}}</dd>
         <dt>工艺</dt><dd>{{data.craft}}</dd>
         <dt>纹饰</dt><dd>{{data.decoration}}</dd>
-        <dt>规格</dt><dd>{{data.dimensions||'馆方未列明'}}</dd>
+        <dt>规格</dt><dd>{{data.dimensions||'馆方未列明'}}
+          <a v-for="m in data.measurements" :key="m.url" class="block underline" :href="m.url" target="_blank" rel="noreferrer">{{m.title}} · {{m.label}}{{m.value}}</a>
+        </dd>
         <dt>出土/来源</dt><dd>{{data.origin||'馆方未列明'}}</dd>
         <dt>收藏单位</dt><dd>{{data.museum}}</dd>
       </dl>
@@ -327,7 +351,7 @@ async function view(card:Card){
       </details>
       <a v-for="s in data.sources" :key="s.url" class="external" :href="s.url" target="_blank" rel="noopener noreferrer">{{s.title}} <ExternalLink :size="14"/></a>
     </div>
-    <Dialogue ref="chat" :part="part" @back="jump(facts,'start')" :items="[data]" :photo="photo" :visit-id="token" :selection="selection" :drawing="drawing" :draft="draft" @expired="recoverPhoto" @busy="v=>sending=v"/>
+    <Dialogue ref="chat" :local-only="!online" :use-photo="visitor&&sharePhoto" :part="part" @back="jump(facts,'start')" :items="[data]" :photo="photo" :visit-id="token" :selection="selection" :drawing="drawing" :draft="draft" @expired="recoverPhoto" @busy="v=>sending=v"/>
   </div>
 </div>
 </template>

@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test'
-import {count,ids} from './catalog'
+import {count,ids,enableMockChat} from './catalog'
 
 test.beforeEach(async({page})=>{
   await page.goto('/')
@@ -141,6 +141,8 @@ test('mobile filters, collection and comparison remain reachable in dark mode',a
 })
 
 test('a detail can be selected using only the keyboard or two separate clicks',async({page})=>{
+  await enableMockChat(page)
+  await page.reload()
   await page.getByRole('button',{name:'查看档案',exact:true}).click()
   const image=page.locator('.photo-bounds img')
   await image.evaluate((el:HTMLImageElement)=>el.decode())

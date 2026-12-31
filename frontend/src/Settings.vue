@@ -10,10 +10,10 @@ const emit=defineEmits(['back'])
 const gallery=useGallery()
 const providers=[
   {id:'embedding', name:'Qwen', icon:ScanSearch,
-    summary:'请使用阿里云百炼华北 2（北京）的密钥。遇到相似藏品时，系统可将照片和馆藏图发给 Qwen3-VL-Plus 比对。建库后，每次识图还会发送照片计算向量。云端调用可能产生费用。',
+    summary:'请使用阿里云百炼华北 2（北京）的密钥。遇到相似藏品时，系统可将照片和馆藏图发给 Qwen3-VL-Plus 比对。建库后，识图还会发送照片计算向量。可在识别前勾选「本次仅本机」。云端调用可能产生费用。',
     url:'https://help.aliyun.com/zh/model-studio/get-api-key'},
   {id:'chat', name:'DeepSeek', icon:MessagesSquare,
-    summary:'支持连续追问、圈选提问和藏品对比。在线讲解会将问题、相关对话、馆藏资料和本次使用的照片或圈选图发给 DeepSeek，可能产生费用。请勿上传含隐私的照片。',
+    summary:'支持连续追问、圈选提问和藏品对比。在线讲解会将问题、相关对话、馆藏资料和本次授权的照片或圈选图发给 DeepSeek，可能产生费用。请勿上传含隐私的照片。',
     url:'https://platform.deepseek.com/api_keys'}
 ] as const
 type Id=typeof providers[number]['id']
