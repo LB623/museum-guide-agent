@@ -407,9 +407,13 @@ class _GuideResponse(StreamingResponse):
 async def _timed_guide(stream, deadline):
     # Bound the whole turn, including retrieval, retries and any translation.
     # Never leave the caller's ASGI send inside our cancellation scope.
+    loop = asyncio.get_running_loop()
     async with aclosing(stream):
         while True:
             try:
+                # A ready chunk can return without yielding to timeout_at's callback.
+                if loop.time() >= deadline:
+                    raise TimeoutError
                 async with asyncio.timeout_at(deadline):
                     event = await anext(stream)
             except StopAsyncIteration:
@@ -418,6 +422,8 @@ async def _timed_guide(stream, deadline):
                 yield packet("error", code="chat_timeout", message="本轮讲解超时，请重试。")
                 return
             yield event
+            if event.startswith(("event: done\n", "event: error\n")):
+                return
 
 
 @app.post("/api/chat")

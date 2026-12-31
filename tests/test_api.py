@@ -1040,6 +1040,37 @@ async def test_photo_requires_independent_consent_for_matching_and_chat(client, 
     assert len(models.messages) == 3
 
 
+async def test_expired_chat_cannot_publish_an_immediately_ready_answer(client, models, monkeypatch):
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    with monkeypatch.context() as patch:
+        patch.setattr(main, "CHAT_SECONDS", 0)
+        result = events(await ask(client, token, "a", "已过期"))
+    assert [kind for kind, _ in result] == ["error"]
+    assert result[0][1]["code"] == "chat_timeout" and not models.messages
+    assert events(await ask(client, token, "a", "下一题"))[-1][0] == "done"
+    assert len(models.messages[-1]) == 2
+
+
+@pytest.mark.parametrize("event", ["delta", "done", "error"])
+async def test_deadline_during_send_cannot_finish_late_or_duplicate_a_terminal_event(event, monkeypatch):
+    async def ready():
+        yield main.packet(event)
+        if event == "delta":
+            yield main.packet("done")
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 60
+    stream = main._timed_guide(ready(), deadline)
+    assert await anext(stream) == main.packet(event)
+    with monkeypatch.context() as patch:
+        patch.setattr(loop, "time", lambda: deadline + 1)
+        remaining = [chunk async for chunk in stream]
+    if event == "delta":
+        assert len(remaining) == 1 and "chat_timeout" in remaining[0]
+    else:
+        assert not remaining
+
+
 async def test_chat_deadline_includes_ongoing_deltas_and_releases_session(client, models, monkeypatch):
     token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
     closed = asyncio.Event()
