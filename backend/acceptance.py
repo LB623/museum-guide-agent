@@ -3,6 +3,7 @@ import asyncio
 from datetime import datetime, timezone
 from hashlib import sha256
 from io import BytesIO
+from itertools import count
 import json
 from time import perf_counter
 
@@ -219,11 +220,17 @@ def validate_recognition(rows):
 def save_report(report, directory):
     folder = directory / "acceptance"
     folder.mkdir(exist_ok=True, parents=True)
-    batch = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    path = folder / f"{batch}.json"
-    with path.open("x", encoding="utf-8") as output:
-        json.dump({"batch": batch, **report}, output, ensure_ascii=False, indent=2)
-    return path
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    for index in count():
+        batch = stamp if index == 0 else f"{stamp}_{index:03d}"
+        path = folder / f"{batch}.json"
+        try:
+            output = path.open("x", encoding="utf-8")
+        except FileExistsError:
+            continue
+        with output:
+            json.dump({"batch": batch, **report}, output, ensure_ascii=False, indent=2)
+        return path
 
 
 async def run():

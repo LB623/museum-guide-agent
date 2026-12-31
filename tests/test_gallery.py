@@ -1,5 +1,6 @@
 """Check the delivered gallery offline without ever opening the live Qdrant files."""
 from io import BytesIO
+import json
 import os
 import socket
 from types import SimpleNamespace
@@ -94,13 +95,17 @@ def test_capture_groups_exclude_shared_authors_and_preserve_prior_splits():
     assert sum(c["legacy_split"] == "test" for c in cases) == 13
 
 
-def test_report_replays_do_not_overwrite_prior_run(tmp_path):
+def test_report_replays_do_not_overwrite_prior_run(tmp_path, monkeypatch):
+    instant = acceptance.datetime.now(acceptance.timezone.utc)
+    monkeypatch.setattr(acceptance, "datetime", SimpleNamespace(now=lambda tz: instant))
     path = tmp_path / "acceptance.json"
     path.write_bytes(b"previous")
     first = acceptance.save_report({"cases": []}, tmp_path)
     original = first.read_bytes()
     second = acceptance.save_report({"cases": [{}]}, tmp_path)
     assert first != second and first.read_bytes() == original != second.read_bytes()
+    for report, cases in ((first, []), (second, [{}])):
+        assert json.loads(report.read_bytes()) == {"batch": report.stem, "cases": cases}
     assert path.read_bytes() == b"previous"
 
 
