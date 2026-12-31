@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 import backend
+from . import rankings
 
 MODEL = "https://huggingface.co/onnx-community/dinov2-small-ONNX/resolve/main/onnx/model_quantized.onnx"
 CHECKSUM = "7cfc69bd1874d20b9dbecdab057f21aeac7b90c2f560bd0fb66af86c78024f62"
@@ -94,13 +95,14 @@ class SemanticIndex:
         result = self._candidates(scores)
         if retry_center and result[0] == "unmatched" and scores.max() >= .50:
             # A tighter view may support the original leader, never change its identity.
-            inner = self._candidates(self.vectors @ self.feature(photo, center=True))
+            inner = self._candidates(self.vectors @ self.feature(photo, center=True), center=True)
             if inner[1] and inner[1][0] == self.refs[scores.argmax()].artifact_id:
                 return inner
         return result
 
-    def _candidates(self, scores):
+    def _candidates(self, scores, *, center=False):
         ranked = np.argsort(-scores)
+        rankings.record_references("dinov2_center" if center else "dinov2_full", self.refs, ranked, scores)
         best = scores[ranked[0]]
         first = self.refs[ranked[0]].artifact_id
         # A moderately similar scene needs a substantial gap to another object.

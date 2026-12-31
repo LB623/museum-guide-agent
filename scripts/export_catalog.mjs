@@ -30,13 +30,14 @@ const photos = records.flatMap(a => [
   ...a.images.map(i => ({ a, i, type: "整体图" })),
   ...a.parts.map(p => ({ a, p, i: p.image, type: p.image.crop ? "原图裁剪" : "独立特写" })),
 ]);
-const passages = records.flatMap(a => a.passages);
+const excerpts = a => [...a.passages,...(a.measurements || []).map(m => ({...m,text:m.label+m.value}))];
+const passages = records.flatMap(excerpts);
 const sources = records.flatMap(a => {
   const refs = new Map();
-  for (const v of a.passages) {
+  for (const v of excerpts(a)) {
     if (!refs.has(v.url)) refs.set(v.url, {a, title:v.title, texts:[], url:v.url});
     const entry = refs.get(v.url);
-    assert.equal(v.title, entry.title);
+    if (!v.label) assert.equal(v.title, entry.title);
     entry.texts.push(v.text);
   }
   for (const p of a.parts) assert(refs.has(p.url),p.id);
@@ -197,7 +198,8 @@ table(0,"Gallery",
 table(1,"ObjectRecords",
   ["文物名称","图册","朝代","时期","材质","类别","器型","别名","尺寸及重量","出土或来源信息","用途","工艺","纹饰","标签","收藏单位","补充说明","文物编号"],
   [216,114,120,165,140,126,177,200,220,256,234,230,244,240,176,260,155],
-  records.map((a,j) => [a.name,jump(0,"L","R",j+6,records.length,"查看整体"),a.dynasty,a.period,a.material,a.category,a.form,list(a.aliases),a.dimensions,
+  records.map((a,j) => [a.name,jump(0,"L","R",j+6,records.length,"查看整体"),a.dynasty,a.period,a.material,a.category,a.form,list(a.aliases),
+    [a.dimensions,...(a.measurements || []).map(m => m.title+" · "+m.label+m.value)].join("\n"),
     a.origin,a.usage,a.craft,a.decoration,list(a.tags),a.museum,a.warning || null,a.id]),72);
 table(3,"ImageFiles",
   ["文物名称","部位","图片类型","图片路径","图册","宽（像素）","高（像素）","原图链接","原图路径","裁剪坐标（左、上、右、下，像素）","图注","文物编号","部位编号","原图网址"],

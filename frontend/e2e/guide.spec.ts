@@ -145,7 +145,9 @@ test('offline detail requires a choice before opening, can be rejected or viewed
   await request.delete('/api/visits/'+expired)
   await page.getByRole('button',{name:'确认部位'}).click()
   await expect(page.getByRole('alert')).toContainText('重新识别')
-  await recognize(page)
+  await expect(page.getByAltText('待识别照片')).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'开始识别'})).toHaveCount(0)
+  await submit()
   await page.getByRole('button',{name:'只看整件'}).click()
   await expect(page.locator('.facts > h2')).toHaveText(basin.name)
   await expect(page.locator('.part-detail')).toHaveCount(0)
@@ -539,4 +541,82 @@ test('every archive and detail displays its own locally decoded photo, source an
     }
     await page.getByRole('button',{name:'关闭',exact:true}).click()
   }
+})
+
+test('samples use previews until selected, then upload only the original bytes',async({page,request})=>{
+  const rows=await (await request.get('/api/examples')).json()
+  const paths:string[]=[]
+  page.on('request',r=>{if(r.url().includes('/api/examples/'))paths.push(new URL(r.url()).pathname)})
+  await openUpload(page)
+  await page.locator('.examples img').evaluateAll(images=>Promise.all(images.map(i=>(i as HTMLImageElement).decode())))
+  expect(paths).toEqual([])
+  await page.getByLabel('选择图录样例 1').click()
+  await expect(page.getByAltText('待识别照片')).toBeVisible()
+  expect(paths).toEqual([rows[0].path])
+  const expected=await (await request.get(rows[0].path)).body()
+  let original=false
+  await page.route('**/api/recognitions',route=>{
+    original=route.request().postDataBuffer()!.includes(expected)
+    return route.continue()
+  })
+  await recognize(page)
+  await expect(page.locator('.facts h2')).toBeVisible()
+  expect(original).toBe(true)
+})
+
+test('offline focus and comparison use the archive without unsupported chat',async({page})=>{
+  let calls=0
+  page.on('request',r=>{if(r.url().endsWith('/api/chat'))calls++})
+  await page.locator('[data-artifact="'+ids.siyang+'"] .card-link').click()
+  await expect(page.getByRole('button',{name:'圈选提问'})).toHaveCount(0)
+  await page.getByRole('button',{name:'外张方口',exact:true}).click()
+  await page.getByText('在原图中定位').click()
+  await expect(page.locator('.locator')).toBeVisible()
+  await page.keyboard.press('Escape')
+  for(const id of [ids.siyang,ids.houmuwu])await page.locator('[data-artifact="'+id+'"] .card-compare').click()
+  await page.locator('.tray .small-btn').click()
+  await expect(page.getByRole('row',{name:/规格/})).toBeVisible()
+  await expect(page.getByText('总结异同',{exact:true})).toHaveCount(0)
+  expect(calls).toBe(0)
+})
+
+test('per-photo local choice prevents both matching and followup cloud use',async({page,request})=>{
+  const state=await (await request.get('/api/status')).json()
+  await page.route('**/api/status',route=>route.fulfill({json:{...state,images:true,configured:{embedding:true,chat:true}}}))
+  await openUpload(page)
+  await page.locator('input[type=file]').setInputFiles(photo((await detail(request)).cover))
+  await expect(page.getByLabel('本次仅本机')).toBeVisible()
+  await page.getByLabel('本次仅本机').check()
+  const sent=page.waitForRequest(r=>r.url().endsWith('/api/recognitions'))
+  await recognize(page)
+  expect((await sent).postDataBuffer()?.toString('latin1')).toContain('name="allow_cloud"\r\n\r\nfalse')
+  expect(await ask(page,'年代？')).toMatchObject({chat_mode:'local',use_photo:false})
+})
+
+test('curated question buttons answer from real records with sources',async({page})=>{
+  const checks=[
+    ['250991',/四只羊.*一角/],['247255',/四根粗足/],['247218',/鱼头与嘴/],
+    ['250793',/留有缺口的环/],['247253',/扁鼓/],['247230',/一位舞者.*四位乐人/],
+    ['247375',/册命/],['250872',/三个支点/]
+  ] as const
+  for(const [id,answer] of checks.slice(0,full?8:6)){
+    await page.locator('[data-artifact="nmc-'+id+'"] .card-link').click()
+    await page.locator('.prompts button').first().click()
+    await expect(page.locator('.bubble')).toContainText(answer)
+    await expect(page.locator('.references a.external').first()).toHaveAttribute('href',/^https:\/\/www.chnmuseum.cn\//)
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('an expired confirmation revokes the old photo without waiting for another upload',async({page,request})=>{
+  await openUpload(page)
+  const basin:Detail=await (await request.get('/api/artifacts/'+ids.basin)).json()
+  await page.locator('input[type=file]').setInputFiles(photo(basin.parts[0].image.url))
+  const url=await page.getByAltText('待识别照片').evaluate((img:HTMLImageElement)=>img.src)
+  await page.route('**/api/recognitions/*/confirm',route=>route.fulfill({status:410,json:{detail:'确认已过期'}}))
+  await recognize(page)
+  await page.getByRole('button',{name:'只看整件'}).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(await page.evaluate(source=>fetch(source).then(r=>r.ok,()=>false),url)).toBe(false)
+  await expect(page.getByAltText('待识别照片')).toHaveCount(0)
 })

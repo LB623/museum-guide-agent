@@ -92,6 +92,24 @@ test('graph to comparison with evidence, no visit counted by preview, explicit f
   await byName(p,'本次参观').click()
   await expect(p.locator('.ledger')).toContainText('看过 1 件')
 })
+test('only disputed measurements lose their comparison bars',async({page:p})=>{
+  await card(p,full?'nmc-247375':ids.siyang).locator('.card-compare').click()
+  await p.locator('.tray .small-btn').click()
+  await p.getByLabel('添加文物').selectOption(ids.eagle)
+  const matrix=p.locator('.matrix')
+  await expect(matrix).toContainText('不计算高度差')
+  const metrics=matrix.locator('tr').filter({has:p.locator('.bar')})
+  if(full){
+    expect(await metrics.locator('th').allTextContents()).toEqual(['口径'])
+    await expect(metrics.locator('td')).toHaveText(['77.8厘米','23.3厘米'])
+    await p.getByLabel('只看差异').check()
+    await expect(metrics.locator('.bar')).toHaveCount(2)
+    await p.getByLabel('替换鹰形陶鼎').selectOption('nmc-252409')
+    await expect(matrix).toContainText('通高48.5厘米')
+  }
+  await expect(metrics).toHaveCount(0)
+})
+
 test('comparison rows and sources remain readable below long titles at 200% text',async({page:p})=>{
   await p.emulateMedia({reducedMotion:'reduce'})
   await card(p,ids.houmuwu).locator('.card-compare').click()

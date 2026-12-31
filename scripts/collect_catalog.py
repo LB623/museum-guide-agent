@@ -18,6 +18,11 @@ else:
 HOST = "https://www.chnmuseum.cn/"
 SPECIAL = HOST + "portals/0/web/zt/nmcinthesky/wwlist.html"
 PAGE = re.compile(re.escape(HOST) + r"(?:zp/zpml/(?:(?:kgfjp|csp)/)?|zx/gbxw/)\d{6}/t\d{8}_(\d+)\.shtml")
+MEASUREMENT_PAGES = {
+    "nmc-250991": {HOST + "Portals/0/web/zt/100n/news_content-11.html?id=47"},
+    "nmc-247375": {HOST + "portals/0/web/zt/202106dayuding/index-back.html",
+                   HOST + "Portals/0/web/zt/100n/guobao_content-1.html?id=23"},
+}
 REQUIRED = "id name dynasty period category dimensions origin summary material form usage craft decoration".split()
 
 
@@ -70,6 +75,14 @@ def validate(data=DATA, pages=None):
                 pages_by_url[url] = html
         source = item["passages"][0]["url"]
         check("/zp/zpml/" in source, source)
+        labels = set()
+        for m in item.get("measurements", []):
+            check(m["url"] in MEASUREMENT_PAGES.get(key, set()) | {source}
+                  and m["label"] in {"高", "通高", "器身高"} and m["label"] not in labels
+                  and m["title"].strip() and re.fullmatch(r"[0-9]+(?:[.][0-9]+)?厘米", m["value"]),
+                  f"{key} 测量记录或来源异常")
+            urls.add(m["url"])
+            labels.add(m["label"])
         photos = [(i, source, "整体图") for i in item["images"]]
         counts[len(item["parts"])] += 1
         for part in item["parts"]:

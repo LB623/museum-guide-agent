@@ -186,7 +186,7 @@ onUnmounted(()=>{
         <article v-for="item in g.shown" :key="item.id" :data-artifact="item.id" class="relative">
           <Button variant="plain" class="card-link w-full text-left" @click="open(item)">
             <div class="picture">
-              <img :src="item.cover" alt="" decoding="async" loading="lazy" @load="($event.target as HTMLImageElement).classList.add('loaded')">
+              <img :src="item.preview" alt="" decoding="async" loading="lazy" @load="($event.target as HTMLImageElement).classList.add('loaded')">
             </div>
             <div class="card-info">
               <h3>{{item.name}}</h3>
@@ -218,7 +218,7 @@ onUnmounted(()=>{
   <Transition name="float">
   <div class="tray" role="region" aria-label="已选对比文物" v-if="t.selected.length&&!settings">
     <div v-for="a in t.selected" :key="a.id" class="flex items-center gap-1">
-      <img :src="a.cover" alt=""><span>{{titleOf(a)}}</span>
+      <img :src="a.preview" alt=""><span>{{titleOf(a)}}</span>
       <Button variant="plain" :aria-label="'移除'+titleOf(a)" @click="t.state.compare.splice(t.state.compare.indexOf(a.id),1)"><X :size="14"/></Button>
     </div>
     <Button variant="outline" size="sm" @click="t.show('compare')"><Columns2 :size="16"/>查看对比 · {{t.selected.length}}</Button>
@@ -246,8 +246,8 @@ onUnmounted(()=>{
           <p>本地服务在内存中暂存照片和对话，关闭档案后清除，闲置约 30 分钟自动过期。云端调用可能产生费用，请勿上传含隐私的照片。</p>
           <details>
             <summary>哪些内容会发送到云端？</summary>
-            <p>默认在本机检索。保存百炼密钥后，遇到难以区分的藏品时，系统可将处理后的照片和馆藏图发送至 Qwen3-VL-Plus 自动比对。若已建好图像向量库，每次识图还会发送照片至百炼计算向量。</p>
-            <p>配置 DeepSeek 后，提问会发送已选照片或圈选图、问题、对话上下文和档案资料。若同时启用百炼文本检索，相关问题也会发往百炼。</p>
+            <p>默认在本机检索。保存百炼密钥后，遇到难以区分的藏品时，系统可将处理后的照片和馆藏图发送至 Qwen3-VL-Plus 自动比对。若已建好图像向量库，识图还会发送照片至百炼计算向量。勾选「本次仅本机」后，本次识图和单件问答都在本机完成。</p>
+            <p>在线提问会发送问题、对话上下文和档案资料到 DeepSeek。选中「我的照片」后，需单独勾选才能发送实拍图。切换图片会清除此授权。圈选提问会发送对应图片和选区。若启用百炼文本检索，相关问题也可能发往百炼。</p>
           </details>
         </aside>
         <Button @click="open()"><Camera :size="19"/>拍照识宝</Button>

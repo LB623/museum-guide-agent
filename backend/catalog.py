@@ -4,10 +4,16 @@ import json
 from pathlib import Path
 
 from PIL import Image
-from sqlalchemy import ForeignKey, JSON, String, create_engine, select, delete
+from sqlalchemy import ForeignKey, JSON, String, create_engine, inspect, select, delete
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-from . import DATA, MUSEUM, catalog_runtime, is_demo
+from . import DATA, MUSEUM, ROOT, catalog_runtime, is_demo
+
+
+DYNASTY_FAMILIES = json.loads((ROOT / "data" / "dynasties.json").read_bytes())
+DYNASTIES = sorted(DYNASTY_FAMILIES, key=len, reverse=True)
+ERA_TERMS = {era + suffix for era in DYNASTIES for suffix in ("", "代", "朝", "时期")}
+CATEGORY_ALIASES = {"青铜": "青铜器", "铜器": "青铜器", "陶瓷": "陶器"}
 
 
 class Base(DeclarativeBase):
@@ -28,6 +34,7 @@ class Artifact(Base):
     period: Mapped[str]
     category: Mapped[str]
     dimensions: Mapped[str]
+    measurements: Mapped[list[dict]] = mapped_column(JSON, default=list)
     origin: Mapped[str]
     summary: Mapped[str]
     warning: Mapped[str]
@@ -52,23 +59,69 @@ class Artifact(Base):
                   "museum", "material", "form", "usage", "craft", "decoration")
         return {**{k: getattr(self, k) for k in fields},
                 "shape": self.shape, "credit": MUSEUM, "source": self.passages[0].url,
-                "cover": "/" + self.images[0].file, "part_count": len(self.parts)}
+                "cover": "/" + self.images[0].file,
+                "preview": "/api/previews/gallery/" + Path(self.images[0].file).name,
+                "stage": "/api/previews/stage/" + Path(self.images[0].file).name,
+                "part_count": len(self.parts)}
 
     def matches(self, query):
         terms = query.casefold().split()
         if not terms:
             return True
+        # A named object or category fixes the subject. In “春秋 青铜 兵器”,
+        # 青铜 describes the material, while “商周 青铜” abbreviates 青铜器.
+        with_era = any(term in ERA_TERMS for term in terms)
+        names = {name.casefold() for name in (self.name, *self.aliases)}
+        subjects = names | {self.category}
+        explicit_subject = not subjects.isdisjoint(terms)
+        bronze = "青铜" in self.material.split("、")
         fields = [self.name, *self.aliases, *self.tags, self.period, self.dynasty, self.category,
                   self.material, self.form, self.usage, self.craft, self.decoration, self.museum,
                   self.summary, self.origin, *(v for part in self.parts for v in (part.name, *part.tags))]
-        return all(any(term in field.casefold() for field in fields) for term in terms)
+
+        def bronze_subject(term):
+            return term.startswith("青铜") and term[2:] in subjects
+
+        def matches_term(term):
+            if term in names:
+                return True
+            if bronze_subject(term) or (term == "青铜" and explicit_subject):
+                return bronze
+            if with_era and term in CATEGORY_ALIASES:
+                return self.category == CATEGORY_ALIASES[term]
+            # Split a bare era only at a category boundary. 唐三彩 is a name, not 唐 + 三彩.
+            for era in DYNASTIES:
+                if not term.startswith(era):
+                    continue
+                tail = term[len(era):]
+                marker = next((s for s in ("时期", "代", "朝") if tail.startswith(s)), "")
+                topic = tail.removeprefix(marker).removeprefix("的")
+                qualified = bronze_subject(topic)
+                if tail and not marker and topic not in subjects and topic not in CATEGORY_ALIASES and not qualified:
+                    continue
+                if self.dynasty != era and self.dynasty not in DYNASTY_FAMILIES[era]:
+                    return False
+                if qualified or (topic == "青铜" and explicit_subject):
+                    return bronze
+                if topic in CATEGORY_ALIASES:
+                    return self.category == CATEGORY_ALIASES[topic]
+                term = topic
+                if not term:
+                    return True
+                break
+            if term in ("金质", "黄金"):
+                return "金" in self.material.split("、")
+            return any(term in field.casefold() for field in fields)
+
+        return all(matches_term(term) for term in terms)
 
     def part(self, part_id):
         return next((part for part in self.parts if part.id == part_id), None)
 
     def detail(self):
         sources = {p.url: p.title for p in [*self.parts, *self.passages]}
-        return {**self.card(), "origin": self.origin, "dimensions": self.dimensions, "warning": self.warning,
+        sources.update({m["url"]: m["title"] for m in self.measurements})
+        return {**self.card(), "measurements": self.measurements, "origin": self.origin, "dimensions": self.dimensions, "warning": self.warning,
                 "images": [{"id": i.id, "url": "/" + i.file, "caption": i.caption, "source": i.source,
                             "credit": MUSEUM, "license": ""} for i in self.images],
                 "passages": [{"id": p.id, "text": p.text, "title": p.title, "url": p.url} for p in self.passages],
@@ -168,6 +221,11 @@ def read_catalog(data=None, runtime=None):
     runtime.mkdir(parents=True, exist_ok=True)
     engine = create_engine("sqlite:///" + (runtime / "catalog.db").as_posix())
     Base.metadata.create_all(engine)
+    # Pre-measurement SQLite snapshots have the same stable object IDs.
+    with engine.begin() as connection:
+        if "measurements" not in {column["name"] for column in inspect(connection).get_columns("artifact")}:
+            connection.exec_driver_sql("ALTER TABLE artifact ADD COLUMN measurements JSON NOT NULL DEFAULT '[]'")
+            connection.execute(delete(Snapshot))
     digest = sha256(json.dumps(source, ensure_ascii=False).encode()).hexdigest()
     with Session(engine) as db:
         if db.get(Snapshot, digest) is None:

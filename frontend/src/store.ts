@@ -2,7 +2,7 @@ import {defineStore} from 'pinia'
 import {computed, ref, watch} from 'vue'
 
 export type Card = {
-  id:string, name:string, period:string, category:string, dynasty:string, summary:string, cover:string,
+  id:string, name:string, period:string, category:string, dynasty:string, summary:string, cover:string, preview:string, stage:string,
   museum:string, material:string, form:string, usage:string, craft:string, decoration:string,
   source:string, shape:string, credit:string, tags:string[], aliases:string[], part_count:number
 }
@@ -12,7 +12,7 @@ export type Part = {
   id:string, name:string, text:string, tags:string[], url:string,
   image:Photo & {original:string, crop:[number,number,number,number]|null}
 }
-export type Detail = Card & {origin:string, dimensions:string, warning:string, images:(Photo & {id:string, credit:string, license:string})[], parts:Part[], passages:Source[], sources:Source[]}
+export type Detail = Card & {measurements:{label:string,value:string,url:string,title:string}[], origin:string, dimensions:string, warning:string, images:(Photo & {id:string, credit:string, license:string})[], parts:Part[], passages:Source[], sources:Source[]}
 export type Candidate=Card & {part:Part|null,dimensions:string,warning:string}
 export type Result = {
   engine:'qwen'|'local', adjudicated:boolean, notice:string|null
@@ -21,7 +21,7 @@ export type Result = {
   {status:'confirm', id:string, candidates:Candidate[]} |
   {status:'unmatched', id:null, candidates:[]}
 )
-export type Status = {museum:string,version:string,mode:'demo'|'full', images:boolean, passages:boolean, local:boolean, local_semantic?:boolean, configured:{embedding:boolean,chat:boolean}}
+export type Status = {museum:string,version:string,mode:'demo'|'full',count:number, images:boolean, passages:boolean, local:boolean, local_semantic?:boolean, configured:{embedding:boolean,chat:boolean}}
 export type Answer = {question:string, turn_id?:string, text:string, sources:Source[], passages:Source[], error:string}
 
 export class ApiError extends Error {
@@ -87,6 +87,8 @@ function getSaved():string[]{
 }
 export const useGallery=defineStore('gallery',()=>{
   const cards=ref<Card[]>([]), saved=ref<string[]>(getSaved()), status=ref<Status>()
+  // Only a validated catalog can unlock saved visits. The upload dialog polls status independently.
+  const catalogId=ref('')
   const loadError=ref(''), waiting=ref(true), favOnly=ref(false), query=ref(''), category=ref(''), dynasty=ref(''), material=ref('')
   const categories=computed(()=>[...new Set(cards.value.map(c=>c.category))])
   const materials=computed(()=>[...new Set(cards.value.flatMap(c=>c.material.split('、')))])
@@ -126,21 +128,27 @@ export const useGallery=defineStore('gallery',()=>{
   async function load(){
     waiting.value=true
     loadError.value=''
+    catalogId.value=''
     try{
       const [items,info]=await Promise.all([checked('artifacts'),checked('status')])
       const rows:Card[]=await items.json(),state:Status=await info.json()
-      if(state.museum!=='中国国家博物馆'||rows.some(a=>a.museum!==state.museum)) throw Error('本地服务和国博图录不匹配，请重启新版导览。')
+      if(state.museum!=='中国国家博物馆'||!state.version||!['demo','full'].includes(state.mode)||
+         !rows.length||rows.length!==state.count||new Set(rows.map(a=>a.id)).size!==rows.length||
+         rows.some(a=>!a.id||a.museum!==state.museum)) throw Error('本地服务和国博图录不匹配，请重启新版导览。')
       cards.value=rows
       status.value=state
+      catalogId.value=state.version+'-'+state.mode
       await search()
     }catch(e){loadError.value=(e as Error).message}finally{waiting.value=false}
   }
   async function refreshStatus(signal:AbortSignal){
     const info:Status=await (await checked('status',{cache:'no-store',signal})).json()
+    if(catalogId.value&&(info.version+'-'+info.mode!==catalogId.value||info.count!==cards.value.length||info.museum!==status.value?.museum))
+      throw Error('馆藏已切换，请刷新页面后重试。')
     if(!signal.aborted)status.value=info
     return info
   }
-  return {cards,shown,saved,favoriteCards,query,category,dynasty,material,categories,dynasties,materials,filtering,favOnly,status,loadError,waiting,reset,toggle,load,search,refreshStatus}
+  return {cards,catalogId,shown,saved,favoriteCards,query,category,dynasty,material,categories,dynasties,materials,filtering,favOnly,status,loadError,waiting,reset,toggle,load,search,refreshStatus}
 })
 
 export type Selection = {region:{image_id:string,x:number,y:number,w:number,h:number}, preview:string, caption:string}

@@ -90,5 +90,12 @@ jobs:
             }
           }
 
-      - name: Edge 浏览器端到端回归
+      - name: Edge 浏览器端到端回归（精简）
+        env:
+          GUIDE_TEST_FULL: "0"
+        run: npm.cmd --prefix frontend run test:e2e
+
+      - name: Edge 浏览器端到端回归（完整馆藏）
+        env:
+          GUIDE_TEST_FULL: "1"
         run: npm.cmd --prefix frontend run test:e2e

@@ -137,12 +137,13 @@ async def client(models):
 
 
 def recognize(client, color):
-    return client.post("/api/recognitions", files={"file": ("upload.png", photo(color), "image/png")})
+    return client.post("/api/recognitions", data={"allow_cloud": "true"},
+                       files={"file": ("upload.png", photo(color), "image/png")})
 
 
 def ask(client, token, key, question="它有多高？", *, chat_mode="deepseek", **options):
     return client.post("/api/chat", json={"id": token, "artifact_id": key, "question": question,
-                                          "chat_mode": chat_mode, **options})
+                                          "chat_mode": chat_mode, "use_photo": True, **options})
 
 
 ask_local = partial(ask, chat_mode="local")
@@ -233,22 +234,43 @@ async def test_no_match_is_distinct_from_outage(client, models, monkeypatch):
     assert not models.messages and not main.app.state.visits.items
 
 
-async def test_close_candidates_are_compared_together_and_only_winner_is_bound(client, models):
+async def test_close_candidates_are_ranked_by_vision_but_bound_only_after_confirmation(client, models):
     models.choice = (2, False)
     case = (await recognize(client, "yellow")).json()
     token = case["id"]
-    assert case["status"] == "matched" and case["adjudicated"]
+    assert case["status"] == "confirm" and case["adjudicated"]
     (query, refs), = models.comparisons
     assert query == models.inputs[0]
     assert {metadata["名称"] for metadata, _, _ in refs} == {"甲器", "乙器"}
     assert all(whole.startswith(b"\xff\xd8") for _, whole, _ in refs)
-    winner, = case["candidates"]
+    winner, other = case["candidates"]
     assert winner["name"] == refs[1][0]["名称"] and winner["part"] is None
-    loser = "b" if winner["id"] == "a" else "a"
-    assert (await client.post(f"/api/recognitions/{token}/confirm", json={"artifact_id": loser})).status_code == 409
-    assert (await ask(client, token, loser)).status_code == 409
+    assert other["name"] == refs[0][0]["名称"]
+    assert (await ask(client, token, winner["id"])).status_code == 409
+    url = f"/api/recognitions/{token}/confirm"
+    assert (await client.post(url, json={"artifact_id": winner["id"]})).status_code == 200
+    assert (await client.post(url, json={"artifact_id": other["id"]})).status_code == 409
+    assert (await ask(client, token, other["id"])).status_code == 409
     assert not models.messages
     assert events(await ask(client, token, winner["id"]))[-1][0] == "done"
+
+
+@pytest.mark.parametrize("use_detail", [True, False])
+async def test_weak_single_vector_still_requires_confirmation(client, models, monkeypatch, use_detail):
+    for key in ("MATCH_DIRECT", "MATCH_GAP", "MATCH_FLOOR"):
+        monkeypatch.delenv(key, raising=False)
+    models.choice = (1, use_detail)
+    monkeypatch.setattr(main.app.state.index, "rank_images",
+                        lambda _: ([("a", .80), ("b", .76)], {"a": "a-detail"}))
+    case = (await recognize(client, "red")).raise_for_status().json()
+    assert case["status"] == "confirm" and case["adjudicated"]
+    winner, = case["candidates"]
+    assert winner["id"] == "a"
+    assert (winner["part"] or {}).get("id") == ("a-detail" if use_detail else None)
+    assert (await ask_local(client, case["id"], "a")).status_code == 409
+    choice = {"artifact_id": "a", "part_id": "a-detail"}
+    response = await client.post(f"/api/recognitions/{case['id']}/confirm", json=choice)
+    assert response.status_code == (200 if use_detail else 409)
 
 
 async def test_followup_photo_sources_and_visit_isolation(client, models):
@@ -306,19 +328,21 @@ async def test_visual_vote_cannot_auto_open_protected_or_semantic_only_hits(clie
         picture.paste("white", (0, 0, 50, 90))
         buf = BytesIO()
         picture.save(buf, "PNG")
-        result = await client.post("/api/recognitions", files={"file": ("scan.png", buf.getvalue())})
+        result = await client.post("/api/recognitions", data={"allow_cloud": "true"},
+                                   files={"file": ("scan.png", buf.getvalue())})
     else:
         result = await recognize(client, "blue")
     body = result.raise_for_status().json()
     assert body["adjudicated"] and body["status"] == "confirm"
-    assert [c["id"] for c in body["candidates"]] == [key]
-    if source == "sift":
-        assert body["candidates"][0]["part"]["id"] == key + "-detail"
+    expected = [key, "b"] if source == "semantic" else [key]
+    assert [c["id"] for c in body["candidates"]] == expected
+    assert body["candidates"][0]["part"] is None
     assert "展签" in body["notice"]
     token = body["id"]
     assert (await ask_local(client, token, key)).status_code == 409
     url = f"/api/recognitions/{token}/confirm"
-    assert (await client.post(url, json={"artifact_id": "b"})).status_code == 409
+    unknown = "nmc-250872" if source == "semantic" else "b"
+    assert (await client.post(url, json={"artifact_id": unknown})).status_code == 409
     assert (await client.post(url, json={"artifact_id": key})).status_code == 200
 
 
@@ -418,13 +442,14 @@ async def test_local_photo_chat_stays_local_when_another_tab_enables_models(clie
 
 
 @pytest.mark.parametrize("mode", ["deepseek_only", "absent", "unready", "timeout", "broken_index", "top3"])
-async def test_evidence_is_local_complete_and_scoped(client, models, mode, monkeypatch):
+async def test_long_archive_search_is_scoped_and_falls_back_locally(client, models, mode, monkeypatch):
     state = main.app.state
     a = state.records["a"]
     a.dimensions = "通高101.9厘米"
     a.passages = [catalog.Passage(id=f"a/p/{i}", artifact_id="a", position=i,
                                   title=f"摘录{i}", text=text, url=f"https://example.org/a/{i // 3}")
-                  for i, text in enumerate(("通高101.9厘米", "第一段", "第二段", "高102厘米"))]
+                  for i, text in enumerate(("通高101.9厘米", "第一段", "第二段", "高102厘米",
+                                            "甲", "乙", "丙", "丁", "戊", "己"))]
     if mode == "absent":
         state.index = None
         monkeypatch.delenv("DASHSCOPE_API_KEY")
@@ -440,19 +465,21 @@ async def test_evidence_is_local_complete_and_scoped(client, models, mode, monke
             raise RuntimeError("text collection unavailable")
         monkeypatch.setattr(state.index, "passages", unavailable)
     else:
-        monkeypatch.setattr(state.index, "passages", lambda key, vector: a.passages[:3])
+        monkeypatch.setattr(state.index, "passages",
+                            lambda key, vector: [a.passages[0], state.records["b"].passages[0], a.passages[3]])
 
     token = (await client.post("/api/visits", json={"artifact_id": a.id})).json()["id"]
     chat_mode = "deepseek" if mode == "deepseek_only" else "deepseek_with_search"
-    done = events(await ask(client, token, a.id, "它有多重？", chat_mode=chat_mode))[-1]
+    done = events(await ask(client, token, a.id, "请补充一句", chat_mode=chat_mode))[-1]
     assert done[0] == "done"
     assert bool(models.inputs) == (mode in ("timeout", "broken_index", "top3"))
-    assert {s["url"] for s in done[1]["sources"]} == {p.url for p in [*a.passages, *a.parts]}
+    expected = [a.passages[0], a.passages[3]] if mode == "top3" else [*a.passages, *a.parts]
+    assert {s["url"] for s in done[1]["sources"]} == {p.url for p in expected}
     evidence = [p["text"] for p in done[1]["passages"]]
-    assert len(evidence) == len(a.passages) + len(a.parts)
+    assert evidence == [p.text for p in expected]
     assert all(p in models.messages[-1][0]["content"] for p in evidence)
     assert "101.9" in "".join(evidence) and "102" in "".join(evidence)
-    assert "甲器口沿外撇" in evidence
+    assert ("甲器口沿外撇" in evidence) == (mode != "top3")
     assert "乙器" not in models.messages[-1][0]["content"]
 
 
@@ -606,7 +633,8 @@ async def test_visitors_region_is_oriented_and_rewrites_use_the_original_snapsho
     exif[274] = 6
     data = BytesIO()
     raw.save(data, "JPEG", exif=exif)
-    hit = (await client.post("/api/recognitions", files={"file": ("rotated.jpg", data.getvalue())})).json()
+    hit = (await client.post("/api/recognitions", data={"allow_cloud": "true"},
+                             files={"file": ("rotated.jpg", data.getvalue())})).json()
     assert hit["status"] == "matched" and hit["candidates"][0]["id"] == "a"
     token = hit["id"]
     region = {"image_id": "visitor", "x": 0, "y": .5, "w": 1, "h": .5}
@@ -923,6 +951,24 @@ async def test_tour_intent_accepts_only_known_themes_and_stops(client, monkeypat
     assert (await client.post("/api/tour-intent", json=question)).status_code == 503
 
 
+async def test_tour_intent_rejects_an_invented_first_stop_and_malformed_json(client, monkeypatch):
+    reply = json.dumps({"theme": "青铜器", "first": "nmc-250872", "minutes": 6})
+
+    async def provider(messages):
+        yield reply
+
+    monkeypatch.setattr(cloud, "stream_chat", provider)
+    for text in ("下一站去了解鸮尊", "先去参观鸮尊"):
+        parsed = (await client.post("/api/tour-intent", json={"request": text})).json()
+        assert parsed["first"] == "nmc-250872"
+    for text in ("我已经看过鸮尊了", "优先看鸮尊", "我看过鸮尊，下一站看甲器", "从鸮尊离开后看什么？",
+                 "不要先看鸮尊", "别再先看鸮尊", "下一站看鸮尊，改成先看甲器"):
+        parsed = (await client.post("/api/tour-intent", json={"request": text})).json()
+        assert parsed["first"] is None and parsed["theme"] == "青铜器"
+    reply = "not JSON"
+    assert (await client.post("/api/tour-intent", json={"request": "推荐有故事的文物"})).status_code == 503
+
+
 async def test_measurement_disagreements_survive_comparison_and_short_rewrite(client, models, monkeypatch):
     records = main.app.state.records
     for key, name, values in (("a", "四羊青铜方尊", ["高58.6厘米", "器身高58.3厘米"]),
@@ -974,3 +1020,148 @@ async def test_offline_chat_rejects_unsupported_image_and_comparison_questions(c
     assert (await ask(client, token, "a")).status_code == 503
     assert events(await ask_local(client, token, "a"))[-1][0] == "done"
     assert not models.inputs and not models.messages
+
+
+async def test_photo_requires_independent_consent_for_matching_and_chat(client, models, monkeypatch):
+    monkeypatch.setattr(main.app.state.local, "recognize", lambda _: LocalResult("matched", ["a"], {}))
+    hit = (await client.post("/api/recognitions", files={"file": ("x.png", photo("red"))})).json()
+    assert hit["engine"] == "local" and not models.inputs and not models.comparisons
+    body = {"id": hit["id"], "artifact_id": "a", "question": "用途？", "chat_mode": "deepseek"}
+    first = events(await client.post("/api/chat", json=body))[-1][1]
+    assert isinstance(models.messages[-1][-1]["content"], str)
+    region = {"image_id": "visitor", "x": 0, "y": 0, "w": .5, "h": .5}
+    assert (await client.post("/api/chat", json={**body, "region": region})).status_code == 409
+    assert len(models.messages) == 1
+    await client.post("/api/chat", json={**body, "rewrite_of": first["turn_id"], "use_photo": True})
+    assert isinstance(models.messages[-1][-1]["content"], str)
+    last = events(await client.post("/api/chat", json={**body, "use_photo": True}))[-1][1]
+    assert len(images_sent(models.messages[-1])) == 1
+    assert (await client.post("/api/chat", json={**body, "rewrite_of": last["turn_id"]})).status_code == 409
+    assert len(models.messages) == 3
+
+
+async def test_expired_chat_cannot_publish_an_immediately_ready_answer(client, models, monkeypatch):
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    with monkeypatch.context() as patch:
+        patch.setattr(main, "CHAT_SECONDS", 0)
+        result = events(await ask(client, token, "a", "已过期"))
+    assert [kind for kind, _ in result] == ["error"]
+    assert result[0][1]["code"] == "chat_timeout" and not models.messages
+    assert events(await ask(client, token, "a", "下一题"))[-1][0] == "done"
+    assert len(models.messages[-1]) == 2
+
+
+@pytest.mark.parametrize("event", ["delta", "done", "error"])
+async def test_deadline_during_send_cannot_finish_late_or_duplicate_a_terminal_event(event, monkeypatch):
+    async def ready():
+        yield main.packet(event)
+        if event == "delta":
+            yield main.packet("done")
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 60
+    stream = main._timed_guide(ready(), deadline)
+    assert await anext(stream) == main.packet(event)
+    with monkeypatch.context() as patch:
+        patch.setattr(loop, "time", lambda: deadline + 1)
+        remaining = [chunk async for chunk in stream]
+    if event == "delta":
+        assert len(remaining) == 1 and "chat_timeout" in remaining[0]
+    else:
+        assert not remaining
+
+
+async def test_chat_deadline_includes_ongoing_deltas_and_releases_session(client, models, monkeypatch):
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    closed = asyncio.Event()
+
+    async def trickle(messages):
+        try:
+            # Keep data flowing until cancelled, even when short sleeps wake early.
+            while True:
+                yield "半句"
+                await asyncio.sleep(.01)
+        finally:
+            closed.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(main, "CHAT_SECONDS", .06, raising=False)
+        patch.setattr(cloud, "stream_chat", trickle)
+        result = events(await asyncio.wait_for(ask(client, token, "a", "慢问题"), timeout=3))
+        assert result[0][0] == "delta" and result[-1][0] == "error"
+        assert all(kind == "delta" for kind, _ in result[:-1])
+        assert result[-1][1]["code"] == "chat_timeout" and closed.is_set()
+    assert events(await ask(client, token, "a", "下一题"))[-1][0] == "done"
+    assert len(models.messages[-1]) == 2
+
+
+async def test_previews_are_small_and_only_for_visible_assets(client):
+    card = (await client.get("/api/artifacts")).json()[0]
+    examples = (await client.get("/api/examples")).json()
+    for entry in [card, *examples]:
+        response = await client.get(entry["preview"])
+        assert response.status_code == 200 and response.headers["content-type"] == "image/webp"
+        assert max(Image.open(BytesIO(response.content)).size) <= 420
+    assert (await client.get("/api/previews/gallery/hidden.png")).status_code == 404
+    assert (await client.get("/api/previews/examples/private.png")).status_code == 404
+
+
+async def test_cancelled_stream_closes_provider_and_accepts_next_turn(client, models, monkeypatch):
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    started, closed = asyncio.Event(), asyncio.Event()
+
+    async def pause(messages):
+        try:
+            yield "未完成"
+            started.set()
+            await asyncio.sleep(10)
+        finally:
+            closed.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(cloud, "stream_chat", pause)
+        request = asyncio.create_task(ask(client, token, "a", "停下"))
+        await asyncio.wait_for(started.wait(), timeout=3)
+        request.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await request
+        await asyncio.wait_for(closed.wait(), timeout=1)
+    assert events(await ask(client, token, "a", "继续"))[-1][0] == "done"
+    assert len(models.messages[-1]) == 2
+
+
+@pytest.mark.parametrize("disconnected_at", ["http.response.start", "http.response.body"])
+async def test_disconnect_during_send_releases_visit_immediately(client, models, monkeypatch, disconnected_at):
+    # The transport can disappear before the guide is first iterated, or between two yields.
+    from fastapi.middleware.asyncexitstack import AsyncExitStackMiddleware
+    from starlette.requests import ClientDisconnect
+
+    token = (await client.post("/api/visits", json={"artifact_id": "a"})).json()["id"]
+    question = {"artifact_id": "a", "id": token, "question": "中断", "chat_mode": "deepseek"}
+    scope = {"type": "http", "asgi": {"spec_version": "2.4"}, "method": "POST",
+             "headers": [(b"content-type", b"application/json")], "path": "/api/chat",
+             "query_string": b"", "app": main.app}
+
+    async def receive():
+        return {"type": "http.request", "body": json.dumps(question).encode()}
+
+    async def send(message):
+        if message["type"] == disconnected_at:
+            raise OSError("client disconnected")
+
+    closed = asyncio.Event()
+
+    async def incomplete(messages):
+        try:
+            yield "未完成"
+        finally:
+            closed.set()
+
+    with monkeypatch.context() as patch, pytest.raises(ClientDisconnect):
+        patch.setattr(cloud, "stream_chat", incomplete)
+        await AsyncExitStackMiddleware(main.app.router)(scope, receive, send)
+    if disconnected_at == "http.response.body":
+        assert closed.is_set()
+    assert not main.app.state.visits.get(token).busy
+    assert events(await ask(client, token, "a", "下一问"))[-1][0] == "done"
+    assert len(models.messages[-1]) == 2

@@ -52,14 +52,20 @@ const fields=[
   ['period','时代'],['category','门类'],['shape','造型'],['dimensions','规格'],['origin','出土或来源'],['usage','用途']
 ] as const
 const rows=computed(()=>fields.filter(([f])=>!different.value||new Set(details.value.map(a=>a[f])).size>1))
-// Never compare different measurement types, conflicting sources or uncertain figures.
+// A disputed height should not hide a documented diameter on the same object.
+function disputed(a:Detail,type:string){
+  const group=(label:string)=>['高','通高','器身高'].includes(label)?'高':label
+  const records=a.measurements.filter(m=>group(m.label)===group(type))
+  return new Set(records.map(m=>m.label+m.value)).size>1
+}
 const bars=computed(()=>{
   if(details.value.length<2)return []
   const parse=(a:Detail)=>{
-    if(['nmc-250991','nmc-247375'].includes(a.id)||/[约至～~—]|残高/.test(a.dimensions))return []
-    return [...a.dimensions.matchAll(/(?:^|[，,、；;。\s])(通高|器身高|高|口径|器身长)\s*(\d+(?:\.\d+)?)\s*(厘米|毫米|米)/g)].map(m=>({
-      type:m[1],label:m[2]+m[3],cm:Number(m[2])*(m[3]==='米'?100:m[3]==='毫米'?.1:1)
-    }))
+    return a.dimensions.split(/[，,、；;。]/).flatMap(field=>{
+      const m=field.trim().match(/^(通高|器身高|高|口径|器身长)\s*(\d+(?:\.\d+)?)\s*(厘米|毫米|米)$/)
+      if(!m||disputed(a,m[1]))return []
+      return [{type:m[1],label:m[2]+m[3],cm:Number(m[2])*(m[3]==='米'?100:m[3]==='毫米'?.1:1)}]
+    })
   }
   const records=details.value.map(parse)
   return records[0].flatMap(m=>{
@@ -99,7 +105,7 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
     <table :style="{'--columns':t.selected.length}" aria-label="文物对比">
       <thead ref="header"><tr><th scope="col">文物</th>
         <th v-for="(a,i) in t.selected" :key="a.id" scope="col">
-          <div class="object" :key="i"><img :src="a.cover" alt=""><span>{{a.name}}</span></div>
+          <div class="object" :key="i"><img :src="a.preview" alt=""><span>{{a.name}}</span></div>
           <div class="column-actions">
             <NativeSelect variant="inline" class="replace" :disabled="!!replacing" :aria-label="'替换'+titleOf(a)" @pick="s.compare.splice(i,1,$event)">
               <option disabled value="">替换</option><option v-for="b in available" :key="b.id" :value="b.id">{{titleOf(b)}}</option>
@@ -115,13 +121,8 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
           <td v-for="a in details" :key="a.id">
             {{a[field]||'资料未载'}}
             <template v-if="field==='dimensions'">
-              <template v-if="a.id==='nmc-247375'">
-                <a href="https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/" target="_blank" rel="noreferrer">国博专题 · 通高 101.9 厘米 <ExternalLink :size="13"/></a>
-                <a href="https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-1.html?id=23" target="_blank" rel="noreferrer">百年国博 · 高 102 厘米 <ExternalLink :size="13"/></a>
-                <small>测量口径与取整方式未核准，不计算高度差。</small>
-              </template>
-              <a v-if="a.id==='nmc-250991'" :href="a.source" target="_blank" rel="noreferrer">国博馆藏 · 高 58.6 厘米 <ExternalLink :size="13"/></a>
-              <a v-if="a.id==='nmc-250991'" href="https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-8.html?id=30" target="_blank" rel="noreferrer">国博导览 · 器身高 58.3 厘米 <ExternalLink :size="13"/></a>
+              <a v-for="m in a.measurements" :key="m.url" :href="m.url" target="_blank" rel="noreferrer">{{m.title}} · {{m.label}}{{m.value}} <ExternalLink :size="13"/></a>
+              <small v-if="disputed(a,'高')">测量口径有别，保留各自记录，不计算高度差。</small>
             </template>
           </td>
         </tr>
@@ -133,7 +134,8 @@ function replace(a:Card){s.compare.splice(s.compare.indexOf(a.id),1,t.replacing)
     </table>
     <p v-if="t.selected.length>1&&!details.length&&!error" role="status" class="muted loading"><Spinner :size="17"/>正在加载档案</p>
   </div>
-  <Dialogue v-if="details.length>1" :key="ids" :items="details"/>
+  <p v-if="details.length>1&&!g.status?.configured.chat" class="notice mt-4">本机可逐项对照档案和出处。对比问答需在模型设置中启用 DeepSeek。</p>
+  <Dialogue v-else-if="details.length>1" :key="ids" :items="details"/>
 </section>
 </template>
 <style scoped>
