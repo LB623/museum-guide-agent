@@ -1046,7 +1046,8 @@ async def test_chat_deadline_includes_ongoing_deltas_and_releases_session(client
 
     async def trickle(messages):
         try:
-            for _ in range(30):
+            # Keep data flowing until cancelled, even when short sleeps wake early.
+            while True:
                 yield "半句"
                 await asyncio.sleep(.01)
         finally:
@@ -1055,8 +1056,9 @@ async def test_chat_deadline_includes_ongoing_deltas_and_releases_session(client
     with monkeypatch.context() as patch:
         patch.setattr(main, "CHAT_SECONDS", .06, raising=False)
         patch.setattr(cloud, "stream_chat", trickle)
-        result = events(await ask(client, token, "a", "慢问题"))
+        result = events(await asyncio.wait_for(ask(client, token, "a", "慢问题"), timeout=3))
         assert result[0][0] == "delta" and result[-1][0] == "error"
+        assert all(kind == "delta" for kind, _ in result[:-1])
         assert result[-1][1]["code"] == "chat_timeout" and closed.is_set()
     assert events(await ask(client, token, "a", "下一题"))[-1][0] == "done"
     assert len(models.messages[-1]) == 2
