@@ -11,7 +11,7 @@ from zipfile import BadZipFile
 import cv2
 import numpy as np
 
-from . import DATA, catalog_runtime
+from . import DATA, catalog_runtime, rankings
 
 # Cache only derived reference features, never a visitor's photo.
 VERSION = f"nmc-sift-2:{cv2.__version__}"
@@ -125,7 +125,9 @@ class LocalIndex:
         errors = np.sqrt(np.mean((self.thumbs - thumb)**2, axis=(1, 2)))
         ratio = self.sizes[:, 0] / self.sizes[:, 1] * image.shape[0] / image.shape[1]
         errors[np.abs(1 - ratio) > .035] = np.inf
-        i, j = np.argsort(errors)[:2]
+        ranked = np.argsort(errors)
+        rankings.record_references("thumbnail_rmse", self.refs, ranked, errors)
+        i, j = ranked[:2]
         if errors[i] > min(5, thumb.std() * .12) or errors[j] < errors[i] + 3:
             return None
         ref = self.refs[i]
@@ -141,12 +143,13 @@ class LocalIndex:
             frame = frame * [right-left, bottom-top] / self.sizes[i] + [left, top]
         elif hasattr(ref, "crop"):  # separately photographed detail
             return ref.id
+        # A tilted crop's axis-aligned bounding box includes pixels outside the
+        # query, which can favor a larger neighboring annotation.
+        frame = np.asarray(frame, dtype=np.float32)
         center = frame.mean(axis=0)
-        left, top = frame.min(axis=0)
-        right, bottom = frame.max(axis=0)
-        area = (right-left)*(bottom-top)
+        area = cv2.contourArea(frame)
         whole = np.prod(self.sizes[self.by_file[original]])
-        if area > .75 * whole:
+        if not 0 < area <= .75 * whole:
             return None
         scores = []
         for p in a.parts:
@@ -155,7 +158,8 @@ class LocalIndex:
             x1, y1, x2, y2 = p.crop
             if not (x1 <= center[0] <= x2 and y1 <= center[1] <= y2):
                 continue
-            overlap = max(0, min(right, x2)-max(left, x1)) * max(0, min(bottom, y2)-max(top, y1))
+            box = np.array([[x1, y1], [x2, y1], [x2, y2], [x1, y2]], np.float32)
+            overlap, _ = cv2.intersectConvexConvex(frame, box)
             if overlap > .48 * area:
                 scores.append((overlap / (area+(x2-x1)*(y2-y1)-overlap), p.id))
         scores.sort(reverse=True)
@@ -227,12 +231,21 @@ class LocalIndex:
                 by_feature = votes[self.ids[j]]
                 if j not in by_feature or d < by_feature[j][0]:
                     by_feature[j] = (d, q)
+        trace = rankings.capture.get()
+        if trace is not None:
+            counts = {i: len(matches) for i, matches in votes.items()}
+            rankings.record_references("sift_votes", self.refs, sorted(counts, key=counts.get, reverse=True), counts)
         best = {}
         for i, matches in votes.items():
             hit = self._verify(i, matches, points, image.shape)
             if hit and (hit.key not in best or hit.inliers > best[hit.key].inliers):
                 best[hit.key] = hit
         hits = sorted(best.values(), key=lambda h: -h.inliers)
+        if trace is not None:
+            trace["sift_inliers"] = [
+                dict(artifact_id=h.key, part_id=h.part, score=h.inliers, direct=bool(h.direct))
+                for h in hits[:rankings.TOP_K]
+            ]
         if not hits:
             return self._suggest(photo)
         close = [h for h in hits[:3] if h.inliers >= .55 * hits[0].inliers]

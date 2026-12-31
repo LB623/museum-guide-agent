@@ -1,0 +1,15 @@
+{
+  "note": "旧图录实拍的可见部位首轮标注，仅供开发诊断，未经双人复核。文件相对 data/nmc/images，署名及许可沿用 data/nmc/catalog.json。像素框左上含、右下不含。null 表示直接使用原特写。裁剪继承源图分组，不作为新的独立拍摄。",
+  "regions": [
+    {"file": "nmc-siyang-2.jpg", "part_id": "nmc-250991-03", "name": "羊首与卷角", "crop": null},
+    {"file": "nmc-siyang-3.jpg", "part_id": "nmc-250991-04", "name": "肩部盘龙", "crop": null},
+    {"file": "nmc-dayu.jpg", "part_id": "nmc-247375-05", "name": "蹄足与浮雕", "crop": [753, 1082, 1040, 1610]},
+    {"file": "nmc-houmuwu.jpg", "part_id": "nmc-247255-01", "name": "立耳与接合处", "crop": [120, 12, 498, 491]},
+    {"file": "nmc-owl.jpg", "part_id": "nmc-250872-06", "name": "双爪与趾", "crop": [380, 1422, 1034, 1893]},
+    {"file": "nmc-basin.jpg", "part_id": "nmc-247218-02", "name": "人面与头饰", "crop": [475, 197, 685, 484]},
+    {"file": "nmc-dragon.jpg", "part_id": "nmc-250793-03", "name": "背部穿孔", "crop": [394, 198, 575, 384]},
+    {"file": "nmc-drum.jpg", "part_id": "nmc-247253-01", "name": "头帻与笑容", "crop": [314, 101, 654, 491]},
+    {"file": "nmc-camel.jpg", "part_id": "nmc-247230-01", "name": "驼首与颈毛", "crop": [542, 171, 845, 738]},
+    {"file": "nmc-eagle.jpg", "part_id": "nmc-247248-01", "name": "鹰眼与钩喙", "crop": [254, 43, 593, 326]}
+  ]
+}
