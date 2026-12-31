@@ -559,6 +559,20 @@
     "craft": "铸造，圆雕与浮雕结合",
     "decoration": "蕉叶纹、饕餮纹、夔龙纹、长冠鸟纹、云雷纹",
     "dimensions": "上口最大径44.4厘米，高58.6厘米，重34.6千克",
+    "measurements": [
+      {
+        "label": "高",
+        "value": "58.6厘米",
+        "title": "国博馆藏",
+        "url": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202108/t20210806_250991.shtml"
+      },
+      {
+        "label": "器身高",
+        "value": "58.3厘米",
+        "title": "百年国博 · 四羊方尊",
+        "url": "https://www.chnmuseum.cn/Portals/0/web/zt/100n/news_content-11.html?id=47"
+      }
+    ],
     "origin": "1938年湖南宁乡黄材出土",
     "museum": "中国国家博物馆",
     "tags": [
@@ -1152,7 +1166,7 @@
           "鼻端",
           "翘吻"
         ],
-        "text": "左上端是头部。鼻端平而略翘，头部向后逐渐加厚。轮廓只经过几次缓慢的转折，就将短吻从长而弯曲的躯体中区分出来。",
+        "text": "左上端是头部。鼻端平而略翘，头部向后逐渐加厚。轮廓只经过几次缓慢的转折，就将吻部从长而弯曲的躯体中区分出来。",
         "image": {
           "file": "nmc/nmc-250793-01.jpg",
           "source": "https://www.chnmuseum.cn/zp/zpml/kgfjp/202107/P020220303326860898196.jpg",
@@ -2298,6 +2312,20 @@
     "craft": "青铜铸造、铸铭、浮雕",
     "decoration": "云雷纹、饕餮纹、弦纹",
     "dimensions": "通高101.9厘米，口径77.8厘米，重153.5千克",
+    "measurements": [
+      {
+        "label": "通高",
+        "value": "101.9厘米",
+        "title": "国博专题 · 大盂鼎",
+        "url": "https://www.chnmuseum.cn/portals/0/web/zt/202106dayuding/index-back.html"
+      },
+      {
+        "label": "高",
+        "value": "102厘米",
+        "title": "百年国博 · 大盂鼎",
+        "url": "https://www.chnmuseum.cn/Portals/0/web/zt/100n/guobao_content-1.html?id=23"
+      }
+    ],
     "origin": "清道光年间陕西郿县礼村出土",
     "museum": "中国国家博物馆",
     "tags": [
